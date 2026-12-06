@@ -46,7 +46,7 @@ a{color:var(--gold);text-decoration:none}
 .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
   background:rgba(10,14,39,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.iconbtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);
+.iconbtn{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--card);
   color:var(--txt);font-size:19px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
 .iconbtn .bdg{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;
   background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -71,13 +71,13 @@ h2.st{font-size:17px;margin:2px 0 10px}
 .pill.red{background:var(--red-dim);color:#f87171}
 .pill.gold{background:var(--gold-dim);color:var(--gold)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;
-  padding:12px 16px;font-size:15px;font-weight:700;color:#0a0e27;background:linear-gradient(135deg,#ffe27a,#f5c542 45%,#d9a521)}
+  padding:12px 16px;font-size:15px;font-weight:700;color:#0a0e27;background:linear-gradient(135deg,#ffe27a,#f5c542 45%,#d9a521);min-height:44px}
 .btn:disabled{opacity:.5}
 .btn.ghost{background:#ffffff10;color:var(--txt);border:1px solid var(--line)}
 .btn.danger{background:var(--red-dim);color:#f87171;border:1px solid #ef444455}
 .btn.blue{background:var(--blue);color:#fff}
 .btn.block{width:100%}
-.btn.sm{padding:9px 12px;font-size:13px;border-radius:11px}
+.btn.sm{padding:9px 12px;font-size:13px;border-radius:11px;min-height:44px}
 input[type=text],input[type=number],input[type=tel],input[type=email],select,textarea{
   width:100%;background:#0b1030;border:1px solid var(--line);border-radius:13px;color:var(--txt);
   padding:12px 13px;font-size:15px;outline:none}
@@ -89,7 +89,7 @@ label.fl{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px;font-we
 .searchbar input:focus{border:0}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;
-  padding:8px 13px;font-size:13px;font-weight:600}
+  padding:11px 14px;font-size:13px;font-weight:600;min-height:44px}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip .n{opacity:.75;font-weight:700;margin-left:3px}
 .chip.on .n{opacity:.9}
@@ -159,7 +159,7 @@ label.fl{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px;font-we
 .prod .pr s{color:var(--mut);font-weight:500;font-size:13px;margin-left:6px}
 .prod .off{font-size:11.5px;color:#4ade80;font-weight:700;margin-left:6px}
 .prod .acts{display:flex;flex-direction:column;gap:8px;flex:none}
-.abtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--txt);font-size:16px}
+.abtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--txt);font-size:16px}
 .abtn.del{color:#f87171;border-color:#ef444455;background:var(--red-dim)}
 .rowline{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #ffffff10;font-size:14px}
 .rowline:last-child{border-bottom:0}
@@ -224,7 +224,7 @@ label.fl{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px;font-we
 .sheet .sub{font-size:13px;color:var(--mut);margin-bottom:6px}
 .shotimg{width:100%;border-radius:14px;border:1px solid var(--line);margin-top:10px}
 .stagebtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.stagebtns .btn{padding:11px 8px;font-size:13.5px}
+.stagebtns .btn{padding:11px 8px;font-size:13.5px;min-height:44px}
 
 /* ---------- login ---------- */
 .login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:26px 22px;
@@ -262,7 +262,7 @@ label.fl{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px;font-we
     <div class="tag">Admin Portal</div>
     <div class="box">
       <div style="font-weight:800;font-size:17px">Admin Login</div>
-      <div class="small mut" style="margin-top:4px">OTP aapke email <b class="gold">naikalalluxury@gmail.com</b> par aayega.</div>
+      <div class="small mut" style="margin-top:4px">Write OTP</div>
       <div id="capBox">
         <label class="fl">Captcha — neeche likha code yahan likhiye</label>
         <div class="captcha">
@@ -382,21 +382,30 @@ function doLogout(silent){
 }
 
 /* ================= SETTINGS ================= */
-var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","music","soc","itemImg","disc","gift","rv","rvd","wh","catImg"];
+var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","music","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock"];
+var _snapSettings=null; // last settings state loaded FROM the server (diff-on-save baseline)
 var A={ orders:[], acct:{phone:"+91 83687 00294",wa:"+91 83687 00294",email:"adminnaikala8@gmail.com",upi:"8368700294@axl",address:""},
-  coupons:[], music:15, prices:{}, dp:{}, secImg:{}, madd:{cats:[],items:[]}, newSecs:[], pay:[], secOn:{marbles:true},
+  coupons:[], music:15, prices:{}, dp:{}, del:{}, secImg:{}, madd:{cats:[],items:[]}, newSecs:[], pay:[{id:"upi",name:"Pay through UPI / QR",on:true,off:"UPI abhi band hai — kripya doosra option chuniye."},{id:"bank",name:"Bank Transfer (NEFT / IMPS)",on:true,off:"Bank transfer filhal available nahi hai."},{id:"cod",name:"Cash on Delivery",on:false,off:"Cash on Delivery filhal off hai — kripya online pay kijiye."},{id:"razorpay",name:"Razorpay (Card / UPI / NetBanking)",on:false,off:"Razorpay se payment filhal off hai — kripya doosra option chuniye.",link:""}], secOn:{marbles:true},
   soc:{ig:"https://instagram.com/nai___kala",fb:"https://facebook.com/",wa:"https://whatsapp.com/channel/"},
-  bank:{holder:"",bank:"",acc:"",ifsc:""}, itemImg:{}, disc:{}, gift:{}, rv:[], rvd:{}, wh:{on:true,maxPcs:35,contact:"8368700294"}, catImg:{} };
+  bank:{holder:"",bank:"",acc:"",ifsc:""}, itemImg:{}, disc:{}, sale:{on:false,pct:0,name:""}, ship:{fee:80,freeAbove:400}, share:{base:"https://naikala.new.tg/",msg:"Check out this {name} from Nai Kala!"}, gift:{}, rv:[], rvd:{}, wh:{on:true,maxPcs:35,contact:"8368700294"}, catImg:{} };
 var _settingsAt=0;
-function publicSettings(){ var out={}; KEYS.forEach(function(k){ if(A[k]!==undefined) out[k]=A[k]; }); return out; }
+function publicSettings(){ var out={}; KEYS.forEach(function(k){ if(A[k]===undefined) return; var _j=JSON.stringify(A[k]); if(_j==="{}"||_j==="[]") return; out[k]=A[k]; }); return out; }
 function writeLocal(){ try{ localStorage.setItem("nkAdminDemo", JSON.stringify(A)); }catch(e){} }
 function readLocal(){ try{ var s=JSON.parse(localStorage.getItem("nkAdminDemo")||"null"); if(s) A=Object.assign(A,s); }catch(e){} }
 function hasLocalSettings(){ return KEYS.some(function(k){ var v=A[k]; return v!==undefined&&v!==null&&(typeof v!=="object"||Object.keys(v).length); }); }
 function applySettings(s, at){
   if(!s||typeof s!=="object") return false;
   var changed=false;
-  KEYS.forEach(function(k){ if(s[k]!==undefined){ A[k]=s[k]; changed=true; } });
+  KEYS.forEach(function(k){ if(s[k]===undefined) return; if(k==="pay"&&(!Array.isArray(s[k])||!s[k].length)) return; if(k==="gift"&&(!s[k]||typeof s[k]!=="object"||!Object.keys(s[k]).length)) return; A[k]=s[k]; changed=true; });
+  if(!A.sale) A.sale={on:false,pct:0,name:""};
+  if(!A.ship) A.ship={fee:80,freeAbove:400};
+  if(!A.share) A.share={base:"https://naikala.new.tg/",msg:"Check out this {name} from Nai Kala!"};
+  if(!A.stock) A.stock={};
+  if(!A.pay||!A.pay.length) A.pay=[{id:"upi",name:"Pay through UPI / QR",on:true,off:"UPI abhi band hai — kripya doosra option chuniye."},{id:"bank",name:"Bank Transfer (NEFT / IMPS)",on:true,off:"Bank transfer filhal available nahi hai."},{id:"cod",name:"Cash on Delivery",on:false,off:"Cash on Delivery filhal off hai — kripya online pay kijiye."},{id:"razorpay",name:"Razorpay (Card / UPI / NetBanking)",on:false,off:"Razorpay se payment filhal off hai — kripya doosra option chuniye.",link:""}];
   if(!changed) return false;
+  // Snapshot = the server state as received (diff-on-save baseline). Keys the
+  // server does NOT have stay absent here, so local-only values still get sent.
+  _snapSettings={}; KEYS.forEach(function(k){ if(s[k]!==undefined) _snapSettings[k]=JSON.parse(JSON.stringify(s[k])); });
   _settingsAt=at||0;
   if(!A.acct) A.acct={};
   if(!A.acct.upi) A.acct.upi="8368700294@axl";
@@ -406,12 +415,37 @@ function applySettings(s, at){
   return true;
 }
 var _saveT=null;
-function saveSettings(silent){
+// Diff-on-save: send only the whitelisted keys that changed since the last
+// server load (snapshot). Returns null when there is no snapshot yet (load
+// never succeeded) -> caller falls back to a full send; returns false when
+// nothing changed -> the POST is skipped.
+function diffSettings(){
+  if(!_snapSettings) return null;
+  var out={}, n=0;
+  KEYS.forEach(function(k){
+    if(_snapSettings[k]===undefined){ var _j=JSON.stringify(A[k]); if(_j==="{}"||_j==="[]") return; }
+    if(JSON.stringify(A[k])!==JSON.stringify(_snapSettings[k])){ out[k]=A[k]; n++; }
+  });
+  return n?out:false;
+}
+// Advance the snapshot to the state the server now holds: old server state
+// merged with exactly what was sent (never the live A, so edits made while
+// the POST was in flight stay "changed" and get sent by the next push).
+function bumpSnap(sent){
+  var next={};
+  if(_snapSettings) KEYS.forEach(function(k){ if(_snapSettings[k]!==undefined) next[k]=_snapSettings[k]; });
+  Object.keys(sent).forEach(function(k){ next[k]=JSON.parse(JSON.stringify(sent[k])); });
+  _snapSettings=next;
+}
+function saveSettings(silent, forceFull){
   if(!isAuthed()) return;
   var run=function(){
-    fetch(api("/api/admin/settings"),{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":token()},body:JSON.stringify({settings:publicSettings()})})
+    var payload=forceFull?publicSettings():diffSettings();
+    if(payload===false) return; // nothing changed since the last server load
+    if(payload===null) payload=publicSettings(); // no snapshot yet: full send
+    fetch(api("/api/admin/settings"),{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":token()},body:JSON.stringify({settings:payload})})
     .then(function(r){ if(r.status===401){ doLogout(true); return null; } return r.json(); })
-    .then(function(j){ if(j&&j.ok&&j.updatedAt){ _settingsAt=j.updatedAt; writeLocal(); if(!silent) toast("✓ Save ho gaya — live site par dikhega"); } else if(!silent){ toast("Save nahi hua — dobara try karein"); } })
+    .then(function(j){ if(j&&j.ok&&j.updatedAt){ _settingsAt=j.updatedAt; bumpSnap(payload); writeLocal(); if(!silent) toast("✓ Save ho gaya — live site par dikhega"); } else if(!silent){ toast("Save nahi hua — dobara try karein"); } })
     .catch(function(){ if(!silent) toast("Server se connect nahi hua"); });
   };
   clearTimeout(_saveT); _saveT=setTimeout(run, 400);
@@ -428,7 +462,7 @@ async function selfHeal(){
   if(!isAuthed()||!hasLocalSettings()) return;
   try{
     var m=await getJSON("/api/settings/meta", false);
-    if(m&&m.ok&&(!m.keys||!m.keys.length)){ saveSettings(true); }
+    if(m&&m.ok&&(!m.keys||!m.keys.length)){ saveSettings(true, true); } // server empty: full re-push, local copy is the only copy
   }catch(e){}
 }
 
@@ -452,15 +486,16 @@ async function setStage(id, st){
   if(!o) return;
   o.stage=st; render();
   try{
-    var d=await postJSON("/api/order/stage",{id:id,stage:st}, true);
+    var d=await postJSON("/api/order/stage",{id:id,stage:st,invoiceHtml:adminBillHTML(o)}, true);
     if(d&&d.ok){ toast("✓ "+({confirmed:"Payment confirm ho gaya",dispatched:"Dispatch ho gaya",delivered:"Deliver ho gaya",placed:"Wapas 'placed' par"})[st]||("Stage: "+st)); closeSheet(); syncOrders(true); }
     else { toast("Stage save nahi hua — dobara try karein"); syncOrders(true); }
   }catch(e){ toast("Server se connect nahi hua"); }
 }
 async function cancelOrder(id){
   if(!confirm("Ye order cancel kar dein? Customer ko mail jayegi.")) return;
+  var o=ORDERS.find(x=>x.id===id)||{};
   try{
-    var d=await postJSON("/api/order/cancel",{id:id}, true);
+    var d=await postJSON("/api/order/cancel",{id:id,invoiceHtml:adminBillHTML(o)}, true);
     if(d&&d.ok){ toast("Order cancel ho gaya"); closeSheet(); syncOrders(true); }
     else toast((d&&d.error)||"Cancel nahi hua");
   }catch(e){ toast("Server se connect nahi hua"); }
@@ -475,18 +510,18 @@ async function deleteOrder(id){
 }
 
 /* ================= CREDITS ================= */
-var CREDITS=[], CREDIT_TARGET=10, CREDIT_MIN=600;
+var CREDITS=[], CREDIT_TARGET=30, CREDIT_MIN=400;
 async function loadCredits(){
   try{
     var d=await getJSON("/api/credits/list", true);
-    if(d&&d.ok&&Array.isArray(d.credits)){ CREDITS=d.credits; CREDIT_TARGET=d.target||10; CREDIT_MIN=d.minTotal||600; return true; }
+    if(d&&d.ok&&Array.isArray(d.credits)){ CREDITS=d.credits; CREDIT_TARGET=d.target||30; CREDIT_MIN=d.minTotal||400; return true; }
   }catch(e){}
   return false;
 }
 async function giftGiven(loginId){
   try{
     var d=await postJSON("/api/credits/gift-given",{loginId:loginId}, true);
-    if(d&&d.ok){ toast("🎁 Gift diya — credits restart"); loadCredits().then(render); }
+    if(d&&d.ok){ toast("🎁 Gift diya — pending gift clear"); loadCredits().then(render); }
     else toast((d&&d.error)||"Gift mark nahi hua");
   }catch(e){ toast("Server se connect nahi hua"); }
 }
@@ -498,6 +533,7 @@ function allProducts(){
   (D.cats||[]).forEach(function(c,ci){
     (c.items||[]).forEach(function(x,ii){
       var k=ci+"-"+ii;
+      if(A.del&&A.del[k]) return;
       var p=(A.prices&&A.prices[k]!=null)?+A.prices[k]:+x.p||0;
       var dp=(A.dp&&A.dp[k]!=null)?+A.dp[k]:(x.dp!=null?+x.dp:p);
       out.push({ci:ci,ii:ii,key:k,cat:c.name,catId:c.id,id:x.id,name:x.name,desc:x.desc||"",
@@ -523,6 +559,9 @@ function saveProductPrice(prod, p, dp){
   A.prices=A.prices||{}; A.dp=A.dp||{};
   A.prices[prod.key]=p; A.dp[prod.key]=dp; saveSettings();
 }
+function stockValApp(p){var v=(A.stock||{})[p.key];return (v==null||v==="")?"":v}
+function stockBadgeApp(p){var v=(A.stock||{})[p.key];if(v==null||v==="")return '<span style="color:#2e7d32;font-size:12px">✓ In Stock</span>';v=+v;if(v<=0)return '<span style="color:#a32;font-size:12px">🔴 Out of Stock</span>';if(v<=5)return '<span style="color:#b26a00;font-size:12px">⚠ Only '+v+' left</span>';return '<span style="color:#2e7d32;font-size:12px">✓ In Stock ('+v+')</span>'}
+function saveProductStock(p,v){A.stock=A.stock||{};v=String(v==null?"":v).trim();if(v===""){delete A.stock[p.key]}else{A.stock[p.key]=Math.max(0,Math.floor(+v)||0)}saveSettings();}
 function saveProductPhoto(prod, dataUrl){
   if(prod.add){
     var it=(A.madd.items[prod.maddIdx]||{}).item||{};
@@ -531,10 +570,24 @@ function saveProductPhoto(prod, dataUrl){
   A.itemImg=A.itemImg||{}; A.itemImg[prod.key]=dataUrl; saveSettings();
 }
 function deleteMadd(prod){
-  if(!prod.add) return;
   if(!confirm("'"+prod.name+"' delete kar dein?")) return;
+  if(!prod.add){ A.del=A.del||{}; A.del[prod.key]=1; saveSettings(); render(); toast("Item delete ho gaya — site se hat gaya"); return; }
   A.madd.items.splice(prod.maddIdx,1); saveSettings(); render();
   toast("Item delete ho gaya");
+}
+function restoreProd(key){ if(A.del) delete A.del[key]; saveSettings(); render(); toast("Item wapas aa gaya \u2713"); }
+function deletedProducts(){
+  var out=[];
+  (D.cats||[]).forEach(function(c,ci){
+    (c.items||[]).forEach(function(x,ii){
+      var k=ci+"-"+ii;
+      if(!(A.del&&A.del[k])) return;
+      var p=(A.prices&&A.prices[k]!=null)?+A.prices[k]:+x.p||0;
+      var dp=(A.dp&&A.dp[k]!=null)?+A.dp[k]:(x.dp!=null?+x.dp:p);
+      out.push({ci:ci,ii:ii,key:k,cat:c.name,catId:c.id,id:x.id,name:x.name,desc:x.desc||"",p:p,dp:dp,img:(A.itemImg&&A.itemImg[k])||"",add:false});
+    });
+  });
+  return out;
 }
 function addProduct(f){
   var ci=f.ci;
@@ -619,7 +672,7 @@ async function sendOtp(){
     if(r.ok){
       _otpAt=Date.now();
       $("capBox").classList.add("hidden"); $("otpBox").classList.remove("hidden");
-      $("loginOk").textContent="📧 OTP bhej diya — naikalalluxury@gmail.com check karein";
+      $("loginOk").textContent="✅ OTP bhej diya — ab OTP likhiye";
       $("otpInput").focus();
     } else {
       $("loginErr").textContent=r.error||"OTP nahi bheja ja saka";
@@ -711,7 +764,7 @@ function methodKey(o){ var m=String(o.mid||o.method||"").toLowerCase(); if(m.ind
 /* ================= ROUTER / SHELL ================= */
 var ROUTE="home";
 var ORDER_FILTER="all", ORDER_Q="", PROD_Q="", PROD_CAT="All";
-var NAV=[["home","⌂","Dashboard"],["orders","◉","Live Orders"],["orders-all","▤","All Orders"],["photos","▦","Front Photos"],["products","◈","Products & Stock"],["excel","▧","Excel Reports"],["wholesale","🏭","Wholesale Partners"],["accounts","👤","Accounts"],["credits","🎁","Gifting & Credits"],["settings","⚙","Settings"]];
+var NAV=[["home","⌂","Dashboard"],["orders","◉","Live Orders"],["orders-all","▤","All Orders"],["photos","▦","Front Photos"],["products","◈","Products & Stock"],["excel","▧","Excel Reports"],["wholesale","🏭","Wholesale Partners"],["accounts","👤","Accounts"],["credits","🎁","Gifting & Credits"],["offers","🎟","Coupons & Sale"],["settings","⚙","Settings"]];
 function go(h){ location.hash=h; }
 function updateBadges(){
   var n=placedCount();
@@ -725,7 +778,7 @@ function renderNav(){
   var el=$("bottomNav");
   el.querySelectorAll("button").forEach(function(b){
     var k=b.getAttribute("data-nav");
-    b.classList.toggle("on", (ROUTE==="home"&&k==="home")||(ROUTE.indexOf("orders")===0&&k==="orders")||(ROUTE==="products"&&k==="products")||(ROUTE==="finance"&&k==="finance")||(k==="more"&&(ROUTE==="settings"||ROUTE==="credits"||ROUTE==="accounts"||ROUTE==="photos"||ROUTE==="excel"||ROUTE==="wholesale")));
+    b.classList.toggle("on", (ROUTE==="home"&&k==="home")||(ROUTE.indexOf("orders")===0&&k==="orders")||(ROUTE==="products"&&k==="products")||(ROUTE==="finance"&&k==="finance")||(k==="more"&&(ROUTE==="settings"||ROUTE==="credits"||ROUTE==="accounts"||ROUTE==="photos"||ROUTE==="excel"||ROUTE==="wholesale"||ROUTE==="offers")));
   });
 }
 function renderDrawer(){
@@ -762,6 +815,7 @@ function route(){
   else if(ROUTE==="photos") S.innerHTML=viewPhotos();
   else if(ROUTE==="excel") S.innerHTML=viewExcel();
   else if(ROUTE==="wholesale") S.innerHTML=viewWholesale();
+   else if(ROUTE==="offers") S.innerHTML=viewOffers();
   else if(ROUTE==="settings") S.innerHTML=viewSettings();
   else S.innerHTML=viewHome();
   afterRender();
@@ -893,6 +947,8 @@ function openOrder(id){
     +(o.discount?'<div class="kv"><span>Discount</span><b>− '+inr(o.discount)+'</b></div>':"")
     +(o.delivery?'<div class="kv"><span>Delivery</span><b>'+inr(o.delivery)+'</b></div>':"")
     +'<div class="kv" style="border-top:1px solid var(--line);margin-top:4px;padding-top:10px"><span><b>Total</b></span><b style="font-size:17px">'+inr(o.total)+'</b></div></div>'
++'<button class="btn outline block" style="margin-top:8px" onclick="viewInvoice(this.dataset.id)" data-id="'+o.id+'">👁 Bill dekhein (invoice)</button>'
+    +'<button class="btn blue block" style="margin-top:10px" data-id="'+esc(o.id)+'" onclick="downloadInvoice(this.dataset.id)">🧾 Bill / Invoice download karein</button>'
     +'<div class="card" style="margin-top:10px;padding:13px"><b style="font-size:14px">Customer</b>'
     +'<div class="kv"><span>Naam</span><b>'+esc(c.name||"—")+'</b></div>'
     +'<div class="kv"><span>Phone</span><b>'+esc(c.phone||"—")+'</b></div>'
@@ -921,7 +977,7 @@ function viewProducts(){
   var total=allProducts().length;
   return '<div class="wrap">'
   +'<div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:19px;flex:1">◈ Products Management</h2>'
-  +'<button class="btn sm" onclick="openAddProduct()">＋ Add</button></div>'
+  +'<button class="btn sm" onclick="openAddProduct()">＋ Add</button><button class="btn outline" onclick="openBulkAdd()">📋 Bulk add</button></div>'
   +'<div style="margin-top:12px" class="searchbar">🔍<input id="prodQ" type="text" placeholder="Product dhoondhein…" value="'+esc(PROD_Q)+'"></div>'
   +'<div class="chips"><button class="chip'+(PROD_CAT==="All"?" on":"")+'" data-cat="All">All<span class="n">'+total+'</span></button>'
   +cats.slice(1).map(function(cn){
@@ -949,12 +1005,14 @@ function renderProdList(){
       return '<div class="prod"><div class="th">'+prodThumb(p)+'</div>'
       +'<div class="bd"><div class="nm">'+esc(p.name)+(p.add?' <span class="pill gold" style="font-size:10px">NEW</span>':'')+'</div>'
       +'<div class="ct">'+esc(p.cat)+'</div>'
-      +'<div class="pr">'+inr(p.dp)+(p.p>p.dp?'<s>'+inr(p.p)+'</s><span class="off">'+off+'% OFF</span>':'')+'</div></div>'
+      +'<div class="pr">'+inr(p.dp)+(p.p>p.dp?'<s>'+inr(p.p)+'</s><span class="off">'+off+'% OFF</span>':'')+'</div>'+stockBadgeApp(p)+'</div>'
       +'<div class="acts"><button class="abtn" title="Edit" onclick="openEditProduct(\''+esc(p.key)+'\')">✎</button>'
-      +(p.add?'<button class="abtn del" title="Delete" onclick="delProd(\''+esc(p.key)+'\')">🗑</button>':"")
+      +'<button class="abtn del" title="Delete" onclick="delProd(\''+esc(p.key)+'\')">🗑</button>'
       +'</div></div>';
     }).join("");
   }
+  var dl=deletedProducts();
+  if(dl.length){ el.innerHTML+='<div style="margin-top:14px"><b>🗑 Deleted items ('+dl.length+')</b><div class="am">Ye items live site se hat gaye hain. Restore dabate hi wapas aa jayenge.</div>'+dl.map(function(p){ return '<div class="prod"><div class="th">'+prodThumb(p)+'</div><div class="bd"><div class="nm">'+esc(p.name)+'</div><div class="ct">'+esc(p.cat)+'</div><div class="pr">'+inr(p.dp)+'</div></div><div class="acts"><button class="abtn" onclick="restoreProd(\''+esc(p.key)+'\')">↩ Restore</button></div></div>'; }).join("")+'</div>'; }
   var q=$("prodQ");
   if(q){ q.oninput=function(){ PROD_Q=q.value.trim(); renderProdList(); }; }
   document.querySelectorAll("#screen .chip").forEach(function(ch){
@@ -975,6 +1033,8 @@ function openEditProduct(key){
     +'<label class="btn ghost sm" style="flex:1">📷 Photo badlein<input type="file" accept="image/*" style="display:none" onchange="editPhotoPicked(this)"></label></div>'
     +'<label class="fl">Selling price (₹)</label><input type="number" id="epDp" value="'+p.dp+'" min="1">'
     +'<label class="fl">MRP (₹)</label><input type="number" id="epP" value="'+p.p+'" min="1">'
+    +'<label class="fl">Stock quantity</label><input type="number" id="epStock" value="'+stockValApp(p)+'" min="0" placeholder="— (khali = In Stock)">'
+    +'<div class="small mut">0 = Out of Stock (customer khareed nahi payega) · 1–5 = "Only X left" warning site par dikhega.</div>'
     +'<button class="btn block" style="margin-top:16px" onclick="saveEditProduct()">✓ Save karein</button>'
     +'<div class="small mut" style="margin-top:10px;text-align:center">Save karte hi live site par price badal jayega.</div>'
   );
@@ -988,6 +1048,7 @@ function saveEditProduct(){
   var dp=+($("epDp").value||0), mrp=+($("epP").value||0);
   if(!(dp>0)||!(mrp>0)||mrp<dp){ toast("Sahi price likhiye (MRP ≥ selling price)"); return; }
   saveProductPrice(p, mrp, dp);
+  saveProductStock(p, $("epStock").value);
   if(_editPhoto) saveProductPhoto(p, _editPhoto);
   closeSheet(); render();
   toast("✓ Price save ho gaya");
@@ -1048,10 +1109,141 @@ function viewFinance(){
 }
 
 /* ================= CREDITS ================= */
+
+/* ================= COUPONS & SALE (Offers) ================= */
+function viewOffers(){
+  var sl=A.sale||{on:false,pct:0,name:""};
+  var cps=(A.coupons||[]);
+  var cRows=cps.length?cps.map(function(cp){
+    return '<div class="rowline"><span><b>'+esc(cp.code)+'</b><br><span class="small mut">'+(+cp.pct||0)+'% OFF</span></span>'
+      +'<button class="btn sm danger" data-code="'+esc(cp.code)+'" onclick="delCoupon(this.dataset.code)">✕ Delete</button></div>';
+  }).join(""):'<div class="empty">Abhi koi coupon nahi hai — neeche se banayein.</div>';
+  var cats=(D.cats||[]).map(function(c){ return c.name; });
+  var catOpts=cats.map(function(cn){ return '<option value="'+esc(cn)+'">'+esc(cn)+'</option>'; }).join("");
+  return '<div class="wrap"><h2 style="font-size:19px;margin-bottom:12px">🎟 Coupons &amp; Sale</h2>'
+  +'<div class="card"><b style="font-size:15px">Coupons</b><div class="small mut" style="margin:4px 0 10px">Coupon code + % — customer ko site par coupon code aur % OFF dikhega.</div>'
+  +cRows
+  +'<label class="fl">Coupon code</label><input type="text" id="cpCode" placeholder="jaise DIWALI10">'
+  +'<label class="fl">Discount %</label><input type="number" id="cpPct" min="1" max="90" placeholder="jaise 10">'
+  +'<button class="btn blue block" style="margin-top:10px" onclick="addCoupon()">＋ Coupon add karein</button></div>'
+  +'<div class="card" style="margin-top:12px"><b style="font-size:15px">Category discount</b><div class="small mut" style="margin:4px 0 10px">Poori category par % discount — sab items ki selling price badal jayegi.</div>'
+  +'<label class="fl">Category</label><select id="discCat">'+catOpts+'</select>'
+  +'<label class="fl">Discount %</label><input type="number" id="discPct" min="1" max="90" placeholder="jaise 10">'
+  +'<div style="display:flex;gap:9px;margin-top:10px"><button class="btn blue" style="flex:1" onclick="applyCatDisc()">Apply karein</button>'
+  +'<button class="btn ghost" style="flex:1" onclick="resetCatDisc()">Reset</button></div></div>'
+  +'<div class="card" style="margin-top:12px"><b style="font-size:15px">🔥 Sale</b><div class="small mut" style="margin:4px 0 10px">Sale ON karte hi site par sab prices kam ho jayenge + banner dikhega.</div>'
+  +'<div class="rowline"><span><b>Sale</b><br><span class="small mut">'+(sl.on?('ON — '+sl.pct+'% OFF'+(sl.name?(' · '+esc(sl.name)):'')):'OFF')+'</span></span>'
+  +'<button class="btn sm '+(sl.on?'blue':'ghost')+'" onclick="toggleSale()">'+(sl.on?'ON':'OFF')+'</button></div>'
+  +'<label class="fl">Sale %</label><input type="number" id="salePct" min="1" max="90" value="'+(+sl.pct||0)+'">'
+  +'<label class="fl">Sale naam / banner text</label><input type="text" id="saleName" value="'+esc(sl.name||'')+'" placeholder="jaise Diwali Sale">'
+  +'<button class="btn blue block" style="margin-top:10px" onclick="saveSale()">💾 Sale save karein</button></div>'
+  +'</div>';
+}
+function addCoupon(){
+  var code=(($("cpCode").value||"").trim().toUpperCase()).replace(/[^A-Z0-9_-]/g,"");
+  var pct=Math.round(+$("cpPct").value||0);
+  if(!code){ toast("Coupon code likhein"); return; }
+  if(!pct||pct<1||pct>90){ toast("Discount % 1–90 ke beech likhein"); return; }
+  A.coupons=A.coupons||[];
+  if(A.coupons.some(function(x){ return String(x.code).toUpperCase()===code; })){ toast("Ye coupon pehle se hai"); return; }
+  A.coupons.push({code:code,pct:pct});
+  saveSettings(); route(); toast("✓ Coupon add ho gaya — site par dikhega");
+}
+function delCoupon(code){
+  A.coupons=(A.coupons||[]).filter(function(x){ return String(x.code).toUpperCase()!==String(code).toUpperCase(); });
+  saveSettings(); route(); toast("Coupon delete ho gaya");
+}
+function applyCatDisc(){
+  var cn=$("discCat").value;
+  var pct=Math.round(+$("discPct").value||0);
+  if(!pct||pct<1||pct>90){ toast("Discount % 1–90 ke beech likhein"); return; }
+  var n=0;
+  allProducts().forEach(function(p){
+    if(p.cat!==cn) return;
+    var base=+p.p||0; if(!base) return;
+    saveProductPrice(p, base, Math.max(1, Math.round(base*(1-pct/100))));
+    n++;
+  });
+  if(!n){ toast("Is category mein koi item nahi"); return; }
+  toast("✓ "+cn+" par "+pct+"% discount lag gaya ("+n+" items)");
+}
+function resetCatDisc(){
+  var cn=$("discCat").value;
+  var n=0;
+  allProducts().forEach(function(p){
+    if(p.cat!==cn) return;
+    var f=(((D.cats||[])[p.ci]||{}).items||[]);
+    var fx=f[p.ii]||{};
+    var fp=+fx.p||+p.p||0, fdp=(fx.dp!=null?+fx.dp:fp);
+    saveProductPrice(p, fp, fdp);
+    n++;
+  });
+  if(!n){ toast("Is category mein koi item nahi"); return; }
+  toast("✓ "+cn+" ka discount reset ho gaya");
+}
+function toggleSale(){
+  A.sale=A.sale||{on:false,pct:0,name:""};
+  var pct=Math.round(+($("salePct")?$("salePct").value:0)||0);
+  var name=(($("saleName")?$("saleName").value:"")||"").trim();
+  A.sale={on:!A.sale.on,pct:(pct>0&&pct<=90)?pct:(A.sale.pct||0),name:name||A.sale.name||""};
+  saveSettings(); route();
+}
+function saveSale(){
+  var pct=Math.round(+$("salePct").value||0);
+  var name=($("saleName").value||"").trim();
+  if(pct<0||pct>90){ toast("Sale % 0–90 ke beech likhein"); return; }
+  A.sale={on:!!(A.sale&&A.sale.on),pct:pct,name:name};
+  saveSettings(); route(); toast("✓ Sale save ho gayi");
+}
+async function downloadInvoice(id){
+  try{
+    var r=await fetch(api("/api/invoice?id="+encodeURIComponent(id)),{headers:{"x-admin-token":token()},cache:"no-store"});
+    if(r.status===401){ doLogout(true); return; }
+    if(!r.ok){ toast("Invoice nahi mili"); return; }
+    var b=await r.blob();
+    var u=URL.createObjectURL(b);
+    var a=document.createElement("a");
+    a.href=u; a.download="Nai-Kala-Invoice-"+id+".pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 5000);
+    toast("✓ Invoice download ho rahi hai");
+  }catch(e){ toast("Invoice download nahi hui — dobara try karein"); }
+}
+function invoiceHTML(o){var LG="data:image/jpeg;base64,"+LOGO96;const cod=o.mid=="cod",x=o.stage=="cancelled",verified=(o.stage==="confirmed"||o.stage==="dispatched"||o.stage==="delivered"),dt=new Date(o.date||o.receivedAt),ds=dt.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"}),ts=dt.toLocaleString("en-IN");
+const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0);
+const seal=`<svg class="seal" viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1.5"/><text font-size="17" font-weight="700" letter-spacing="3" fill="currentColor"><textPath href="#cp" startOffset="0">NAI KALA · ${x?"CANCELLED":cod?(verified?"ORDER CONFIRMED":"ORDER PLACED"):(verified?"PAYMENT VERIFIED":"PAYMENT RECEIVED")} · ${ds.toUpperCase()} ·</textPath></text><text x="100" y="94" text-anchor="middle" font-size="38" fill="currentColor">✦</text><text x="100" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${x?"VOID":cod?(verified?"COD":"DUE"):(verified?"PAID":"RECEIVED")}</text></svg>`;
+return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${o.id}</title><style>
+*{box-sizing:border-box}body{margin:0;background:#efe9da;font-family:Georgia,'Times New Roman',serif;color:#1c1b18;padding:14px}
+.pg{position:relative;max-width:760px;margin:auto;background:#fffdf7;border:1px solid #b58b3c;box-shadow:0 8px 30px rgba(0,0,0,.15);overflow:hidden}
+.pg::before{content:"";position:absolute;inset:8px;border:1px solid #d9bd78;pointer-events:none}
+.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.wm img{width:68%;opacity:.05;filter:grayscale(.3)}.wm b{position:absolute;font-size:84px;letter-spacing:.12em;color:rgba(13,59,66,.045);transform:rotate(-24deg)}
+.hd{background:linear-gradient(135deg,#0b3b45,#06252c);color:#f4e2a6;padding:22px 26px;display:flex;align-items:center;gap:16px;position:relative}
+.hd img{width:96px;height:96px;border-radius:50%;border:2px solid #d4af37;object-fit:cover}.hd h1{margin:0;font-size:34px;letter-spacing:.14em}.hd small{display:block;letter-spacing:.3em;font-size:11px;opacity:.85}.hd .t{margin-left:auto;text-align:right;font-size:13px}.hd .t b{display:block;font-size:20px;letter-spacing:.2em}
+.bd{padding:22px 26px;position:relative}.row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px}.row>div{flex:1;min-width:200px;font-size:14px;line-height:1.6}.row h4{margin:0 0 4px;color:#8b5e2b;letter-spacing:.16em;font-size:11px;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th{background:#0b3b45;color:#f4e2a6;padding:9px;text-align:left;font-weight:500;letter-spacing:.08em}td{padding:9px;border-bottom:1px solid #e6d9b5}tr:nth-child(even) td{background:#faf5e6}td:last-child,th:last-child{text-align:right}
+.tot{margin-left:auto;width:260px;font-size:14px}.tot div{display:flex;justify-content:space-between;padding:4px 0}.tot .g{border-top:2px solid #b58b3c;margin-top:4px;padding-top:8px;font-size:19px;font-weight:700;color:#0b3b45}
+.ft{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}.seal{width:160px;height:160px;color:${x?"#a32":verified?"#1a7f4b":"#b36b00"};transform:rotate(-8deg);opacity:.92}
+.sig{text-align:center;min-width:210px}.sig .s{font-family:'Brush Script MT','Segoe Script',cursive;font-size:34px;color:#0b3b45;border-bottom:1px solid #333;padding:0 12px}.sig small{display:block;font-size:12px;margin-top:4px}
+.pl{background:#0b3b45;color:#f4e2a6;text-align:center;padding:10px;font-size:12px;letter-spacing:.14em;position:relative}.pr{margin:16px auto 0;max-width:760px;text-align:center}@media print{.pr{display:none}body{background:#fff;padding:0}.pg{box-shadow:none}}
+</style></head><body><div class="pg"><div class="wm"><img src="${LG}" alt="Nai Kala"><b>NAI KALA</b></div>
+<div class="hd"><img src="${LG}" alt="Nai Kala"><div><h1>NAI KALA</h1><small>नई कला · NAI FOUNDATION</small></div><div class="t"><b>${x?"CANCELLED":"INVOICE"}</b>${esc(o.id)}<br>${ds}</div></div>
+<div class="bd"><div class="row"><div><h4>Billed to</h4><b>${esc(o.customer.name)}</b><br>${esc(o.customer.address)}<br>${esc(o.customer.city)} ${esc(o.customer.pin)}<br>${esc(o.customer.phone)} · ${esc(o.customer.email)}</div><div><h4>Payment</h4>${esc(o.method||"")}<br>${o.utr?"UTR / Txn ID: <b>"+esc(o.utr)+"</b><br>":""}Status: <b style="color:${x?"#a32":cod?"#b36b00":"#1a7f4b"}">${x?"Cancelled":cod?"Due on delivery":"Received"}</b><br>${ts}</div></div>
+<table><tr><th>#</th><th style="text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${o.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}</td><td style="text-align:right">${i.qty}</td><td style="text-align:right">${inr(i.price)}</td><td>${inr(i.price*i.qty)}</td></tr>`).join("")}</table>
+<div class="tot"><div><span>Subtotal</span><span>${inr(sub)}</span></div>${sub>o.total?`<div><span>Coupon discount</span><span>−${inr(sub-o.total)}</span></div>`:""}<div><span>Delivery</span><span>${inr(o.delivery||0)}</span></div><div class="g"><span>Total</span><span>${inr(o.total)}</span></div></div>
+<div class="ft">${seal}<div class="sig"><div class="s">Nai Kala</div><small>Authorised Signatory · ${ds}</small></div></div></div>
+<div class="pl">THANK YOU FOR SHOPPING WITH NAI KALA · HANDCRAFTED WITH LOVE IN INDIA</div></div><div class="pr"><button onclick="print()" style="padding:10px 22px;background:#0b3b45;color:#f4e2a6;border:0;border-radius:8px;font-size:15px">🖨 Print / Save as PDF</button></div></body></html>`}
+
+function adminBillHTML(o){var inv=invoiceHTML(o);var ssBlock=o.shot?`<div style="max-width:760px;margin:18px auto;padding:18px;background:#fffdf7;border:2px dashed #b58b3c;border-radius:12px;text-align:center"><h3 style="margin:0 0 8px;color:#0b3b45">📸 Customer Payment Screenshot (Admin Copy Only)</h3><img src="${o.shot}" style="max-width:100%;max-height:520px;border-radius:8px;border:1px solid #d4af37"></div>`:"";return inv.replace("</body>",ssBlock+"</body>");}
+function viewInvoice(id){var o=ORDERS.find(function(x){return x.id===id});if(!o)return;openSheet(`<h3>Bill — ${esc(o.id)}</h3><div class="sub">Yahi bill customer ko milta hai, aur owner mail mein bhi yahi jata hai.</div><iframe id="invFrame" style="width:100%;height:62vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe><div style="display:flex;gap:9px;margin-top:10px"><button class="btn blue" data-id="${esc(o.id)}" onclick="downloadInvoice(this.dataset.id)">⬇ PDF download</button><button class="btn ghost" onclick="closeSheet()">Band karein</button></div>`);var f=$("invFrame");if(f)f.srcdoc=adminBillHTML(o);}
+function saveShip(){var f=Math.max(0,+$("shipFee").value||0),th=Math.max(1,+$("shipFree").value||400);A.ship={fee:f,freeAbove:th};saveSettings();route();toast("✓ Delivery save ho gayi");}
+function toggleSec(id){A.secOn=A.secOn||{};A.secOn[id]=!A.secOn[id];saveSettings();render();}
+function qrPicked(inp){if(!inp.files||!inp.files[0])return;readImg(inp.files[0],function(d){A.qr=d;saveSettings();render();toast("✓ Payment QR save ho gaya — site par dikhega");});}
+function openBulkAdd(){var cats=(D.cats||[]).map(function(c,ci){return `<option value="${ci}">${esc(c.name)}</option>`}).join("");openSheet(`<h3>📋 Bulk add — kai products ek saath</h3><div class="sub">Ek line mein ek product — format: <b>Naam | Selling price ₹ | MRP ₹ (optional)</b><br>Jaise:<br>Red Apple | 349 | 399<br>Green Apple | 299</div><label class="fl">Category</label><select id="bkCi">${cats}</select><label class="fl">Products (ek line = ek product)</label><textarea id="bkTxt" rows="7" placeholder="Naam | Selling price | MRP"></textarea><button class="btn block" style="margin-top:14px" onclick="bulkAddProducts()">✓ Sab add karein</button>`);}
+function bulkAddProducts(){var txt=($("bkTxt").value||"");var ci=+$("bkCi").value;var lines=txt.split("\n");var added=0,skip=[];A.madd=A.madd||{cats:[],items:[]};lines.forEach(function(ln){var p=ln.split("|").map(function(x){return (x||"").trim()});if(!p[0])return;var nm=p[0],dp=+p[1]||0,mrp=+p[2]||0;if(!(dp>0)){skip.push(nm);return}if(!mrp)mrp=dp;A.madd.items.push({ci:ci,item:{name:nm,desc:"",img:"",p:mrp,dp:dp,multi:false,add:1}});added++;});if(!added){toast("Koi valid line nahi mili — format: Naam | Price | MRP");return}saveSettings();closeSheet();render();toast("✓ "+added+" products add ho gaye — live site par dikhenge"+(skip.length?" · skip: "+skip.join(", "):""));}
 function viewCredits(){
   var rows="";
   if(!CREDITS.length){
-    rows='<div class="empty"><span class="big">🎁</span>Abhi koi credit record nahi hai.<br>₹600+ ke har confirmed order par customer ko 1 credit milta hai.<br>10 credit = FREE 3 inch Taj Mahal gift.</div>';
+    rows='<div class="empty"><span class="big">🎁</span>Abhi koi credit record nahi hai.<br>₹400+ ke har confirmed order par customer ko credit milta hai (₹400→1, ₹500→2, ₹600→3…).<br>30 credit = FREE 3 inch Taj Mahal gift.</div>';
   } else {
     rows=CREDITS.map(function(c){
       var pct=Math.min(100, Math.round((c.credits/CREDIT_TARGET)*100));
@@ -1065,7 +1257,7 @@ function viewCredits(){
     }).join("");
   }
   return '<div class="wrap"><h2 style="font-size:19px;margin-bottom:4px">🎁 Gifting &amp; Credits</h2>'
-  +'<div class="small mut" style="margin-bottom:12px">Har ₹600+ confirmed order = 1 credit · '+CREDIT_TARGET+' credit = FREE 3 inch Taj Mahal</div>'+rows+'</div>';
+  +'<div class="small mut" style="margin-bottom:12px">Har ₹400+ confirmed order par credit (₹400→1, ₹500→2, ₹600→3…) · '+CREDIT_TARGET+' credit = FREE 3 inch Taj Mahal</div>'+rows+'</div>';
 }
 
 /* ================= ACCOUNTS ================= */
@@ -1092,8 +1284,8 @@ function viewAccounts(){
   +'<div class="card" style="margin-top:12px"><b style="font-size:15px">Social links</b>'
   +'<label class="fl">Instagram</label><input type="text" id="acIg" value="'+esc(s.ig||"")+'">'
   +'<label class="fl">Facebook</label><input type="text" id="acFb" value="'+esc(s.fb||"")+'">'
-  +'<label class="fl">WhatsApp Channel</label><input type="text" id="acWaCh" value="'+esc(s.wa||"")+'"></div>'
-  +'<button class="btn block" style="margin-top:14px" onclick="saveAccounts()">✓ Save karein</button>'
+  +'<label class="fl">WhatsApp Channel</label><input type="text" id="acWaCh" value="'+esc(s.wa||"")+'"><label>Join Our Team — WhatsApp message<input id="acJob" value="'+esc(s.job||"")+'"></label></div>'
+  +'<div class="card"><b>📷 QR Code</b><p class="am">Checkout par dikhane wala QR code.</p>'+(A.qr?'<img src="'+esc(A.qr)+'" style="width:120px;border-radius:8px;border:1px solid #d9c48f">':'<p class="am">Abhi koi QR nahi hai.</p>')+'<label class="btn outline" style="margin-top:8px">QR badlein<input type="file" accept="image/*" hidden onchange="qrPicked(this)"></label></div>'+'<div class="card"><b>🔗 Share Settings</b><p class="am">Product share karne par yahi link + message jayega. {name} ki jagah product ka naam aayega.</p><label>Base site URL<input id="shareBase" value="'+esc((A.share||{}).base||"https://naikala.new.tg/")+'"></label><label>Share message template<input id="shareMsg" value="'+esc((A.share||{}).msg||"Check out this {name} from Nai Kala!")+'"></label></div>'+'<button class="btn block" style="margin-top:14px" onclick="saveAccounts()">✓ Save karein</button>'
   +'<div class="small mut" style="text-align:center;margin-top:9px">Save karte hi live site par badlav dikhega.</div></div>';
 }
 function togglePay(id){
@@ -1115,7 +1307,7 @@ function saveAccounts(){
   A.soc=A.soc||{};
   A.soc.ig=($("acIg").value||"").trim();
   A.soc.fb=($("acFb").value||"").trim();
-  A.soc.wa=($("acWaCh").value||"").trim();
+  A.soc.wa=($("acWaCh").value||"").trim(); A.soc.job=($("acJob").value||"").trim(); A.share={base:($("shareBase").value||"").trim()||"https://naikala.new.tg/",msg:($("shareMsg").value||"").trim()||"Check out this {name} from Nai Kala!"};
   saveSettings();
 }
 
@@ -1223,7 +1415,7 @@ function saveWholesale(){
 function viewSettings(){
   return '<div class="wrap"><h2 style="font-size:19px;margin-bottom:12px">⚙ Settings</h2>'
   +'<div class="card"><b style="font-size:15px">Server status</b><div id="healthBox" style="margin-top:8px"><div class="small mut">Check ho raha hai…</div></div></div>'
-  +'<div class="card" style="margin-top:12px"><b style="font-size:15px">App</b>'
+  +'<div class="card"><b>🚚 Delivery</b><p class="am">Delivery charge aur FREE delivery limit — site par turant lagta hai.</p><label>Delivery charge ₹<input id="shipFee" type="number" min="0" value="'+(A.ship?A.ship.fee:80)+'"></label><label>FREE delivery — is amount ya usse upar ₹<input id="shipFree" type="number" min="1" value="'+(A.ship?A.ship.freeAbove:400)+'"></label><button class="btn block" style="margin-top:8px" onclick="saveShip()">✓ Save karein</button></div>'+'<div class="card"><b>📂 Sections</b><p class="am">Kaun sa section live rahega.</p>'+[["marbles","Marbles"],["footwear","Footwear"],["merchandise","Merchandise"],["chitra","Chitra"],["bandhu-ai","Bandhu-AI"]].map(function(s){var on=(A.secOn||{})[s[0]];return '<label class="row"><span>'+s[1]+'</span><button class="chip" data-sec="'+s[0]+'" onclick="toggleSec(this.dataset.sec)">'+(on?"🟢 ON":"⚪ OFF")+'</button></label>'}).join("")+'</div>'+'<div class="card" style="margin-top:12px"><b style="font-size:15px">App</b>'
   +'<div class="kv"><span>Version</span><b>Nai Kala Admin App v1.0</b></div>'
   +'<div class="kv"><span>Backend</span><b style="font-size:12px">nai-kala-v-10-ap23.onrender.com</b></div>'
   +'<div class="kv"><span>Live site</span><b>naikala.new.tg</b></div>'

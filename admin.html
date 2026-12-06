@@ -967,11 +967,12 @@ const SEC_IMG_STATIC={};
 /* ===== Admin code — v10.8 main site se liya gaya (live renderers) ===== */
 /* State pehle: A + localStorage load, phir defaults, phir baaki code. */
 let A={orders:[],
-acct:{phone:"+91 83687 00294",wa:"+91 83687 00294",email:"adminnaikala8@gmail.com",upi:"8368700294@axl",address:""},coupons:[],music:15,prices:{},clicks:{},visits:0,secImg:{}};
+acct:{phone:"+91 83687 00294",wa:"+91 83687 00294",email:"adminnaikala8@gmail.com",upi:"8368700294@axl",address:""},coupons:[],music:15,prices:{},clicks:{},visits:0,secImg:{},sale:{on:false,pct:0,name:""}};
 try{const s=JSON.parse(localStorage.getItem("nkAdminDemo")||"null");if(s)A=Object.assign(A,s)}catch(_){}
 const save=()=>{try{localStorage.setItem("nkAdminDemo",JSON.stringify(A))}catch(_){try{toast2("⚠ Browser storage full — data save nahi hua")}catch(__){}return false}try{window._nkPushSettings&&window._nkPushSettings()}catch(_){}return true};
 A.extra=A.extra||{};
 A.disc=A.disc||{};
+A.sale=A.sale||{on:false,pct:0,name:""};A.stock=A.stock||{};
 A.qr=A.qr||"";
 A.mails=A.mails||[];
 A.cart=A.cart||[];
@@ -979,14 +980,15 @@ A.applied=A.applied||"";
 A.dp=A.dp||{};
 A.itemImg=A.itemImg||{};
 A.madd=A.madd||{cats:[],items:[]};
+A.del=A.del||{};
 A.newSecs=A.newSecs||[];
 A.srcs=A.srcs||{};
 A.demoSrc=A.demoSrc||false;
 A.secOn=A.secOn||{marbles:true,footwear:false,merchandise:false,chitra:false,"bandhu-ai":false};
-A.soc=A.soc||{ig:"https://instagram.com/",fb:"https://facebook.com/",wa:"https://whatsapp.com/channel/"};
+A.soc=A.soc||{ig:"https://instagram.com/",fb:"https://facebook.com/",wa:"https://whatsapp.com/channel/",job:""};A.share=A.share||{base:"https://naikala.new.tg/",msg:"Check out this {name} from Nai Kala!"};
 A.bank=A.bank||{holder:"",bank:"",acc:"",ifsc:""};
 A.acct.ownerEmail=A.acct.ownerEmail||"naikalalluxury@gmail.com";
-A.pay=A.pay||[{id:"upi",name:"Pay through UPI / QR",on:true,off:"UPI abhi band hai — kripya doosra option chuniye."},{id:"bank",name:"Bank Transfer (NEFT / IMPS)",on:true,off:"Bank transfer filhal available nahi hai."},{id:"cod",name:"Cash on Delivery",on:false,off:"Cash on Delivery filhal off hai — kripya online pay kijiye."},{id:"razorpay",name:"Razorpay (Card / UPI / NetBanking)",on:false,off:"Razorpay se payment filhal off hai — kripya doosra option chuniye.",link:""}];
+A.pay=(Array.isArray(A.pay)&&A.pay.length?A.pay:[{id:"upi",name:"Pay through UPI / QR",on:true,off:"UPI abhi band hai — kripya doosra option chuniye."},{id:"bank",name:"Bank Transfer (NEFT / IMPS)",on:true,off:"Bank transfer filhal available nahi hai."},{id:"cod",name:"Cash on Delivery",on:false,off:"Cash on Delivery filhal off hai — kripya online pay kijiye."},{id:"razorpay",name:"Razorpay (Card / UPI / NetBanking)",on:false,off:"Razorpay se payment filhal off hai — kripya doosra option chuniye.",link:""}]);
 A.madd.cats.forEach(c=>D.cats.push(c));
 A.madd.items.forEach(a=>{if(D.cats[a.ci])D.cats[a.ci].items.push(a.item)});
 A.newSecs.forEach(s=>D.secs.push(s));
@@ -1014,7 +1016,7 @@ const R=n=>"₹"+Number(n).toLocaleString("en-IN");
 const F=(k,l)=>`<label>${l}<input data-a="${k}" value="${e(A.acct[k])}"></label>`;
 let tab="orders",selC=0;
 let oq="",selS="marbles";
-let showAdd=false,newPhoto="",newCatPhoto="";
+let showAdd=false,bulkShow=false,newPhoto="",newCatPhoto="";
 window.NK_API_BASE = "https://nai-kala-v-10-ap23.onrender.com";
 window.NK_TEST_NO_OTP = false;
 window.nkApi = function(p){ return (window.NK_API_BASE||"") + p; };
@@ -1035,7 +1037,7 @@ function adminV3(animId,animFrom){
       return `<div class="ac"><b>${o.id}</b> ${o.tier&&o.tier!="customer"?`<span class="trk-badge" style="background:#8b5e2b">${e(o.tier)}</span> `:""}${stg=="cancelled"?'<span class="tag x">CANCELLED</span>':`<span class="trk-badge">${stg}</span>`}<br>${o.customer?`${e(o.customer.name)} · ${e(o.customer.phone||"")} · ${e(cMail)}`:`${e(o.name||"")} · ${e(o.city||"")}`}<br>${o.items?o.items.map(x=>e(x.name)+" ×"+x.qty).join(", "):e(o.item||"")} — <b>${R(o.total)}</b>${o.utr?`<br>UTR: <b>${e(o.utr)}</b>`:""}${o.shot?`<br><div class="ss-adm-box"><small><b>📸 Payment Screenshot (Sirf Admin ke liye)</b> — click to zoom</small><img src="${o.shot}" onclick="showSS(this.src)" alt="Payment Screenshot"></div>`:""}${adminMiniTrkHTML(o,fromI)}<div class="stg-btns">${[["placed","📝 Order Placed"],["confirmed","✅ Confirm Payment"],["dispatched","🚚 Dispatch Order"],["delivered","🏠 Delivered"]].map(([k,lbl])=>`<button type="button" class="stg-btn${stg==k?" on":""}" onclick="setOrderStage('${o.id}','${k}')">${lbl}</button>`).join("")}</div><button class="abtn s" onclick="trackOrderInAdmin('${o.id}')">🚚 Track</button> <button class="abtn s" onclick="dlInv('${o.id}')">Customer Invoice</button> ${o.shot?`<button class="abtn s" onclick="viewAdminBill('${o.id}')">👁 View Admin Bill (with SS)</button> <button class="abtn s" onclick="dlAdminBill('${o.id}')">⬇ Download Admin Bill</button> `:""}${cMail?`<a class="abtn s" style="text-decoration:none" href="mailto:${e(cMail)}?subject=${mSub}&body=${mBody}">📧 Mail Customer</a> `:""}${stg!="cancelled"?`<button type="button" class="abtn s" style="background:#a32" onclick="cancelO('${o.id}')">✕ Cancel Order</button> `:""}<button type="button" class="abtn s" style="background:${stg=="cancelled"?"#6b1d1d":"#8c8578"}" title="${stg=="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder('${o.id}')">🗑 Delete Order</button></div>`;
     }).join("")||'<p class="am">Koi order nahi mila.</p>')+(A.mails.length?'<details class="ac"><summary>📧 Bheji gayi mails ('+A.mails.length+')</summary>'+A.mails.map(m=>`<div style="font-size:13px;padding:10px 0;border-bottom:1px dashed #d4af37"><b>To:</b> ${e(m.to)}<br><b>${e(m.subject)}</b>${m.body?`<pre style="white-space:pre-wrap;font-family:inherit;background:#f8f4e8;padding:8px;border-radius:6px;margin:6px 0;font-size:12px;color:#333">${e(m.body)}</pre>`:""}${m.to&&m.to!=="(No email)"?`<a class="abtn s" style="text-decoration:none;display:inline-block;margin-top:4px" href="mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject||"")}&body=${encodeURIComponent(m.body||"")}">📨 Open in Email App</a>`:""}${m.shot?`<br><img src="${m.shot}" onclick="showSS(this.src)" style="max-width:120px;margin-top:6px;border-radius:6px;cursor:pointer">`:""}</div>`).join("")+"</details>":"");
   }
-  if(tab=="coupons")h='<div class="ac row"><input id="cc" placeholder="CODE"><input id="cp" type="number" placeholder="% off"><button class="abtn" onclick="addCoupon()">Add</button></div>'+A.coupons.map((c,i)=>`<div class="ac row"><span><b>${e(c.code)}</b> — ${c.pct}% off</span><button class="abtn s" onclick="A.coupons.splice(${i},1);save();adminV3()">Delete</button></div>`).join("");
+  if(tab=="coupons")h=saleCardHTML()+'<div class="ac row"><input id="cc" placeholder="CODE"><input id="cp" type="number" placeholder="% off"><button class="abtn" onclick="addCoupon()">Add</button></div>'+A.coupons.map((c,i)=>`<div class="ac row"><span><b>${e(c.code)}</b> — ${c.pct}% off</span><button class="abtn s" onclick="A.coupons.splice(${i},1);save();adminV3()">Delete</button></div>`).join("");
   if(tab=="source")h='<button class="abtn" onclick="dl()">⬇ Download source</button><p class="am">Demo mein ye page ki HTML file deta hai; server site par poora project ZIP milega.</p>';
   if(tab=="music")h=`<label>Music volume: <b id="mv">${A.music}%</b><input type="range" min="0" max="100" value="${A.music}" oninput="A.music=+this.value;$('mv').textContent=this.value+'%';save()"></label>`;
   $("app").innerHTML='<div class="crumb"><a href="https://nai-kala.vercel.app/" target="_blank" rel="noopener">Site dekhein ↗</a> / Admin</div><section class="adm"><h2>Admin Portal <small>🔐 OTP Protected</small></h2><div class="tabs">'+tabsHTML()+"</div>"+h+"</section>";
@@ -1044,12 +1046,12 @@ function adminMid(){if(["orders","coupons","source","music"].includes(tab)){admi
 body("inner");let h="";
 if(tab=="catalogue"){const cs=catsOf(selS);if(selC>=cs.length)selC=0;
 h='<label>Section<select onchange="selS=this.value;selC=0;admin()">'+D.secs.map(s=>`<option value="${s[0]}"${s[0]==selS?" selected":""}>${e(s[1])}</option>`).join("")+"</select></label>"+(cs.length?'<label>Category<select onchange="selC=+this.value;admin()">'+cs.map((c,i)=>`<option value="${i}"${i==selC?" selected":""}>${e(c.name)}</option>`).join("")+"</select></label>" + '<button class="abtn s" style="background:#8b2b2b" onclick="delCat()">\u{1F5D1} Category delete</button>':'<p class="am">Is section mein abhi koi category nahi — neeche add kijiye.</p>');
-if(cs.length){h+=`<p class="am">Real price = MRP (customer ko kata hua dikhega) · Discounted = selling price (customer yahi pay karega).</p><div class="ac row"><span>Poori category par discount %</span><input id="bulk" type="number" min="0" max="90" placeholder="%"><button class="abtn s" onclick="bulkD()">Apply</button><button class="abtn s" style="background:#8b2b2b" onclick="resetD()">Reset</button></div><div class="ac row"><span>Category photo: ${cs[selC].img?`<img src="${cs[selC].img}" style="max-width:80px;max-height:80px;object-fit:cover">`:'<span class="nph">✧</span>'}</span><label class="fbtn">📷 Category photo badlo<input type="file" accept="image/*" style="display:none" onchange="catPhoto(this)"></label></div><button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+cs[selC].items.map((x,j)=>`<div class="ac"><div class="irow">${x.img?`<img src="${x.img}">`:'<span class="nph">✧</span>'}<b>${e(x.name)}</b></div>Real price ₹ <input type="number" min="0" style="width:90px" value="${x.p}" onchange="setPD(${j},'p',this.value)"> Discounted ₹ <input type="number" min="0" style="width:90px" value="${x.dp||""}" placeholder="—" onchange="setPD(${j},'dp',this.value)"><br>Customer ko dikhega: ${priceHTML(selS,selC,j)}<label class="fbtn">📷 Photo badlo<input type="file" accept="image/*" style="display:none" onchange="itemPhoto(${j},this)"></label>${x.add||selS!="marbles"?`<button class="abtn s" style="background:#8b2b2b" onclick="delItem(${j})">Delete</button>`:""}</div>`).join("")+`<button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`;
+if(cs.length){h+=shipCardHTML()+`<p class="am">Real price = MRP (customer ko kata hua dikhega) · Discounted = selling price (customer yahi pay karega).</p><div class="ac row"><span>Poori category par discount %</span><input id="bulk" type="number" min="0" max="90" placeholder="%"><button class="abtn s" onclick="bulkD()">Apply</button><button class="abtn s" style="background:#8b2b2b" onclick="resetD()">Reset</button></div><div class="ac row"><span>Category photo: ${cs[selC].img?`<img src="${cs[selC].img}" style="max-width:80px;max-height:80px;object-fit:cover">`:'<span class="nph">✧</span>'}</span><label class="fbtn">📷 Category photo badlo<input type="file" accept="image/*" style="display:none" onchange="catPhoto(this)"></label></div><button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+cs[selC].items.map((x,j)=>{if(selS=="marbles"&&A.del&&A.del[selC+"-"+j])return "";return `<div class="ac"><div class="irow">${x.img?`<img src="${x.img}">`:'<span class="nph">✧</span>'}<b>${e(x.name)}</b></div>Real price ₹ <input type="number" min="0" style="width:90px" value="${x.p}" onchange="setPD(${j},'p',this.value)"> Discounted ₹ <input type="number" min="0" style="width:90px" value="${x.dp||""}" placeholder="—" onchange="setPD(${j},'dp',this.value)"> Stock <input type="number" min="0" style="width:70px" value="${stockVal(selS,selC,j)}" placeholder="—" onchange="setStock(${j},this.value)" title="0 = Out of Stock · khali = In Stock"> ${stockBadgeAdmin(selS,selC,j)}<br>Customer ko dikhega: ${priceHTML(selS,selC,j)}<label class="fbtn">📷 Photo badlo<input type="file" accept="image/*" style="display:none" onchange="itemPhoto(${j},this)"></label>${`<button class="abtn s" style="background:#8b2b2b" onclick="delItem(${j})">Delete</button>`}</div>`}).join("")+deletedHTML()+`<button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+bulkAddHTML();
 if(showAdd)h+=`<div class="ac"><b>Naya item (${e(cs[selC].name)} mein)</b><label>Naam<input id="ni"></label><label>Real price ₹<input id="np" type="number"></label><label>Discounted price ₹ (optional)<input id="nd" type="number"></label><label>Description<input id="ns"></label><label class="fbtn">📷 Photo chuniye<input type="file" accept="image/*" style="display:none" onchange="readImg(this.files[0],d=>{newPhoto=d;$('npv').src=d;$('npv').style.display='block'})"></label><img id="npv" style="display:none;max-width:140px"><button class="abtn" onclick="saveNewItem()">Save item</button></div>`}
 h+=`<div class="ac"><b>Nayi category (is section mein)</b><label>Naam<input id="nc"></label><label>Description<input id="ncd"></label><label class="fbtn">📷 Category photo<input type="file" accept="image/*" style="display:none" onchange="readImg(this.files[0],d=>newCatPhoto=d)"></label><button class="abtn" onclick="addCat()">+ Add category</button></div>`}
 if(tab=="sections")h='<div class="ac"><b>Nayi section banaiye</b><label>Naam<input id="sn" placeholder="e.g. Nai Kala – Jewellery"></label><label>Chhoti line<input id="ss"></label><label>Icon (emoji)<input id="si" value="✦" maxlength="2"></label><button class="abtn" onclick="addSec()">+ Add section</button></div><p class="am">Service OFF ho to section khulega hi nahi — customer ko sirf "Coming soon" dikhega. Marbles ON hai, baaki sections abhi OFF hain — jab service shuru ho, yahan se ON kar dijiye.</p>'+D.secs.map(s=>`<div class="ac row"><span>${s[3]} ${e(s[1])}<br><small>${catsOf(s[0]).length} categories</small></span><button class="abtn s" style="background:${secOnOf(s[0])?"#1a7f4b":"#8b2b2b"}" onclick="A.secOn=A.secOn||{};A.secOn['${s[0]}']=!secOnOf('${s[0]}');save();buildMenu();admin()">Service ${secOnOf(s[0])?"ON":"OFF"}</button>${s.nw?`<button class="abtn s" style="background:#8b2b2b" onclick="delSec('${s[0]}')">Delete</button>`:""}</div>`).join("")+'<p class="am">Section banane ke baad Catalogue tab mein usme categories aur items add kijiye.</p>'+secPhotosHTML();
 if(tab=="payments")h='<p class="am">ON/OFF dabaiye. OFF karne par customer ko aapki likhi line dikhegi.</p>'+A.pay.map((m,i)=>`<div class="ac"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><b>${e(m.name)}</b><button class="abtn s" style="background:${m.on?"#1a7f4b":"#8b2b2b"}" onclick="A.pay[${i}].on=!A.pay[${i}].on;save();admin()">${m.on?"ON":"OFF"}</button></div><label>Off hone par message<input value="${e(m.off)}" onchange="A.pay[${i}].off=this.value;save()"></label>${m.id.startsWith("c_")?`<label>Instructions customer ko<input value="${e(m.info||"")}" onchange="A.pay[${i}].info=this.value;save()"></label><button class="abtn s" style="background:#8b2b2b" onclick="A.pay.splice(${i},1);save();admin()">Delete option</button>`:""}${m.id=="razorpay"?`<label>Razorpay payment link (customer isi se pay karega)<input value="${e(m.link||"")}" placeholder="https://razorpay.com/..." onchange="A.pay[${i}].link=this.value;save()"></label><p class="am">Link tabhi kaam karega jab Razorpay ON ho. Link khali hai to checkout par "details set nahi kiye" dikhega aur payment nahi hogi.</p>`:""}</div>`).join("")+`<div class="ac"><b>UPI ID</b> (QR Contact & Social tab mein)<input value="${e(A.acct.upi)}" onchange="A.acct.upi=this.value;save()"><b>Bank details</b>${[["holder","Account holder"],["bank","Bank name"],["acc","Account number"],["ifsc","IFSC"]].map(f=>`<label>${f[1]}<input value="${e(A.bank[f[0]])}" onchange="A.bank['${f[0]}']=this.value;save()"></label>`).join("")}</div><div class="ac"><b>Naya payment option</b><label>Naam<input id="pn" placeholder="e.g. Pay at store"></label><label>Customer ko instructions<input id="pi"></label><button class="abtn" onclick="addPay()">+ Add option</button></div>`;
-if(tab=="account")h=F("phone","Phone number")+F("wa","WhatsApp number")+F("email","Contact email — customers isi par likhenge (aap baad mein badal sakte hain)")+F("ownerEmail","Owner Gmail (orders ka bill yahan aayega)")+F("address","Address")+['ig','fb','wa'].map(k=>`<label>${{ig:"Instagram",fb:"Facebook",wa:"WhatsApp channel"}[k]} link<input data-s="${k}" value="${e(A.soc[k]||"")}"></label>`).join("")+'<button class="abtn" onclick="saveAcct()">Save details</button><label class="fbtn">📷 Payment QR (barcode) upload<input type="file" accept="image/*" style="display:none" onchange="pickQR(this)"></label>'+(A.qr?`<img src="${A.qr}" style="max-width:200px">`:"");
+if(tab=="account")h=F("phone","Phone number")+F("wa","WhatsApp number")+F("email","Contact email — customers isi par likhenge (aap baad mein badal sakte hain)")+F("ownerEmail","Owner Gmail (orders ka bill yahan aayega)")+F("address","Address")+['ig','fb','wa','job'].map(k=>`<label>${{ig:"Instagram link",fb:"Facebook link",wa:"WhatsApp channel link",job:"Join Our Team \u2014 WhatsApp message"}[k]}<input data-s="${k}" value="${e(A.soc[k]||"")}"></label>`).join("")+'<label>Share \u2014 Base site URL<input id="shareBase" value="'+e((A.share||{}).base||"https://naikala.new.tg/")+'"></label><label>Share \u2014 Message template ({name} = product ka naam)<input id="shareMsg" value="'+e((A.share||{}).msg||"Check out this {name} from Nai Kala!")+'"></label><button class="abtn" onclick="saveAcct()">Save details</button><label class="fbtn">📷 Payment QR (barcode) upload<input type="file" accept="image/*" style="display:none" onchange="pickQR(this)"></label>'+(A.qr?`<img src="${A.qr}" style="max-width:200px">`:"");
 if(tab=="viewers"){const tops=Object.entries(A.clicks).sort((a,b)=>b[1]-a[1]).slice(0,6);h=`<div class="ac"><b>Visitors kahan se aaye</b>${A.demoSrc?'<p class="am" style="color:#a32"><b>⚠ SAMPLE DATA</b> — ye asli visitors nahi hain, sirf example hai.</p>':''}${chart()}<button class="abtn s" onclick="A.demoSrc=!A.demoSrc;save();admin()">${A.demoSrc?"Real data dikhao":"Sample graph dekho"}</button><p class="am">Is file mein sirf is device ke visits gine jate hain; sabhi visitors ka sahi count server par hi milega. Link ke saath ?src=instagram , ?src=facebook , ?src=whatsapp , ?src=app lagakar share karein.</p></div><div class="ac"><b>${A.visits}</b> visits · <b>${Object.values(A.clicks).reduce((a,b)=>a+b,0)}</b> clicks (is device par)</div>`+tops.map(t=>`<div class="ac row"><span>${e(t[0])}</span><b>${t[1]}</b></div>`).join("")}
 if(tab=="whjoins"){
   const all=A.whUsers||[];
@@ -1075,11 +1077,21 @@ const catsOf=s=>s=="marbles"?D.cats:(A.extra[s]=A.extra[s]||[]);
 const secOnOf=id=>A.secOn?(id in A.secOn?A.secOn[id]:id=="marbles"):id=="marbles";
 function setPD(j,f,v){const x=catsOf(selS)[selC].items[j];x[f]=+v||0;persistItem(j);admin()}
 function persistItem(j){const x=catsOf(selS)[selC].items[j];if(selS=="marbles"&&x.orig){A.prices[selC+"-"+j]=x.p;A.dp[selC+"-"+j]=x.dp||0}save()}
+function stockVal(s,ci,j){var v=(A.stock||{})[ci+"-"+j];return (v==null||v==="")?"":v}
+function stockBadgeAdmin(s,ci,j){var v=(A.stock||{})[ci+"-"+j];if(v==null||v==="")return '<span style="color:#2e7d32">✓ In Stock</span>';v=+v;if(v<=0)return '<span style="color:#a32">🔴 Out of Stock</span>';if(v<=5)return '<span style="color:#b26a00">⚠ Only '+v+' left</span>';return '<span style="color:#2e7d32">✓ In Stock ('+v+')</span>'}
+function setStock(j,v){A.stock=A.stock||{};var k=selC+"-"+j;v=String(v==null?"":v).trim();if(v===""){delete A.stock[k]}else{A.stock[k]=Math.max(0,Math.floor(+v)||0)}save();admin()}
 function bulkD(){const p=+$("bulk").value;if(!(p>0&&p<=90))return toast2("1-90 % daaliye");catsOf(selS)[selC].items.forEach((x,j)=>{x.dp=Math.round(x.p*(100-p)/100);persistItem(j)});admin()}
 function resetD(){catsOf(selS)[selC].items.forEach((x,j)=>{x.dp=0;persistItem(j)});toast2("Discount reset ho gaya");admin()}
 function itemPhoto(j,i){readImg(i.files[0],d=>{const x=catsOf(selS)[selC].items[j];x.img=d;if(selS=="marbles"&&x.orig){A.itemImg=A.itemImg||{};A.itemImg[selC+"-"+j]=d}save();toast2("Photo save ho gayi \u2713 — sabko dikhegi");admin()})}
 function catPhoto(i){readImg(i.files[0],d=>{const c=catsOf(selS)[selC];c.img=d;A.catImg=A.catImg||{};A.catImg[selS+"|"+selC]=d;save();toast2("Category photo save ho gayi ✓ — sabko dikhegi");admin()})}
-function delItem(j){if(!confirm("Item delete karna hai?"))return;const c=catsOf(selS)[selC];c.items.splice(j,1);if(selS=="marbles"){A.madd.items=A.madd.items.filter(a=>c.items.includes(a.item)||a.ci!=selC)}save();admin()}
+function delItem(j){if(!confirm("Item delete karna hai?"))return;const c=catsOf(selS)[selC],x=c.items[j];if(selS=="marbles"&&x&&x.orig){A.del=A.del||{};A.del[selC+"-"+j]=1;save();toast2("Item delete ho gaya \u2713 — live site se hat gaya");admin();return}c.items.splice(j,1);if(selS=="marbles"){A.madd.items=A.madd.items.filter(a=>c.items.includes(a.item)||a.ci!=selC)}save();admin()}
+function restoreItem(j){if(!A.del)return;delete A.del[selC+"-"+j];save();toast2("Item wapas aa gaya \u2713");admin()}
+function deletedHTML(){if(selS!="marbles"||!A.del)return "";var cs=catsOf(selS),dl=[];cs[selC].items.forEach(function(x,j){if(A.del[selC+"-"+j])dl.push({x:x,j:j})});if(!dl.length)return "";return `<div class="ac" style="border-color:#8b2b2b"><b>\u{1F5D1} Deleted items (${dl.length})</b><p class="am">Ye items live site se hat gaye hain. Restore dabate hi wapas aa jayenge.</p>`+dl.map(function(o){return `<div class="row"><span>${e(o.x.name)} — ${R(o.x.dp||o.x.p)}</span><button class="abtn s" onclick="restoreItem(${o.j})">\u21A9 Restore</button></div>`}).join("")+`</div>`}
+
+function shipCardHTML(){var s=A.ship||{fee:80,freeAbove:400};return `<div class="ac" style="border:1.5px solid #b58b3c;background:#fffaf0"><b>🚚 Delivery — fee aur FREE limit</b><br><small>Delivery fee aur FREE delivery ki limit yahan se badlein — site par turant lag jayega.</small><div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label style="flex:1;min-width:110px">Delivery fee ₹<input id="shipFee" type="number" min="0" max="500" value="${+s.fee||0}"></label><label style="flex:1;min-width:140px">FREE delivery above ₹<input id="shipFree" type="number" min="1" max="10000" value="${+s.freeAbove||400}"></label><button class="abtn" onclick="saveShip()">Save delivery</button></div></div>`}
+function saveShip(){var f=Math.max(0,+$("shipFee").value||0),th=Math.max(1,+$("shipFree").value||400);A.ship={fee:f,freeAbove:th};save();toast2("Delivery save ho gaya ✓");admin()}
+function bulkAddHTML(){return `<button class="abtn s" onclick="bulkShow=!bulkShow;admin()">📋 Bulk add</button>`+(bulkShow?`<div class="ac"><b>Bulk add — ${e(catsOf(selS)[selC].name)} mein</b><small>Ek line mein ek product — format: <b>Naam | Selling price ₹ | MRP ₹ (optional)</b><br>Jaise:<br>Red Apple | 349 | 399<br>Green Apple | 299</small><textarea id="bulkTxt" rows="6" placeholder="Naam | Selling price | MRP"></textarea><button class="abtn" onclick="bulkAddItems()">✓ Sab add karein</button></div>`:"")}
+function bulkAddItems(){var txt=($("bulkTxt").value||"");var lines=txt.split("\n");var added=0,skip=[];lines.forEach(function(ln){var p=ln.split("|").map(function(x){return (x||"").trim()});if(!p[0])return;var nm=p[0],dp=+p[1]||0,mrp=+p[2]||0;if(!(dp>0)){skip.push(nm+" (price nahi)");return}if(!mrp)mrp=dp;var it={name:nm,desc:"",img:"",p:mrp,dp:dp,multi:false,add:1};catsOf(selS)[selC].items.push(it);if(selS=="marbles"){if(selC<D.cats.length&&!A.madd.cats.includes(D.cats[selC]))A.madd.items.push({ci:selC,item:it})}added++});if(!added){toast2("Koi valid line nahi mili — format: Naam | Price | MRP");return}save();toast2(added+" item add ho gaye ✓"+(skip.length?" · skip: "+skip.join(", "):""));bulkShow=false;admin()}
 function saveNewItem(){const n=$("ni").value.trim(),p=+$("np").value,dd=+$("nd").value||0;if(!n||!(p>0))return toast2("Naam aur real price daaliye");const it={name:n,desc:$("ns").value,img:newPhoto,p,dp:dd,multi:false,add:1};catsOf(selS)[selC].items.push(it);if(selS=="marbles"){if(selC<D.cats.length&&!A.madd.cats.includes(D.cats[selC]))A.madd.items.push({ci:selC,item:it})}showAdd=false;newPhoto="";save();toast2("Item add ho gaya ✓");admin()}
 function addCat(){const n=$("nc").value.trim();if(!n)return toast2("Category ka naam likhiye");const c={name:n,desc:(($("ncd")||{}).value||""),img:newCatPhoto,items:[]};catsOf(selS).push(c);if(selS=="marbles")A.madd.cats.push(c);selC=catsOf(selS).length-1;newCatPhoto="";save();toast2("Category add ho gayi ✓");admin()}
 function addSec(){const n=$("sn").value.trim();if(!n)return toast2("Section ka naam likhiye");const id=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"sec"+Date.now();if(D.secs.some(s=>s[0]==id))return toast2("Ye section pehle se hai");const s=[id,n,$("ss").value||"",$("si").value||"✦"];s.nw=1;D.secs.push(s);A.newSecs.push(s);A.extra[id]=[];A.secOn=A.secOn||{};A.secOn[id]=false;selS=id;selC=0;save();toast2("Section add ho gaya ✓");admin()}
@@ -1115,10 +1127,13 @@ function secPhotoPick(k,input){readSecImg(input.files[0],d=>{if(!d)return;A.secI
 function secPhotoReset(k){if(A.secImg)delete A.secImg[k];save();applySecImgs();toast2("Default photo wapas aa gayi ✓");admin()}
 function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.src=String(r.result)};r.readAsDataURL(file)}
 function readSecImg(file,cb){if(!file||!file.type||file.type.indexOf("image/")!==0)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};im.src=String(r.result)};r.readAsDataURL(file)}
-function saveAcct(){document.querySelectorAll("[data-a]").forEach(i=>A.acct[i.dataset.a]=i.value);document.querySelectorAll("[data-s]").forEach(i=>A.soc[i.dataset.s]=i.value.trim());save();applyAcct();toast2("Details saved")}
+function saveAcct(){document.querySelectorAll("[data-a]").forEach(i=>A.acct[i.dataset.a]=i.value);document.querySelectorAll("[data-s]").forEach(i=>A.soc[i.dataset.s]=i.value.trim());var _sb=$("shareBase"),_sm=$("shareMsg");if(_sb||_sm){A.share={base:((_sb&&_sb.value)||"").trim()||"https://naikala.new.tg/",msg:((_sm&&_sm.value)||"").trim()||"Check out this {name} from Nai Kala!"}};save();applyAcct();toast2("Details saved")}
 function applyAcct(){const a=A.acct,em=a.email;document.querySelectorAll('.ann a[href^="mailto"]').forEach(l=>{l.href="mailto:"+em;l.textContent=em});const c=$("callBtn");if(c){c.href="mailto:"+em;c.textContent="Email "+em}const w=$("waBtn");if(w){w.href="https://wa.me/"+String(a.wa||"").replace(/\D/g,"");w.target="_blank"}
 let k=$("socials");if(!k){const s=$("kaarigari");if(!s)return;k=document.createElement("div");k.id="socials";k.className="socials";(s.querySelector(".wrap")||s).appendChild(k)}
 k.innerHTML="<h3>Follow Nai Kala</h3>"+[["ig","📸 Instagram"],["fb","👍 Facebook"],["wa","💬 WhatsApp Channel"]].filter(x=>A.soc[x[0]]).map(x=>`<a class="btn ghost" target="_blank" rel="noopener" href="${e(A.soc[x[0]])}">${x[1]}</a>`).join(" ")}
+function saleCardHTML(){var s=A.sale||{on:false,pct:0,name:""};return '<div class="ac" style="border:1.5px solid #b58b3c;background:#fffaf0"><b>🔥 Sale — poori site par discount</b><br><small>ON karte hi saare retail prices par itne % ki chhoot lag jayegi. Wholesale price par koi asar nahi.</small><div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="abtn s" style="background:'+(s.on?"#1a7f4b":"#8b2b2b")+'" onclick="nkToggleSale()">'+(s.on?"● Sale ON":"○ Sale OFF")+'</button><label style="flex:1;min-width:90px">Discount %<input id="salePct" type="number" min="1" max="90" value="'+(+s.pct||"")+'" placeholder="%"></label><label style="flex:2;min-width:140px">Sale ka naam / banner<input id="saleName" value="'+e(s.name||"")+'" placeholder="e.g. Diwali Sale"></label><button class="abtn" onclick="saveSale()">Save Sale</button></div></div>'}
+function nkToggleSale(){A.sale=A.sale||{on:false,pct:0,name:""};var _p=Math.round(+($("salePct")?$("salePct").value:0)||0),_n=(($("saleName")?$("saleName").value:"")||"").trim();A.sale={on:!A.sale.on,pct:(_p>0&&_p<=90)?_p:(A.sale.pct||0),name:_n||A.sale.name||""};save();admin()}
+function saveSale(){var p=+$("salePct").value;if(!(p>0&&p<=90))return toast2("1-90 % daaliye");A.sale=A.sale||{};A.sale.pct=p;A.sale.name=($("saleName").value||"").trim();if(!A.sale.on)A.sale.on=true;save();toast2("Sale save ho gaya ✓");admin()}
 function addCoupon(){const c=$("cc").value.trim().toUpperCase(),p=+$("cp").value;if(!c||!(p>0&&p<=100))return toast2("Code aur 1-100 % daaliye");A.coupons.push({code:c,pct:p});save();admin()}
 function dl(){const b=new Blob(["<!DOCTYPE html>"+document.documentElement.outerHTML],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nai-kala-source.html";a.click()}
 function chart(){const demo={Instagram:42,Facebook:27,WhatsApp:35,App:12,Google:18,Direct:20},d=A.demoSrc?demo:A.srcs,max=Math.max(1,...Object.values(d)),cl={Instagram:"#c13584",Facebook:"#1877f2",WhatsApp:"#25d366",App:"#8e44ad",Google:"#ea4335",Direct:"#0b3b45",Other:"#777"};
@@ -1199,23 +1214,23 @@ function adminBillHTML(o){
   const ssBlock=o.shot?`<div style="max-width:760px;margin:18px auto;padding:18px;background:#fffdf7;border:2px dashed #b58b3c;border-radius:12px;text-align:center"><h3 style="margin:0 0 8px;color:#0b3b45">📸 Customer Payment Screenshot (Admin Copy Only)</h3><img src="${o.shot}" style="max-width:100%;max-height:520px;border-radius:8px;border:1px solid #d4af37"></div>`:"";
   return inv.replace("</body>",ssBlock+"</body>");
 }
-function invoiceHTML(o){const cod=o.mid=="cod",x=o.stage=="cancelled",dt=new Date(o.date),ds=dt.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"}),ts=dt.toLocaleString("en-IN");
+function invoiceHTML(o){const cod=o.mid=="cod",x=o.stage=="cancelled",verified=(o.stage==="confirmed"||o.stage==="dispatched"||o.stage==="delivered"),dt=new Date(o.date),ds=dt.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"}),ts=dt.toLocaleString("en-IN");
 const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0);
-const seal=`<svg class="seal" viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1.5"/><text font-size="17" font-weight="700" letter-spacing="3" fill="currentColor"><textPath href="#cp" startOffset="0">NAI KALA · ${x?"CANCELLED":cod?"ORDER CONFIRMED":"PAYMENT VERIFIED"} · ${ds.toUpperCase()} ·</textPath></text><text x="100" y="94" text-anchor="middle" font-size="38" fill="currentColor">✦</text><text x="100" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${x?"VOID":cod?"COD":"PAID"}</text></svg>`;
+const seal=`<svg class="seal" viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1.5"/><text font-size="17" font-weight="700" letter-spacing="3" fill="currentColor"><textPath href="#cp" startOffset="0">NAI KALA · ${x?"CANCELLED":cod?(verified?"ORDER CONFIRMED":"ORDER PLACED"):(verified?"PAYMENT VERIFIED":"PAYMENT RECEIVED")} · ${ds.toUpperCase()} ·</textPath></text><text x="100" y="94" text-anchor="middle" font-size="38" fill="currentColor">✦</text><text x="100" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${x?"VOID":cod?(verified?"COD":"DUE"):(verified?"PAID":"RECEIVED")}</text></svg>`;
 return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${o.id}</title><style>
 *{box-sizing:border-box}body{margin:0;background:#efe9da;font-family:Georgia,'Times New Roman',serif;color:#1c1b18;padding:14px}
 .pg{position:relative;max-width:760px;margin:auto;background:#fffdf7;border:1px solid #b58b3c;box-shadow:0 8px 30px rgba(0,0,0,.15);overflow:hidden}
 .pg::before{content:"";position:absolute;inset:8px;border:1px solid #d9bd78;pointer-events:none}
-.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.wm img{width:68%;opacity:.14;filter:grayscale(.3)}.wm b{position:absolute;font-size:110px;letter-spacing:.12em;color:rgba(13,59,66,.12);transform:rotate(-24deg)}
+.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.wm img{width:68%;opacity:.05;filter:grayscale(.3)}.wm b{position:absolute;font-size:84px;letter-spacing:.12em;color:rgba(13,59,66,.045);transform:rotate(-24deg)}
 .hd{background:linear-gradient(135deg,#0b3b45,#06252c);color:#f4e2a6;padding:22px 26px;display:flex;align-items:center;gap:16px;position:relative}
 .hd img{width:96px;height:96px;border-radius:50%;border:2px solid #d4af37;object-fit:cover}.hd h1{margin:0;font-size:34px;letter-spacing:.14em}.hd small{display:block;letter-spacing:.3em;font-size:11px;opacity:.85}.hd .t{margin-left:auto;text-align:right;font-size:13px}.hd .t b{display:block;font-size:20px;letter-spacing:.2em}
 .bd{padding:22px 26px;position:relative}.row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px}.row>div{flex:1;min-width:200px;font-size:14px;line-height:1.6}.row h4{margin:0 0 4px;color:#8b5e2b;letter-spacing:.16em;font-size:11px;text-transform:uppercase}
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th{background:#0b3b45;color:#f4e2a6;padding:9px;text-align:left;font-weight:500;letter-spacing:.08em}td{padding:9px;border-bottom:1px solid #e6d9b5}tr:nth-child(even) td{background:#faf5e6}td:last-child,th:last-child{text-align:right}
 .tot{margin-left:auto;width:260px;font-size:14px}.tot div{display:flex;justify-content:space-between;padding:4px 0}.tot .g{border-top:2px solid #b58b3c;margin-top:4px;padding-top:8px;font-size:19px;font-weight:700;color:#0b3b45}
-.ft{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}.seal{width:160px;height:160px;color:${x?"#a32":"#1a7f4b"};transform:rotate(-8deg);opacity:.92}
+.ft{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}.seal{width:160px;height:160px;color:${x?"#a32":verified?"#1a7f4b":"#b36b00"};transform:rotate(-8deg);opacity:.92}
 .sig{text-align:center;min-width:210px}.sig .s{font-family:'Brush Script MT','Segoe Script',cursive;font-size:34px;color:#0b3b45;border-bottom:1px solid #333;padding:0 12px}.sig small{display:block;font-size:12px;margin-top:4px}
 .pl{background:#0b3b45;color:#f4e2a6;text-align:center;padding:10px;font-size:12px;letter-spacing:.14em;position:relative}.pr{margin:16px auto 0;max-width:760px;text-align:center}@media print{.pr{display:none}body{background:#fff;padding:0}.pg{box-shadow:none}}
-</style></head><body><div class="pg"><div class="wm"><img src="${LOGO}" alt=""><b>NAI KALA</b></div>
+</style></head><body><div class="pg"><div class="wm"><img src="${LOGO}" alt="Nai Kala"><b>NAI KALA</b></div>
 <div class="hd"><img src="${LOGO}" alt="Nai Kala"><div><h1>NAI KALA</h1><small>नई कला · NAI FOUNDATION</small></div><div class="t"><b>${x?"CANCELLED":"INVOICE"}</b>${e(o.id)}<br>${ds}</div></div>
 <div class="bd"><div class="row"><div><h4>Billed to</h4><b>${e(o.customer.name)}</b><br>${e(o.customer.address)}<br>${e(o.customer.city)} ${e(o.customer.pin)}<br>${e(o.customer.phone)} · ${e(o.customer.email)}</div><div><h4>Payment</h4>${e(o.method||"")}<br>${o.utr?"UTR / Txn ID: <b>"+e(o.utr)+"</b><br>":""}Status: <b style="color:${x?"#a32":cod?"#b36b00":"#1a7f4b"}">${x?"Cancelled":cod?"Due on delivery":"Received"}</b><br>${ts}</div></div>
 <table><tr><th>#</th><th style="text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${o.items.map((i,n)=>`<tr><td>${n+1}</td><td>${e(i.name)}</td><td style="text-align:right">${i.qty}</td><td style="text-align:right">${R(i.price)}</td><td>${R(i.price*i.qty)}</td></tr>`).join("")}</table>
@@ -1979,12 +1994,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
 
 /* ===== Live Admin Settings Sync (v10.7): Admin change -> sab customers ko live ===== */
 (function(){
-  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","music","soc","itemImg","disc","gift","rv","rvd","wh","catImg"];
+  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","music","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock"];
+  var _snapSettings=null; // last settings state loaded FROM the server (diff-on-save baseline)
   var fetching=false;
   function isAuthed(){ try{ if(typeof window.adminAuthed==="function") return window.adminAuthed(); }catch(_){} try{ var s=JSON.parse(localStorage.getItem("nk_admin_v10")||"null"); return !!(s&&s.t&&Date.now()-s.t<12*60*60*1000); }catch(_){ return false; } }
   function adminToken(){ try{ return window.nkAdminToken?window.nkAdminToken():""; }catch(_){ return ""; } }
   function localAt(){ return (A&&A._settingsAt)||0; }
-  function publicSettings(){ var out={}; KEYS.forEach(function(k){ if(A[k]!==undefined) out[k]=A[k]; }); return out; }
+  function publicSettings(){ var out={}; KEYS.forEach(function(k){ if(A[k]===undefined) return; var _j=JSON.stringify(A[k]); if(_j==="{}"||_j==="[]") return; out[k]=A[k]; }); return out; }
   function hasLocalSettings(){ return KEYS.some(function(k){ var v=A[k]; return v!==undefined && v!==null && (typeof v!=="object" || Object.keys(v).length); }); }
   function applyPricesToD(){
     window._nkAdded=window._nkAdded||{cats:{},secs:{},items:{}};
@@ -2009,8 +2025,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
   function applySettings(s, at){
     if(!s||typeof s!=="object") return false;
     var changed=false;
-    KEYS.forEach(function(k){ if(s[k]!==undefined){ A[k]=s[k]; changed=true; } });
+    KEYS.forEach(function(k){ if(s[k]===undefined) return; if(k==="pay"&&(!Array.isArray(s[k])||!s[k].length)) return; if(k==="gift"&&(!s[k]||typeof s[k]!=="object"||!Object.keys(s[k]).length)) return; A[k]=s[k]; changed=true; });
     if(!changed) return false;
+    // Snapshot = the server state as received (diff-on-save baseline). Keys the
+    // server does NOT have stay absent here, so local-only values still get sent.
+    _snapSettings={}; KEYS.forEach(function(k){ if(s[k]!==undefined) _snapSettings[k]=JSON.parse(JSON.stringify(s[k])); });
     A._settingsAt=at||0;
     applyPricesToD();
     try{ if(typeof applyAcct==="function") applyAcct(); }catch(_){}
@@ -2031,30 +2050,55 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
     }).catch(function(){ fetching=false; });
   };
   var pushTimer=null;
-  window._nkPushSettings=function(){
+  // Diff-on-save: send only the whitelisted keys that changed since the last
+  // server load (snapshot). Returns null when there is no snapshot yet (load
+  // never succeeded) -> caller falls back to a full send; returns false when
+  // nothing changed -> the POST is skipped.
+  function diffSettings(){
+    if(!_snapSettings) return null;
+    var out={}, n=0;
+    KEYS.forEach(function(k){
+      if(_snapSettings[k]===undefined){ var _j=JSON.stringify(A[k]); if(_j==="{}"||_j==="[]") return; }
+      if(JSON.stringify(A[k])!==JSON.stringify(_snapSettings[k])){ out[k]=A[k]; n++; }
+    });
+    return n?out:false;
+  }
+  // Advance the snapshot to the state the server now holds: old server state
+  // merged with exactly what was sent (never the live A, so edits made while
+  // the POST was in flight stay "changed" and get sent by the next push).
+  function bumpSnap(sent){
+    var next={};
+    if(_snapSettings) KEYS.forEach(function(k){ if(_snapSettings[k]!==undefined) next[k]=_snapSettings[k]; });
+    Object.keys(sent).forEach(function(k){ next[k]=JSON.parse(JSON.stringify(sent[k])); });
+    _snapSettings=next;
+  }
+  window._nkPushSettings=function(forceFull){
     if(!isAuthed()) return;
     if(pushTimer) clearTimeout(pushTimer);
     pushTimer=setTimeout(function(){
       var tok=adminToken(); if(!tok) return;
-      fetch(nkApi("/api/admin/settings"),{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":tok},body:JSON.stringify({settings: publicSettings()})}).then(function(r){
+      var payload=forceFull?publicSettings():diffSettings();
+      if(payload===false) return; // nothing changed since the last server load
+      if(payload===null) payload=publicSettings(); // no snapshot yet: full send
+      fetch(nkApi("/api/admin/settings"),{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":tok},body:JSON.stringify({settings: payload})}).then(function(r){
         if(r.status===401){ try{ localStorage.removeItem("nk_admin_v10"); }catch(_){} return null; }
         return r.json();
       }).then(function(j){
-        if(j&&j.ok&&j.updatedAt){ A._settingsAt=j.updatedAt; writeLocal(); }
+        if(j&&j.ok&&j.updatedAt){ A._settingsAt=j.updatedAt; bumpSnap(payload); writeLocal(); }
       }).catch(function(){});
     },1500);
   };
   function selfHeal(){
     if(!isAuthed() || !hasLocalSettings()) return;
     fetch(nkApi("/api/settings/meta"),{cache:"no-store"}).then(function(r){return r.json();}).then(function(m){
-      if(m&&m.ok&&(m.updatedAt||0)===0) window._nkPushSettings();
+      if(m&&m.ok&&(m.updatedAt||0)===0) window._nkPushSettings(true); // server empty: full re-push, local copy is the only copy
     }).catch(function(){});
   }
   function init(){
     fetch(nkApi("/api/settings/meta"),{cache:"no-store"}).then(function(r){return r.json();}).then(function(m){
       var serverAt=(m&&m.ok)?(m.updatedAt||0):0;
       if(isAuthed()){
-        if(serverAt===0 && hasLocalSettings()){ window._nkPushSettings(); return; }
+        if(serverAt===0 && hasLocalSettings()){ window._nkPushSettings(true); return; }
         if(serverAt>localAt()){ window._nkSyncSettings(); return; }
         return;
       }
@@ -2099,7 +2143,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
 })();
 </script>
 <script>
-/* ===== Credits / Loyalty — Admin view (v10.8): 1 credit per owner-confirmed order >= Rs 600; 10 credits = FREE Taj Mahal (3 inch) ===== */
+/* ===== Credits / Loyalty — Admin view (v10.8): credits = floor(total/100)-3 per owner-confirmed order >= Rs 400 (400-499=1, 500-599=2, 600-699=3...); 30 credits = FREE Taj Mahal (3 inch) ===== */
 function nkCreditEsc(s){ try{ if(typeof e==="function") return e(s); }catch(_){} return String(s==null?"":s); }
 window.nkAdminCredits=function(){
   try{ body("inner"); }catch(_){}
@@ -2107,28 +2151,29 @@ window.nkAdminCredits=function(){
   try{ tok=window.nkAdminToken?window.nkAdminToken():""; }catch(_){}
   var el=document.getElementById("app");
   if(!el) return;
-  el.innerHTML='<div class="crumb"><a href="#/">Home</a> / Admin</div><section class="adm"><h2>Admin Portal <small>🔐 OTP Protected</small></h2><div class="tabs">'+(typeof tabsHTML==="function"?tabsHTML():"")+'</div><div class="ac" id="nk-cr-adm"><b>🎁 Credits — Loyalty</b><p class="am">₹600+ ke har PAID (owner-confirmed) order par 1 credit • 10 credit = FREE Taj Mahal (3 inch). Gift pending wale customers upar dikhte hain.</p><p class="am">⏳ Credits load ho rahe hain…</p></div></section>';
+  el.innerHTML='<div class="crumb"><a href="#/">Home</a> / Admin</div><section class="adm"><h2>Admin Portal <small>🔐 OTP Protected</small></h2><div class="tabs">'+(typeof tabsHTML==="function"?tabsHTML():"")+'</div><div class="ac" id="nk-cr-adm"><b>🎁 Credits — Loyalty</b><p class="am">₹400+ ke har PAID (owner-confirmed) order par credit (₹400→1, ₹500→2, ₹600→3…) • 30 credit = FREE Taj Mahal (3 inch). Gift pending wale customers upar dikhte hain.</p><p class="am">⏳ Credits load ho rahe hain…</p></div></section>';
   if(!tok){ var b0=document.getElementById("nk-cr-adm"); if(b0) b0.innerHTML+='<p class="am">Admin login chahiye — pehle OTP se login karein.</p>'; return; }
   fetch(nkApi("/api/credits/list"),{headers:{"x-admin-token":tok}}).then(function(r){return r.json();}).catch(function(){return null;}).then(function(d){
     var box=document.getElementById("nk-cr-adm");
     if(!box) return;
     if(!d || !d.ok || !Array.isArray(d.credits)){ box.innerHTML+='<p class="am">Credits load nahi hue — dobara try karein.</p>'; return; }
-    if(!d.credits.length){ box.innerHTML='<b>🎁 Credits — Loyalty</b><p class="am">₹600+ ke har PAID (owner-confirmed) order par 1 credit • 10 credit = FREE Taj Mahal (3 inch).</p><p class="am">Abhi kisi customer ka credit nahi hai.</p><p><button class="abtn s" onclick="nkAdminCredits()">↻ Refresh</button></p>'; return; }
+    if(!d.credits.length){ box.innerHTML='<b>🎁 Credits — Loyalty</b><p class="am">₹400+ ke har PAID (owner-confirmed) order par credit (₹400→1, ₹500→2, ₹600→3…) • 30 credit = FREE Taj Mahal (3 inch).</p><p class="am">Abhi kisi customer ka credit nahi hai.</p><p><button class="abtn s" onclick="nkAdminCredits()">↻ Refresh</button></p>'; return; }
     var rows=d.credits.map(function(c){
-      var bar='<div style="background:#e8dcc0;border-radius:999px;height:10px;overflow:hidden"><div style="width:'+Math.min(100,(c.credits/10)*100)+'%;height:10px;background:linear-gradient(90deg,#b58b3c,#d4af37)"></div></div>';
+      var tgt=(d&&d.target)||30;
+      var bar='<div style="background:#e8dcc0;border-radius:999px;height:10px;overflow:hidden"><div style="width:'+Math.min(100,(c.credits/tgt)*100)+'%;height:10px;background:linear-gradient(90deg,#b58b3c,#d4af37)"></div></div>';
       var gift=c.giftPending?'<span style="color:#a32"><b>🎁 GIFT PENDING — FREE Taj Mahal (3 inch)</b></span> <button class="abtn s" style="background:#1a7f4b;color:#fff" data-lid="'+nkCreditEsc(c.loginId)+'" onclick="nkCreditGiftGiven(this.dataset.lid)">🎁 Gift diya</button>':(c.giftsGiven?('✅ Gift diya ('+c.giftsGiven+' baar)'):'—');
-      return '<div class="ac" style="margin:8px 0"><b>'+nkCreditEsc(c.name||"Customer")+'</b>'+(c.username?' <span style="color:#8b5e2b">@'+nkCreditEsc(c.username)+'</span>':'')+'<br><small>🆔 '+nkCreditEsc(c.loginId)+' · 📞 '+nkCreditEsc(c.phone||"")+' · ✉ '+nkCreditEsc(c.email||"")+'</small><div style="margin:8px 0 4px"><b>'+c.credits+'/10 credits</b></div>'+bar+'<div style="margin-top:8px">'+gift+'</div></div>';
+      return '<div class="ac" style="margin:8px 0"><b>'+nkCreditEsc(c.name||"Customer")+'</b>'+(c.username?' <span style="color:#8b5e2b">@'+nkCreditEsc(c.username)+'</span>':'')+'<br><small>🆔 '+nkCreditEsc(c.loginId)+' · 📞 '+nkCreditEsc(c.phone||"")+' · ✉ '+nkCreditEsc(c.email||"")+'</small><div style="margin:8px 0 4px"><b>'+c.credits+'/'+tgt+' credits</b></div>'+bar+'<div style="margin-top:8px">'+gift+'</div></div>';
     }).join("");
-    box.innerHTML='<b>🎁 Credits — Loyalty</b><p class="am">₹600+ ke har PAID (owner-confirmed) order par 1 credit • 10 credit = FREE Taj Mahal (3 inch).</p>'+rows+'<p><button class="abtn s" onclick="nkAdminCredits()">↻ Refresh</button></p>';
+    box.innerHTML='<b>🎁 Credits — Loyalty</b><p class="am">₹400+ ke har PAID (owner-confirmed) order par credit (₹400→1, ₹500→2, ₹600→3…) • 30 credit = FREE Taj Mahal (3 inch).</p>'+rows+'<p><button class="abtn s" onclick="nkAdminCredits()">↻ Refresh</button></p>';
   });
 };
 window.nkCreditGiftGiven=function(loginId){
   var tok="";
   try{ tok=window.nkAdminToken?window.nkAdminToken():""; }catch(_){}
   if(!tok){ try{ toast2("Admin login dobara karein"); }catch(_){} return; }
-  if(!confirm("Gift diya confirm karein? "+loginId+" ke credits 0 se restart ho jayenge.")) return;
+  if(!confirm("Gift diya confirm karein? "+loginId+" ka pending gift clear ho jayega.")) return;
   fetch(nkApi("/api/credits/gift-given"),{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":tok},body:JSON.stringify({loginId:loginId})}).then(function(r){return r.json();}).catch(function(){return null;}).then(function(d){
-    if(d && d.ok){ try{ toast2("🎁 Gift diya — credits 0 se restart"); }catch(_){} nkAdminCredits(); }
+    if(d && d.ok){ try{ toast2("🎁 Gift diya — pending gift clear"); }catch(_){} nkAdminCredits(); }
     else{ try{ toast2((d && d.error)||"Gift mark nahi hua"); }catch(_){} }
   });
 };
