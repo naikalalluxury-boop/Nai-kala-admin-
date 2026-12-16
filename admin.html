@@ -2797,7 +2797,8 @@ async function postPublic(path,payload){
 window.adSendOtp=async function(){
   if(!loginState.recaptchaToken){toast2("Pehle Google human check poora karein");return}
   var token=loginState.recaptchaToken,b=document.getElementById("nkSendOtp");
-  loginState.recaptchaToken="";if(b)b.disabled=true;
+  loginState.recaptchaToken="";if(b){b.disabled=true;b.textContent="OTP bheja ja raha hai…";}
+  var st=document.getElementById("nkRecaptchaStatus");if(st)st.textContent="⏳ OTP bheja ja raha hai… server slow ho to thoda rukiye.";
   var r=await postPublic("/api/otp/request",{kind:"admin",recaptchaToken:token});
   if(window.grecaptcha&&loginState.recaptchaWidget!==null){try{window.grecaptcha.reset(loginState.recaptchaWidget)}catch(_){}}
   if(!r.data.ok){nkShowLogin(r.data.error||"OTP nahi bheja ja saka — naya Google check karke dobara try karein.");return}
@@ -4856,6 +4857,9 @@ setInterval(paintNav,700);
 document.addEventListener("DOMContentLoaded",paintNav);
 })();
 
+</script>
+<script>/* Purana Admin service worker/cache saaf karo (naya SW register nahi hota) */
+(function(){try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}catch(_){}})();
 </script>
 </body>
 </html>
