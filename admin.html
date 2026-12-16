@@ -2585,11 +2585,19 @@ window.performCancelO=async function(id){
 window.deleteOrder=async function(id){
   if(!nkSec.verified())return;var idx=A.orders.findIndex(function(x){return x.id===id});if(idx<0)return;
   var o=A.orders[idx];if(nkStage(o.stage)!=="cancelled"){toast2("Sirf Cancelled orders hi delete ho sakte hain");return}
-  /* not optimistic: the order stays on screen until the server (with step-up OTP) really deletes it; Cancel changes nothing */
-  var r=await nkAdminFetch("/api/order/delete",{method:"POST",body:JSON.stringify({id:id})});
+  /* not optimistic: the order stays on screen until the server checks the
+     owner's secret delete code and really deletes it; Cancel changes nothing */
+  var r=null,codeErr="";
+  while(true){
+    var deleteCode=await window.nkAskDeleteCode(codeErr);
+    if(!deleteCode){toast2("Delete cancel — order waisa hi hai.");return}
+    r=await nkAdminFetch("/api/order/delete",{method:"POST",body:JSON.stringify({id:id,deleteCode:deleteCode})});deleteCode="";
+    if(r&&r.data&&r.data.deleteCodeWrong){codeErr=r.data.error||"Delete code galat hai — order delete nahi hua.";continue}
+    break;
+  }
   if(r.auth)return;
   if(r.cancelled){toast2("Delete cancel — order waisa hi hai.");return}
-  if(!r.ok){toast2("⚠ Delete server par nahi hua — order waisa hi hai.");return}
+  if(!r.ok){toast2("⚠ "+((r.data&&r.data.error)||"Delete server par nahi hua — order waisa hi hai."));return}
   A.orders=A.orders.filter(function(x){return x.id!==id});if(Array.isArray(A.sheet))A.sheet=A.sheet.filter(function(x){return x.id!==id});rerender();
   toast2("Order delete ho gaya ✓");
 };
@@ -3041,7 +3049,6 @@ setInterval(function(){
 /* ---------- step-up email OTP ---------- */
 var WHY={
   "payment-settings":{title:"🔐 Payment details badalna hai",why:"UPI / bank / QR / payment method badalne se customer ka paisa kahan jayega, ye badal jata hai. Isliye server pehle aapke email par ek OTP bhejkar pakka karega ki ye aap hi hain. OTP ke bina payment details nahi badlengi."},
-  "order-delete":{title:"🔐 Order hamesha ke liye delete karna hai",why:"Order delete karna wapas nahi aata. Isliye server pehle aapke email par ek OTP bhejkar pakka karega ki ye aap hi hain. OTP ke bina order delete nahi hoga."},
   "revoke-all":{title:"🔐 Har jagah se logout karna hai",why:"Isse ye device samet sab saved Admin logins band ho jayenge. Isliye server pehle aapke email par ek OTP bhejkar pakka karega ki ye aap hi hain. OTP ke bina kuch band nahi hoga."}
 };
 var modalFinish=null,stepupChain=Promise.resolve();
@@ -5373,6 +5380,59 @@ if(isWeb()){
 }
 })();
 
+</script>
+
+<script>
+/* Order delete secret-code box. The code exists only in this input and the
+   one HTTPS delete request; it is never stored, logged or prefilled. */
+(function(){
+  "use strict";
+  var css=document.createElement("style");
+  css.textContent=
+    "#nkDeleteCodeModal{position:fixed;inset:0;z-index:100000;background:rgba(4,10,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}"
+   +"#nkDeleteCodeModal .nk-dc-card{width:100%;max-width:400px;background:#fffdf8;color:#1d2433;border:2px solid #c9a24b;border-radius:18px;padding:20px 18px;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}"
+   +"#nkDeleteCodeModal h3{margin:0 0 8px;font-size:18px}"
+   +"#nkDeleteCodeModal p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#3c4457}"
+   +"#nkDeleteCodeModal .nk-dc-err{min-height:20px;font-size:14px;font-weight:700;margin:10px 0;color:#a32}"
+   +"#nkDeleteCodeInput{width:100%;box-sizing:border-box;font-size:26px;letter-spacing:10px;text-align:center;padding:12px 8px;border:2px solid #6e1423;border-radius:12px;background:#fff;color:#1d2433}"
+   +"#nkDeleteCodeModal .nk-dc-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}"
+   +"#nkDeleteCodeModal button{flex:1 1 auto;font-size:15px;font-weight:800;padding:12px 14px;border-radius:12px;border:1.5px solid #6e1423;background:#6e1423;color:#f4e2a6;cursor:pointer}"
+   +"#nkDeleteCodeModal button.ghost{background:transparent;color:#6e1423}"
+   +"html.nk-dark #nkDeleteCodeModal .nk-dc-card{background:#241612!important;color:#f5e9d3!important;border-color:#c9a24b!important}"
+   +"html.nk-dark #nkDeleteCodeModal p{color:#e0cdb2!important}"
+   +"html.nk-dark #nkDeleteCodeInput{background:#170f0c!important;color:#f5e9d3!important;border-color:#c9a24b!important}"
+   +"html.nk-dark #nkDeleteCodeModal button.ghost{color:#f0d69a!important;border-color:#c9a24b!important}"
+   +"html.nk-dark #nkDeleteCodeModal .nk-dc-err{color:#fca5a5!important}";
+  document.head.appendChild(css);
+  window.nkAskDeleteCode=function(errorText){
+    return new Promise(function(resolve){
+      var old=document.getElementById("nkDeleteCodeModal");if(old)old.remove();
+      var m=document.createElement("div");
+      m.id="nkDeleteCodeModal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+      m.innerHTML='<div class="nk-dc-card"><h3>Order hamesha ke liye delete karna hai</h3>'
+        +'<p>Apna secret delete code daalein. Email OTP nahi aayega. Galat code par order delete nahi hoga.</p>'
+        +'<input id="nkDeleteCodeInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="12" aria-label="Secret delete code">'
+        +'<div class="nk-dc-err" aria-live="polite"></div>'
+        +'<div class="nk-dc-btns"><button type="button" class="ghost" data-dc="cancel">Cancel</button>'
+        +'<button type="button" data-dc="delete">Order Delete Karein</button></div></div>';
+      document.body.appendChild(m);
+      var inp=m.querySelector("#nkDeleteCodeInput"),err=m.querySelector(".nk-dc-err");
+      err.textContent=errorText||"";
+      function finish(v){inp.value="";m.remove();document.removeEventListener("keydown",key,true);resolve(v)}
+      function submit(){
+        var v=String(inp.value||"").trim();
+        if(!/^\d{4,12}$/.test(v)){err.textContent="Secret delete code number me daalein.";inp.focus();return}
+        finish(v);
+      }
+      function key(e){if(e.key==="Escape"){e.preventDefault();finish(null)}else if(e.key==="Enter"&&document.activeElement===inp){e.preventDefault();submit()}}
+      document.addEventListener("keydown",key,true);
+      m.querySelector('[data-dc="cancel"]').addEventListener("click",function(){finish(null)});
+      m.querySelector('[data-dc="delete"]').addEventListener("click",submit);
+      m.addEventListener("click",function(e){if(e.target===m)finish(null)});
+      setTimeout(function(){inp.focus()},30);
+    });
+  };
+})();
 </script>
 </body>
 </html>
