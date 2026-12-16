@@ -1077,7 +1077,7 @@ function adminV3(animId,animFrom){
     h=`<label>Order ID se dhundo (paste)<input id="oqInput" value="${e(oq)}" oninput="nkOrderSearch(this)" placeholder="NK-2026..."></label>`+(L.map(o=>{
       const stg=nkStage(o.stage),cMail=(o.customer&&o.customer.email)||o.email||"",fm=buildOrderEmail(o,stg),mSub=encodeURIComponent(fm.subject),mBody=encodeURIComponent(fm.body);
       const fromI=(animId===o.id&&animFrom!=null)?animFrom:null;
-      return `<div class="ac"><b>${e(o.id)}</b> ${o.tier&&o.tier!="customer"?`<span class="trk-badge" style="background:#8b5e2b">${e(o.tier)}</span> `:""}${stg=="cancelled"?'<span class="tag x">CANCELLED</span>':`<span class="trk-badge">${stg}</span>`}<br>${o.customer?`${e(o.customer.name)} · ${e(o.customer.phone||"")} · ${e(cMail)}`:`${e(o.name||"")} · ${e(o.city||"")}`}<br>${o.items?o.items.map(x=>e(x.name)+" ×"+e(x.qty)).join(", "):e(o.item||"")} — <b>${R(o.total)}</b>${o.utr?`<br>UTR: <b>${e(o.utr)}</b>`:""}${o.shot?`<br><div class="ss-adm-box"><small><b>📸 Payment Screenshot (Sirf Admin ke liye)</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}${nkAmountWarn(o)}${adminMiniTrkHTML(o,fromI)}<div class="stg-btns">${nkStageBtns(o)}</div><button class="abtn s" onclick="trackOrderInAdmin(decodeURIComponent('${nkH(o.id)}'))">🚚 Track</button> <button class="abtn s" onclick="dlInv(decodeURIComponent('${nkH(o.id)}'))">Customer Invoice</button> ${o.shot?`<button class="abtn s" onclick="viewAdminBill(decodeURIComponent('${nkH(o.id)}'))">👁 View Admin Bill (with SS)</button> <button class="abtn s" onclick="dlAdminBill(decodeURIComponent('${nkH(o.id)}'))">⬇ Download Admin Bill</button> `:""}${cMail?`<a class="abtn s" style="text-decoration:none" href="mailto:${encodeURIComponent(cMail)}?subject=${mSub}&body=${mBody}">📧 Mail Customer</a> `:""}${(stg=="placed"||stg=="confirmed")?`<button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button> `:""}${stg=="cancelled"?`<button type="button" class="abtn s" style="background:${stg=="cancelled"?"#6b1d1d":"#8c8578"}" title="${stg=="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button>`:""}</div>`;
+      return `<div class="ac"><b>${e(o.id)}</b> ${o.tier&&o.tier!="customer"?`<span class="trk-badge" style="background:#8b5e2b">${e(o.tier)}</span> `:""}${stg=="cancelled"?'<span class="tag x">CANCELLED</span>':`<span class="trk-badge">${stg}</span>`}<br>${o.customer?`${e(o.customer.name)} · ${e(o.customer.phone||"")} · ${e(cMail)}`:`${e(o.name||"")} · ${e(o.city||"")}`}<br>${o.items?o.items.map(x=>e(x.name)+" ×"+e(x.qty)).join(", "):e(o.item||"")} — <b>${R(o.total)}</b>${o.utr?`<br>UTR: <b>${e(o.utr)}</b>`:""}${o.shot?`<br><div class="ss-adm-box"><small><b>📸 Payment Screenshot (Sirf Admin ke liye)</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}${nkAmountWarn(o)}${adminMiniTrkHTML(o,fromI)}<div class="stg-btns">${nkStageBtns(o)}</div><button class="abtn s" onclick="trackOrderInAdmin(decodeURIComponent('${nkH(o.id)}'))">🚚 Track</button> <button class="abtn s" onclick="dlInv(decodeURIComponent('${nkH(o.id)}'))">Customer Invoice</button> ${o.shot?`<button class="abtn s" onclick="viewAdminBill(decodeURIComponent('${nkH(o.id)}'))">👁 View Admin Bill (with SS)</button> <button class="abtn s" onclick="dlAdminBill(decodeURIComponent('${nkH(o.id)}'))">⬇ Download Admin Bill</button> `:""}${cMail?`<a class="abtn s" style="text-decoration:none" href="mailto:${encodeURIComponent(cMail)}?subject=${mSub}&body=${mBody}">📧 Mail Customer</a> `:""}${(stg=="placed"||stg=="confirmed")?`<button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button> `:""}${stg=="cancelled"?`<button type="button" class="abtn s" style="background:${stg=="cancelled"?"#6b1d1d":"#8c8578"}" title="${stg=="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button>`:""}${window.nkCI?nkCI.invoiceButtons(o)+nkCI.detailHTML(o):""}</div>`;
     }).join("")||'<p class="am">Koi order nahi mila.</p>')+(A.mails.length?'<details class="ac"><summary>📧 Bheji gayi mails ('+A.mails.length+')</summary>'+A.mails.map(m=>`<div style="font-size:13px;padding:10px 0;border-bottom:1px dashed #d4af37"><b>To:</b> ${e(m.to)}<br><b>${e(m.subject)}</b>${m.body?`<pre style="white-space:pre-wrap;font-family:inherit;background:#f8f4e8;padding:8px;border-radius:6px;margin:6px 0;font-size:12px;color:#333">${e(m.body)}</pre>`:""}${m.to&&m.to!=="(No email)"?`<a class="abtn s" style="text-decoration:none;display:inline-block;margin-top:4px" href="mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject||"")}&body=${encodeURIComponent(m.body||"")}">📨 Open in Email App</a>`:""}${m.shot?`<br>${nkShotHTML(m.shot)}`:""}</div>`).join("")+"</details>":"");
   }
   if(tab=="coupons")h=saleCardHTML()+'<div class="ac row"><input id="cc" placeholder="CODE"><input id="cp" type="number" placeholder="% off"><button class="abtn" onclick="addCoupon()">Add</button></div>'+A.coupons.map((c,i)=>`<div class="ac row"><span><b>${e(c.code)}</b> — ${c.pct}% off</span><button class="abtn s" onclick="A.coupons.splice(${i},1);save();adminV3()">Delete</button></div>`).join("");
@@ -1273,10 +1273,11 @@ table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th{backgr
 .ft{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}.seal{width:160px;height:160px;color:${x?"#a32":verified?"#1a7f4b":"#b36b00"};transform:rotate(-8deg);opacity:.92}
 .sig{text-align:center;min-width:210px}.sig .s{font-family:'Brush Script MT','Segoe Script',cursive;font-size:34px;color:#0b3b45;border-bottom:1px solid #333;padding:0 12px}.sig small{display:block;font-size:12px;margin-top:4px}
 .pl{background:#0b3b45;color:#f4e2a6;text-align:center;padding:10px;font-size:12px;letter-spacing:.14em;position:relative}.pr{margin:16px auto 0;max-width:760px;text-align:center}@media print{.pr{display:none}body{background:#fff;padding:0}.pg{box-shadow:none}}
+@media(max-width:560px){body{padding:8px}.hd{flex-wrap:wrap;padding:16px;gap:10px}.hd img{width:62px;height:62px}.hd h1{font-size:24px;letter-spacing:.08em}.hd .t{margin-left:0;text-align:left;width:100%;overflow-wrap:anywhere}.bd{padding:16px}.row>div{min-width:0;flex:1 1 100%;font-size:14.5px}table{font-size:13.5px}th,td{padding:7px 5px;overflow-wrap:anywhere}.tot{width:100%}.seal{width:118px;height:118px}.wm b{font-size:44px}.sig{min-width:0}.pl{letter-spacing:.06em}}
 </style></head><body><div class="pg"><div class="wm"><img src="${LOGO}" alt="Nai Kala"><b>NAI KALA</b></div>
 <div class="hd"><img src="${LOGO}" alt="Nai Kala"><div><h1>NAI KALA</h1><small>नई कला · NAI FOUNDATION</small></div><div class="t"><b>${x?"CANCELLED":"INVOICE"}</b>${e(o.id)}<br>${ds}</div></div>
-<div class="bd"><div class="row"><div><h4>Billed to</h4><b>${e(o.customer.name)}</b><br>${e(o.customer.address)}<br>${e(o.customer.city)} ${e(o.customer.pin)}<br>${e(o.customer.phone)} · ${e(o.customer.email)}</div><div><h4>Payment</h4>${e(o.method||"")}<br>${o.utr?"UTR / Txn ID: <b>"+e(o.utr)+"</b><br>":""}Status: <b style="color:${x?"#a32":cod?"#b36b00":"#1a7f4b"}">${x?"Cancelled":cod?"Due on delivery":verified?"Paid":"Proof Received · Verification Pending"}</b><br>${ts}</div></div>
-<table><tr><th>#</th><th style="text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${o.items.map((i,n)=>`<tr><td>${n+1}</td><td>${e(i.name)}</td><td style="text-align:right">${e(i.qty)}</td><td style="text-align:right">${R(i.price)}</td><td>${R(i.price*i.qty)}</td></tr>`).join("")}</table>
+<div class="bd"><div class="row"><div><h4>Billed to</h4><b>${e(o.customer.name)}</b><br>${window.nkCI?nkCI.addrHTML(o.customer):e(o.customer.address)}<br>${e(o.customer.phone)} · ${e(o.customer.email)}</div><div><h4>Payment</h4>${e(o.method||"")}<br>${o.utr?"UTR / Txn ID: <b>"+e(o.utr)+"</b><br>":""}Status: <b style="color:${x?"#a32":cod?"#b36b00":"#1a7f4b"}">${x?"Cancelled":cod?"Due on delivery":verified?"Paid":"Proof Received · Verification Pending"}</b><br>${ts}</div></div>
+${window.nkCI?nkCI.cancelledInvoiceHTML(o):""}<table><tr><th>#</th><th style="text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${o.items.map((i,n)=>`<tr><td>${n+1}</td><td>${e(i.name)}</td><td style="text-align:right">${e(i.qty)}</td><td style="text-align:right">${R(i.price)}</td><td>${R(i.price*i.qty)}</td></tr>`).join("")}</table>
 <div class="tot"><div><span>Subtotal</span><span>${R(sub)}</span></div>${_disc?`<div><span>Discount</span><span>−${R(_disc)}</span></div>`:""}<div><span>Delivery</span><span>${_del?R(_del):"FREE"}</span></div><div class="g"><span>Total</span><span>${R(o.total)}</span></div></div>
 <div class="ft">${seal}<div class="sig"><div class="s">Nai Kala</div><small>Authorised Signatory · ${ds}</small></div></div></div>
 <div class="pl">THANK YOU FOR SHOPPING WITH NAI KALA · HANDCRAFTED WITH LOVE IN INDIA</div></div><div class="pr"><button onclick="print()" style="padding:10px 22px;background:#0b3b45;color:#f4e2a6;border:0;border-radius:8px;font-size:15px">🖨 Print / Save as PDF</button></div></body></html>`}
@@ -1410,7 +1411,7 @@ function xlRow(o,cartSnap){
     mrp,real:Math.round(mrp*(+A.xl.costPct||0)/100),
     sale:Math.round((o.subtotal!=null?o.subtotal:o.total)-(o.discount||0)),created:Date.now()};
 }
-window.syncServerOrders=function(force){var tok=window.nkAdminToken();if(!tok)return;var now=Date.now();if(!force&&window._nkOrdSync&&now-window._nkOrdSync<60000)return;window._nkOrdSync=now;fetch(nkApi("/api/orders"),{headers:{"x-admin-token":tok}}).then(function(r){return r.json()}).catch(function(){return null}).then(function(d){if(!d||!d.ok||!Array.isArray(d.orders))return;A.orders=A.orders||[];A.sheet=A.sheet||[];var added=0;d.orders.slice().reverse().forEach(function(so){if(!so||!so.id)return;if(A.orders.find(function(o){return o.id===so.id}))return;var o={id:so.id,date:so.date||so.receivedAt||new Date().toISOString(),items:so.items||[],total:so.total||0,subtotal:so.subtotal||so.total||0,discount:so.discount||0,delivery:so.delivery||0,customer:so.customer||{},utr:so.utr||"",method:so.method||"",mid:so.mid||"",stage:so.stage||"placed",tier:so.tier||"customer",shot:so.shot||"",priceWarning:so.priceWarning||null,receivedAt:so.receivedAt||so.date||""};A.orders.unshift(o);if(typeof xlRow==="function"&&!A.sheet.find(function(r){return r.id===o.id})){try{A.sheet.unshift(xlRow(o,null))}catch(_){}}added++});if(added){try{save()}catch(_){}if(tab==="orders"||tab==="excel"){var ae=document.activeElement;if(!ae||(ae.tagName!=="TEXTAREA"&&ae.tagName!=="INPUT")){try{admin()}catch(_){}setTimeout(function(){window.mountOrderImport()},100)}}}})};
+window.syncServerOrders=function(force){var tok=window.nkAdminToken();if(!tok)return;var now=Date.now();if(!force&&window._nkOrdSync&&now-window._nkOrdSync<60000)return;window._nkOrdSync=now;fetch(nkApi("/api/orders"),{headers:{"x-admin-token":tok}}).then(function(r){return r.json()}).catch(function(){return null}).then(function(d){if(!d||!d.ok||!Array.isArray(d.orders))return;A.orders=A.orders||[];A.sheet=A.sheet||[];var added=0;d.orders.slice().reverse().forEach(function(so){if(!so||!so.id)return;if(A.orders.find(function(o){return o.id===so.id}))return;var o={id:so.id,date:so.date||so.receivedAt||new Date().toISOString(),items:so.items||[],total:so.total||0,subtotal:so.subtotal||so.total||0,discount:so.discount||0,delivery:so.delivery||0,customer:so.customer||{},utr:so.utr||"",method:so.method||"",mid:so.mid||"",stage:so.stage||"placed",tier:so.tier||"customer",shot:so.shot||"",priceWarning:so.priceWarning||null,receivedAt:so.receivedAt||so.date||"",cancelledBy:so.cancelledBy||"",cancelReasonCode:so.cancelReasonCode||"",cancelReason:so.cancelReason||"",cancelNote:so.cancelNote||"",cancelledAt:so.cancelledAt||"",stageBeforeCancel:so.stageBeforeCancel||"",refundStatus:so.refundStatus||"",refundAmount:so.refundAmount!=null?+so.refundAmount:null,refundReference:so.refundReference||"",refundSentAt:so.refundSentAt||""};A.orders.unshift(o);if(typeof xlRow==="function"&&!A.sheet.find(function(r){return r.id===o.id})){try{A.sheet.unshift(xlRow(o,null))}catch(_){}}added++});if(added){try{save()}catch(_){}if(tab==="orders"||tab==="excel"){var ae=document.activeElement;if(!ae||(ae.tagName!=="TEXTAREA"&&ae.tagName!=="INPUT")){try{admin()}catch(_){}setTimeout(function(){window.mountOrderImport()},100)}}}})};
 window.importOrderFromMail=function(){var t=document.getElementById("nkMailImport");if(!t)return;var NL=String.fromCharCode(10);var txt=t.value||"";function lineAfter(key){var i=txt.indexOf(key);if(i<0)return"";var j=txt.indexOf(NL,i);return txt.slice(i+key.length,j<0?txt.length:j).trim()}var id="";var i1=txt.indexOf("New Order ");if(i1>=0){id=txt.slice(i1+10).split(" ")[0].split(NL)[0].trim()}if(!id){var i2=txt.indexOf("ORDER ID:");if(i2>=0){id=txt.slice(i2+9).split(" ")[0].split(NL)[0].trim()}}if(!id){toast2("Order ID nahi mila — poora mail text paste kijiye");return}if(A.orders.find(function(o){return o.id===id})){toast2("Ye order pehle se admin mein hai ✓");return}var tot=parseInt((lineAfter("Total:")||"0").replace(/,/g,""),10)||0;var items=[];txt.split(NL).forEach(function(ln){ln=ln.trim();if(ln.charAt(0)!=="-")return;var xi=ln.indexOf(" x"),ei=ln.lastIndexOf(" = ");if(xi<0||ei<0)return;var nm=ln.slice(2,xi).trim(),qt=parseInt(ln.slice(xi+2,ei).trim(),10)||1,pr=parseInt(ln.slice(ei+3).trim().replace(/,/g,""),10)||0;items.push({name:nm,qty:qt,price:Math.round(pr/qt)})});var cparts=lineAfter("Customer:").split("·");var o={id:id,date:lineAfter("Date:")||new Date().toISOString(),items:items,total:tot,subtotal:tot,discount:0,delivery:0,customer:{name:(cparts[0]||"").trim(),phone:(cparts[1]||"").trim(),email:(cparts[2]||"").trim(),address:lineAfter("Address:"),city:"",pin:""},utr:lineAfter("UTR:").split(" ")[0],method:lineAfter("Payment:"),stage:"placed",tier:"customer"};A.orders=A.orders||[];A.sheet=A.sheet||[];A.orders.unshift(o);if(typeof xlRow==="function"){try{A.sheet.unshift(xlRow(o,null))}catch(_){}}try{save()}catch(_){}t.value="";toast2("Order "+id+" admin mein aa gaya ✓");try{admin()}catch(_){}setTimeout(function(){window.mountOrderImport()},100)};
 window.mountOrderImport=function(){if(tab!=="orders")return;if(document.querySelector("#a_cap")||document.querySelector("#a_otp"))return;var app=document.getElementById("app");if(!app||document.getElementById("nkMailBox"))return;var d=document.createElement("div");d.id="nkMailBox";d.className="ac";d.innerHTML='<b>📧 Mail se order lao</b><br><small>Order admin mein na dikhe to Gmail wale "New order" mail ka poora text yahan paste karein.</small><textarea id="nkMailImport" rows="3" style="width:100%;margin-top:6px" placeholder="Mail ka text yahan paste karein..."></textarea><button class="abtn" style="margin-top:6px" onclick="importOrderFromMail()">⬇ Order import karein</button>';app.insertBefore(d,app.firstChild)};
 function orderCustomerInfo(o){
@@ -1732,7 +1733,7 @@ const docsHTML=u=>`<div style="display:grid;grid-template-columns:repeat(auto-fi
 window.docsHTML=docsHTML;
 const ordersOf=u=>A.orders.filter(o=>o.tier==="wholesaler"&&o.customer&&o.customer.phone===u.phone);
 const billHTML=o=>{const s=nkStage(o.stage),nx={placed:["confirmed","✅ Confirm Payment","#1a7f4b"],confirmed:["dispatched","🚚 Dispatch Order","#0b3b45"],dispatched:["delivered","🏠 Mark Delivered","#0b3b45"]}[s];
-  return `<div class="ac"><b>${e(o.id)}</b> <span class="trk-badge">${s==="cancelled"?"CANCELLED":(s==="placed"?"⏳ Payment confirm baki":s)}</span><br>${new Date(o.date).toLocaleString("en-IN")}<br>${(o.items||[]).map(x=>e(x.name)+" ×"+e(x.qty)+" = "+R(x.price*x.qty)).join("<br>")}<br>Subtotal ${R(o.subtotal!=null?o.subtotal:o.total)} · Delivery FREE · <b>Total ${R(o.total)}</b><br>UTR: <b>${e(o.utr||"—")}</b>${o.shot?`<div class="ss-adm-box"><small><b>📸 Payment Screenshot</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}<div class="stg-btns" style="margin-top:8px">${nx&&s!=="cancelled"?`<button class="abtn s" style="background:${nx[2]}" onclick="setOrderStage(decodeURIComponent('${nkH(o.id)}'),'${nx[0]}')">${nx[1]}</button>`:""}${s==="confirmed"||s==="dispatched"||s==="delivered"?`<span class="am">✅ Payment confirm ho chuka</span>`:""}${(s==="placed"||s==="confirmed")?` <button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button>`:""} <button type="button" class="abtn s" style="background:${s==="cancelled"?"#6b1d1d":"#8c8578"}" title="${s==="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button></div></div>`};
+  return `<div class="ac"><b>${e(o.id)}</b> <span class="trk-badge">${s==="cancelled"?"CANCELLED":(s==="placed"?"⏳ Payment confirm baki":s)}</span><br>${new Date(o.date).toLocaleString("en-IN")}<br>${(o.items||[]).map(x=>e(x.name)+" ×"+e(x.qty)+" = "+R(x.price*x.qty)).join("<br>")}<br>Subtotal ${R(o.subtotal!=null?o.subtotal:o.total)} · Delivery FREE · <b>Total ${R(o.total)}</b><br>UTR: <b>${e(o.utr||"—")}</b>${o.shot?`<div class="ss-adm-box"><small><b>📸 Payment Screenshot</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}<div class="stg-btns" style="margin-top:8px">${nx&&s!=="cancelled"?`<button class="abtn s" style="background:${nx[2]}" onclick="setOrderStage(decodeURIComponent('${nkH(o.id)}'),'${nx[0]}')">${nx[1]}</button>`:""}${s==="confirmed"||s==="dispatched"||s==="delivered"?`<span class="am">✅ Payment confirm ho chuka</span>`:""}${(s==="placed"||s==="confirmed")?` <button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button>`:""} <button type="button" class="abtn s" style="background:${s==="cancelled"?"#6b1d1d":"#8c8578"}" title="${s==="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button></div>${window.nkCI?nkCI.invoiceButtons(o)+nkCI.detailHTML(o):""}</div>`};
 function whPartners(){
   body("inner");
   let h=`<div class="ac"><b>⚙ Wholesale contact rule</b><label>Itne pieces se zyada par "Contact" number dikhao<input type="number" min="1" value="${A.wh.maxPcs}" onchange="whSetMax(this.value)"></label><label>Contact number<input value="${e(num())}" maxlength="10" onchange="whSetContact(this.value)"></label></div>`;
@@ -1881,7 +1882,7 @@ function statsHTML(){const L=A.orders||[],c=s=>L.filter(o=>(o.stage||"placed")==
   return tile("all",L.length,"Total orders")+tile("placed",c("placed"),"⏳ Naye / pending")+tile("confirmed",c("confirmed"),"✅ Confirmed")+tile("dispatched",c("dispatched"),"🚚 Dispatched")+tile("delivered",c("delivered"),"🏠 Delivered")+tile("cancelled",c("cancelled"),"✕ Cancelled")+`<div class="lo-stat" style="cursor:default"><b>${rs(sales)}</b><small>💰 Aaj ki sales</small></div>`}
 function listHTML(){const L=filtered();if(!L.length)return `<div class="ac"><small class="am">${(A.orders||[]).length?"Is filter mein koi order nahi.":"Abhi koi order nahi aaya. Naya order aate hi yahan apne aap dikhega."}</small></div>`;
   return L.map(o=>{const s=stg(o.stage),c=cu(o),fresh=LO.fresh.has(o.id);
-    return `<div class="lo-row ${LO.sel===o.id?"sel":""} ${fresh?"new":""}" style="--c:${s[2]}" onclick="loSel(decodeURIComponent('${nkH(o.id)}'))"><div><b>${e(o.id)}</b>${fresh?'<span class="lo-new">NEW</span>':""}${o.priceWarning?'<span class="lo-chip" style="background:#b26a00">⚠ Price</span>':""}${isWh(o)?' <span class="lo-chip" style="background:#0b3b45">🏭</span>':""}<br><small>${e(c.name||"—")}${c.phone?" · "+e(c.phone):""}</small><br><small class="am">${(o.items||[]).length} item · ${e((o.items&&o.items[0]&&o.items[0].name)||o.item||"")}</small></div><div style="text-align:right"><b>${rs(o.total)}</b><br><span class="lo-chip" style="background:${s[2]}">${s[1]}</span><br><small>${dtf(o.date)}</small></div></div>`}).join("")}
+    return `<div class="lo-row ${LO.sel===o.id?"sel":""} ${fresh?"new":""}" style="--c:${s[2]}" onclick="loSel(decodeURIComponent('${nkH(o.id)}'))"><div><b>${e(o.id)}</b>${fresh?'<span class="lo-new">NEW</span>':""}${o.priceWarning?'<span class="lo-chip" style="background:#b26a00">⚠ Price</span>':""}${window.nkCI?nkCI.refundBadge(o):""}${isWh(o)?' <span class="lo-chip" style="background:#0b3b45">🏭</span>':""}<br><small>${e(c.name||"—")}${c.phone?" · "+e(c.phone):""}</small><br><small class="am">${(o.items||[]).length} item · ${e((o.items&&o.items[0]&&o.items[0].name)||o.item||"")}</small>${window.nkCI?nkCI.invoiceButtons(o):""}</div><div style="text-align:right"><b>${rs(o.total)}</b><br><span class="lo-chip" style="background:${s[2]}">${s[1]}</span><br><small>${dtf(o.date)}</small></div></div>`}).join("")}
 function invFrame(o){let h="";try{h=typeof emailInvoiceHTML==="function"?emailInvoiceHTML(o,o.shot||""):(typeof adminBillHTML==="function"?adminBillHTML(o):"")}catch(_){}
   return `<iframe sandbox="" srcdoc="${e('<!doctype html><meta charset="utf-8"><body style="margin:0;background:#f5f1e6;padding:8px">'+h)}" style="width:100%;height:560px;border:1px solid #d4af37;border-radius:10px;background:#fff"></iframe>`}
 function detailHTML(){
@@ -1895,12 +1896,13 @@ function detailHTML(){
   return `<div class="lo-head"><div class="row"><span><b>${e(o.id)}</b> ${isWh(o)?"🏭 Wholesale":"🛍 Retail"}<br><small>${new Date(o.date).toLocaleString("en-IN")}</small></span><button class="abtn s lo-x" onclick="loClose()">✕ Band</button></div></div>
   ${tl}
   <div class="lo-act">${nx?`<button class="abtn" style="background:#1a7f4b" onclick="loStage(decodeURIComponent('${nkH(o.id)}'),'${nx[0]}')">${nx[1]}</button>`:""}${(st==="placed"||st==="confirmed")?`<button class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel</button>`:""}${st==="cancelled"?`<button class="abtn s" style="background:#8b2b2b" onclick="loDelete(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete</button>`:""}</div>
+  ${window.nkCI?nkCI.detailHTML(o):""}
   <div class="ac"><b>👤 Customer</b><br>${e(c.name||"—")}<br>${c.phone?"📞 "+e(c.phone)+"<br>":""}${c.email?"✉ "+e(c.email)+"<br>":""}📍 ${e([c.address,c.city,c.district,c.state,c.pin].filter(Boolean).join(", ")||"—")}
    <div class="lo-act">${ph?`<a class="abtn s" style="text-decoration:none;background:#1a7f4b" target="_blank" rel="noopener" href="https://wa.me/91${ph}">💬 WhatsApp</a><a class="abtn s" style="text-decoration:none" href="tel:+91${ph}">📞 Call</a>`:""}<button class="abtn s" onclick="loCopy(${e(JSON.stringify([c.name,c.phone,c.address,c.city,c.pin].filter(Boolean).join(", ")))})">📋 Address copy</button></div></div>
   <div class="ac"><b>🧾 Items</b><table class="lo-tbl"><tr><th>#</th><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>${items}</table>
    <div style="text-align:right;margin-top:8px;line-height:1.7">Subtotal ${rs(o.subtotal!=null?o.subtotal:o.total)}${o.discount?`<br>Discount −${rs(o.discount)}`:""}<br>Delivery ${o.delivery?rs(o.delivery):"FREE"}<br><b style="font-size:18px">Total ${rs(o.total)}</b></div></div>
   ${nkAmountWarn(o)}<div class="ac"><b>💳 Payment</b><br>${e(o.method||"—")}<br>UTR / Txn ID: <b>${e(o.utr||"—")}</b>${o.shot?`<br><small>Payment screenshot (tap = bada):</small><br>${nkShotHTML(o.shot)}`:'<br><small class="am">Screenshot nahi mila</small>'}</div>
-  <div class="ac"><div class="row"><b>🧾 Bill / Invoice preview</b><button class="abtn s" onclick="LO.inv=!LO.inv;paint()">${LO.inv?"Chhupayein":"Dikhayein"}</button></div>${LO.inv?`<div style="margin-top:8px">${invFrame(o)}</div><div class="lo-act"><button class="abtn s" onclick="dlInv(decodeURIComponent('${nkH(o.id)}'))">⬇ Download</button><button class="abtn s" onclick="loCopy(billText(A.orders.find(x=>x.id===decodeURIComponent('${nkH(o.id)}'))))">📋 Bill text copy</button></div>`:""}</div>
+  <div class="ac"><b>🧾 Invoice</b>${window.nkCI?nkCI.invoiceButtons(o):""}</div>
   <p class="am"><small>${onSrv?"☁ Server par saved":"📱 Sirf is browser mein hai (server par nahi)"}</small></p>`}
 function paint(){
   const a=$_("lo-status");if(a)a.innerHTML=statusHTML();
@@ -2544,7 +2546,7 @@ window.mountOrderImport=function(){}; /* local-only mail import would vanish on 
 window.nkReplaceOrders=function(list){
   var oldSheet={};(A.sheet||[]).forEach(function(r){oldSheet[r.id]=r});
   A.orders=(list||[]).filter(function(o){return o&&o.id!=null}).map(function(so){
-    return {id:String(so.id),date:so.date||so.receivedAt||new Date().toISOString(),items:Array.isArray(so.items)?so.items:[],total:+so.total||0,subtotal:so.subtotal!=null?+so.subtotal:(+so.total||0),discount:+so.discount||0,delivery:+so.delivery||0,customer:so.customer||{},utr:so.utr||"",method:so.method||"",mid:so.mid||"",stage:nkStage(so.stage),tier:so.tier||"customer",shot:so.shot||"",priceWarning:so.priceWarning||null,receivedAt:so.receivedAt||so.date||""};
+    return {id:String(so.id),date:so.date||so.receivedAt||new Date().toISOString(),items:Array.isArray(so.items)?so.items:[],total:+so.total||0,subtotal:so.subtotal!=null?+so.subtotal:(+so.total||0),discount:+so.discount||0,delivery:+so.delivery||0,customer:so.customer||{},utr:so.utr||"",method:so.method||"",mid:so.mid||"",stage:nkStage(so.stage),tier:so.tier||"customer",shot:so.shot||"",priceWarning:so.priceWarning||null,receivedAt:so.receivedAt||so.date||"",cancelledBy:so.cancelledBy||"",cancelReasonCode:so.cancelReasonCode||"",cancelReason:so.cancelReason||"",cancelNote:so.cancelNote||"",cancelledAt:so.cancelledAt||"",stageBeforeCancel:so.stageBeforeCancel||"",refundStatus:so.refundStatus||"",refundAmount:so.refundAmount!=null?+so.refundAmount:null,refundReference:so.refundReference||"",refundSentAt:so.refundSentAt||""};
   });
   A.sheet=A.orders.map(function(o){var r=xlRow(o,null),old=oldSheet[o.id];if(old){r.real=old.real;r.created=old.created;if(old.reached)r.reached=old.reached}return r});
 };
@@ -2609,8 +2611,9 @@ window.emailInvoiceHTML=function(o,shot){
   var stamp=st==="cancelled"?"✕ ORDER CANCELLED":cod?"COD — DUE ON DELIVERY":verified?"✓ PAID — PAYMENT VERIFIED":"⏳ PENDING — PROOF RECEIVED · VERIFICATION PENDING";
   var s=nkShot(shot),ss=s?'<div style="margin-top:16px;text-align:center"><b>📸 Customer Payment Screenshot (Admin Copy Only)</b><br><img src="'+s+'" style="max-width:480px;width:100%"></div>':"";
   return '<div style="max-width:600px;margin:0 auto;font-family:Georgia,serif;color:#222;background:#fffdf8;border:1px solid #d4af37"><div style="background:#0b3b45;color:#e8cd85;padding:18px;text-align:center"><div style="font-size:26px;letter-spacing:3px;font-weight:bold">NAI KALA</div><div style="font-size:13px;margin-top:10px;color:#fff">INVOICE — '+e(o.id)+'<br>'+e(ds)+'</div></div><div style="padding:16px">'
-  +'<p><b>BILLED TO</b><br><b>'+e(c.name||"")+'</b><br>'+e(c.address||"")+'<br>'+e(c.city||"")+' '+e(c.pin||"")+'<br>'+e(c.phone||"")+' · '+e(c.email||"")+'</p>'
+  +'<p><b>BILLED TO</b><br><b>'+e(c.name||"")+'</b><br>'+(window.nkCI?nkCI.addrHTML(c):e(c.address||""))+'<br>'+e(c.phone||"")+' · '+e(c.email||"")+'</p>'
   +'<p><b>PAYMENT</b><br>'+e(o.method||"UPI")+(o.utr?'<br>UTR / Txn ID: <b>'+e(o.utr)+'</b>':"")+'<br>Status: <b>'+e(status)+'</b></p>'
+  +(window.nkCI?nkCI.cancelledInvoiceHTML(o):"")
   +'<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="background:#0b3b45;color:#fff"><th style="padding:8px;text-align:left">#</th><th style="padding:8px;text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+rows+'</table>'
   +'<div style="text-align:right;line-height:1.7;margin-top:10px">Subtotal: <b>'+R(sub)+'</b>'+(disc?'<br>Discount: <b>−'+R(disc)+'</b>':"")+'<br>Delivery: <b>'+(del?R(del):"FREE")+'</b><br><span style="font-size:17px">Total: <b>'+R(+o.total||0)+'</b></span></div>'
   +'<div style="margin-top:14px"><div style="border:2px solid '+(st==="cancelled"?"#a32":verified&&!cod?"#1a7f4b":"#b36b00")+';border-radius:8px;padding:8px 14px;display:inline-block;font-weight:bold">'+e(stamp)+'</div></div>'+ss+'</div></div>';
@@ -4860,6 +4863,516 @@ document.addEventListener("DOMContentLoaded",paintNav);
 </script>
 <script>/* Purana Admin service worker/cache saaf karo (naya SW register nahi hota) */
 (function(){try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}catch(_){}})();
+</script>
+<script>
+/* ===== Nai Kala Admin: invoice + cancel reasons + manual refund tracking =====
+   Shared by web Admin and the Admin app (same code in both files).
+   - View Invoice opens the complete bill inside Admin; Download PDF saves
+     the server PDF (app: Downloads folder through the Android bridge).
+   - Cancelling an order always needs a reason. The internal note is
+     admin-only: it is sent to the server for the Admin record and is never
+     put into the invoice HTML that can reach the customer.
+   - Refunds are manual. Nothing here sends money: Admin only records
+     pending / check / not due / sent, and the owner pays from his own
+     UPI/bank app first, then marks it sent. */
+(function(){
+"use strict";
+var REASONS=[
+  ["customer_requested","Customer requested cancellation"],
+  ["payment_not_received","Payment not received / UTR mismatch"],
+  ["out_of_stock_damaged","Item out of stock or damaged"],
+  ["address_contact","Address or contact issue"],
+  ["duplicate_test","Duplicate or test order"],
+  ["other","Other"]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function inr(n){return "₹"+Math.round(Number(n)||0).toLocaleString("en-IN")}
+function isWeb(){return !!window.nkSec}
+function $(id){return document.getElementById(id)}
+function orders(){
+  try{
+    if(isWeb())return (typeof A!=="undefined"&&Array.isArray(A.orders))?A.orders:[];
+    return Array.isArray(window.ORDERS)?window.ORDERS:[];
+  }catch(_){return []}
+}
+function find(id){return orders().find(function(o){return String(o.id)===String(id)})||null}
+function stage(o){var s=String((o&&o.stage)||"placed");
+  return ["placed","confirmed","dispatched","delivered","cancelled"].indexOf(s)>=0?s:"placed"}
+function isCOD(o){return o.mid==="cod"||/cash on delivery/i.test(String(o.method||""))||
+  String(o.method||"").trim().toLowerCase()==="cod"}
+function verified(){
+  try{return isWeb()?!!window.nkSec.verified():!!window._serverVerified}catch(_){return false}}
+function notify(msg){
+  try{if(isWeb()&&typeof toast2==="function")toast2(msg);
+    else if(typeof toast==="function")toast(msg)}catch(_){}}
+function reasonLabel(code){
+  var r=REASONS.find(function(x){return x[0]===code});return r?r[1]:""}
+function fmtDate(v){
+  if(!v)return "";var d=new Date(v);if(isNaN(d))return "";
+  return d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",
+    year:"numeric",hour:"numeric",minute:"2-digit"})+" IST"}
+function byLabel(v){
+  var s=String(v||"").toLowerCase();
+  if(s==="admin"||s==="owner"||s==="shop")return "Nai Kala (Admin)";
+  if(s==="customer")return "Customer";
+  if(s==="system")return "System";
+  return v?String(v):""}
+function stageLabel(s){
+  return {placed:"Order placed (payment not verified)",confirmed:"Payment confirmed",
+    dispatched:"Dispatched",delivered:"Delivered",cancelled:"Cancelled"}[s]||s||""}
+
+/* What the server records for the refund, shown before the owner confirms.
+   COD: nothing was taken. Verified payment: full refund pending.
+   Unverified + payment not received / duplicate-test: nothing due.
+   Any other unverified order: the payment must be checked first. */
+function refundPlan(o,code){
+  var total=Math.round(Number(o.total)||0);
+  if(isCOD(o))return {status:"not_due",amount:0,
+    text:"Cash on Delivery — no payment was taken, so no refund is due."};
+  if(stage(o)==="confirmed")return {status:"pending",amount:total,
+    text:"Payment is verified. A full refund of "+inr(total)+" will be marked pending. "+
+      "You send it yourself from your UPI/bank app, then mark it sent in Admin — "+
+      "nothing is refunded automatically."};
+  if(code==="payment_not_received")return {status:"not_due",amount:0,
+    text:"Payment was not received, so no refund is due."};
+  if(code==="duplicate_test")return {status:"not_due",amount:0,
+    text:"Duplicate or test order with no verified payment — no refund is due."};
+  return {status:"check",amount:total,
+    text:"Payment is not verified yet. Check your UPI/bank app first: if "+inr(total)+
+      " was received, the full amount must be refunded manually. Admin will keep this "+
+      "order as “check payment” until you mark the refund sent."};
+}
+function refundLabel(s){
+  return {pending:"Refund pending",check:"Check payment first",
+    not_due:"No refund due",sent:"Refund sent"}[s]||""}
+
+/* ---------- styles (maroon / cream / gold, readable in both Admins) ---------- */
+(function(){
+  var s=document.createElement("style");
+  s.textContent=
+  ".nkci-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}"+
+  ".nkci-btn{flex:1 1 140px;min-height:48px;border-radius:12px;cursor:pointer;"+
+    "font:700 15px inherit;padding:11px 14px;display:inline-flex;align-items:center;"+
+    "justify-content:center;gap:8px}"+
+  ".nkci-view{background:linear-gradient(135deg,#7a1f1f,#5a0a0a);color:#fff6e8;"+
+    "border:1.5px solid #b58b3c}"+
+  ".nkci-dl{background:#fff6e8;color:#5a0a0a;border:1.5px solid #b58b3c}"+
+  ".nkci-btn:disabled{opacity:.45;cursor:not-allowed}"+
+  ".nkci-card{background:#fff6e8;color:#2a1512;border:1.5px solid #b58b3c;border-radius:14px;"+
+    "padding:14px;margin-top:12px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}"+
+  ".nkci-card h4{margin:0 0 8px;color:#5a0a0a;font-size:16px}"+
+  ".nkci-kv{display:flex;justify-content:space-between;gap:14px;padding:5px 0;"+
+    "border-bottom:1px dashed #e0cda3}"+
+  ".nkci-kv span{color:#6d5540}.nkci-kv b{text-align:right}"+
+  ".nkci-refund{margin-top:12px;padding:12px;border-radius:12px;background:#fff;"+
+    "border:1.5px solid #b58b3c}"+
+  ".nkci-refund.due{border-color:#b26a00;background:#fff7e0}"+
+  ".nkci-refund.done{border-color:#1a7f4b;background:#eef7f0}"+
+  ".nkci-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;"+
+    "font-weight:700;background:#b26a00;color:#fff;margin-left:6px;vertical-align:middle}"+
+  ".nkci-note{font-size:13.5px;color:#6d5540;margin-top:10px;line-height:1.5}"+
+  ".nkci-overlay{position:fixed;inset:0;z-index:99995;background:rgba(26,4,4,.66);"+
+    "display:flex;align-items:flex-end;justify-content:center}"+
+  ".nkci-sheet{background:#fff6e8;color:#2a1512;width:100%;max-width:520px;max-height:94vh;"+
+    "max-height:94dvh;overflow:auto;border-radius:20px 20px 0 0;border-top:3px solid #b58b3c;"+
+    "padding:18px 18px calc(18px + env(safe-area-inset-bottom))}"+
+  "@media(min-width:640px){.nkci-overlay{align-items:center;padding:16px}"+
+    ".nkci-sheet{border-radius:18px}}"+
+  ".nkci-sheet h3{margin:0 0 4px;color:#5a0a0a;font-size:19px}"+
+  ".nkci-sub{font-size:13.5px;color:#6d5540;margin-bottom:12px;line-height:1.5}"+
+  ".nkci-reason{display:flex;gap:11px;align-items:flex-start;background:#fff;"+
+    "border:1.5px solid #e0cda3;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;"+
+    "font-size:15px;line-height:1.4}"+
+  ".nkci-reason input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#7a1f1f}"+
+  ".nkci-reason:has(input:checked){border-color:#7a1f1f;background:#fdf0e2}"+
+  ".nkci-cons{background:#fff7e0;border:1.5px solid #b26a00;border-radius:12px;"+
+    "padding:12px;margin:12px 0;font-size:14.5px;line-height:1.55}"+
+  ".nkci-cons b{color:#5a0a0a}"+
+  ".nkci-label{display:block;font-size:13px;font-weight:700;color:#5a0a0a;margin:14px 0 6px}"+
+  ".nkci-input{width:100%;box-sizing:border-box;background:#fff;color:#2a1512;"+
+    "border:1.5px solid #d8bf92;border-radius:12px;padding:12px;font-size:15px;font-family:inherit}"+
+  ".nkci-err{background:#fdecea;border:1.5px solid #a32;color:#7a1408;border-radius:12px;"+
+    "padding:11px;margin:12px 0;font-size:14px;line-height:1.5}"+
+  ".nkci-danger{background:linear-gradient(135deg,#8c1d18,#5a0a0a);color:#fff6e8;"+
+    "border:1.5px solid #b58b3c}"+
+  ".nkci-ghost{background:#fff;color:#5a0a0a;border:1.5px solid #d8bf92}"+
+  ".nkci-full{position:fixed;inset:0;z-index:99996;background:#efe9da;display:flex;"+
+    "flex-direction:column}"+
+  ".nkci-head{background:linear-gradient(135deg,#7a1f1f,#5a0a0a);color:#fff6e8;"+
+    "border-bottom:2px solid #b58b3c;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;"+
+    "display:flex;align-items:center;gap:10px;flex-wrap:wrap}"+
+  ".nkci-head b{font-size:16px;flex:1;min-width:120px;overflow-wrap:anywhere}"+
+  ".nkci-head small{display:block;font-size:12px;color:#e8cd85;font-weight:400}"+
+  ".nkci-head .nkci-btn{flex:none;min-height:44px;font-size:14px;padding:9px 13px}"+
+  ".nkci-head #nkciInvDl{flex:1 1 100%;order:9}"+
+  ".nkci-frame{flex:1;width:100%;border:0;background:#efe9da}"+
+  ".nkci-msg{padding:10px 14px;font-size:14px;line-height:1.5;display:none}"+
+  ".nkci-msg.ok{display:block;background:#eef7f0;color:#14532d;border-top:1.5px solid #1a7f4b}"+
+  ".nkci-msg.bad{display:block;background:#fdecea;color:#7a1408;border-top:1.5px solid #a32}";
+  document.head.appendChild(s);
+})();
+
+/* ---------- server calls (each Admin's own authenticated path) ---------- */
+async function post(path,body){
+  if(isWeb()){
+    var r=await window.nkAdminFetch(path,{method:"POST",body:JSON.stringify(body||{})});
+    return {ok:!!r.ok,status:r.status||0,data:r.data||null,auth:!!r.auth,
+      cancelled:!!r.cancelled,error:(r.data&&r.data.error)||r.error||""};
+  }
+  var d=await window.postJSON(path,body||{},true);
+  return {ok:!!(d&&d.ok),status:(d&&d._status)||0,data:d||null,auth:false,
+    cancelled:!!(d&&d.cancelled),error:(d&&d.error)||""};
+}
+async function refresh(){
+  try{
+    if(isWeb()){
+      if(typeof window.loPoll==="function")await window.loPoll();
+      if(typeof tab!=="undefined"&&tab!=="liveorders"&&typeof admin==="function")admin();
+      else if(typeof window.loPaint==="function")window.loPaint();
+    }else{
+      if(typeof syncOrders==="function")await syncOrders(true);
+      if(typeof render==="function")render();
+    }
+  }catch(_){}
+}
+function mergeOrder(o,fields){
+  if(!o||!fields)return;
+  ["stage","cancelledBy","cancelReasonCode","cancelReason","cancelNote","cancelledAt",
+   "stageBeforeCancel","refundStatus","refundAmount","refundReference","refundSentAt"]
+   .forEach(function(k){if(fields[k]!==undefined)o[k]=fields[k]});
+}
+
+/* ---------- invoice ---------- */
+function invoiceButtons(o){
+  return '<div class="nkci-btns">'+
+    '<button type="button" class="nkci-btn nkci-view" data-id="'+esc(o.id)+
+      '" onclick="event.stopPropagation();nkCI.viewInvoice(this.dataset.id)">🧾 View Invoice</button>'+
+    '<button type="button" class="nkci-btn nkci-dl" data-id="'+esc(o.id)+
+      '" onclick="event.stopPropagation();nkCI.downloadInvoice(this.dataset.id)">⬇ Download PDF</button>'+
+    '</div>';
+}
+function closeOverlay(id){var d=$(id);if(d)d.remove()}
+function viewInvoice(id){
+  var o=find(id);if(!o||!verified())return;
+  closeOverlay("nkciInvoice");
+  var d=document.createElement("div");
+  d.className="nkci-full";d.id="nkciInvoice";d.setAttribute("role","dialog");
+  d.setAttribute("aria-label","Invoice "+o.id);
+  d.innerHTML='<div class="nkci-head">'+
+    '<button type="button" class="nkci-btn nkci-ghost" id="nkciInvBack">← Back</button>'+
+    '<b>Invoice<small>'+esc(o.id)+' · '+esc(inr(o.total))+'</small></b>'+
+    '<button type="button" class="nkci-btn nkci-dl" id="nkciInvDl">⬇ Download PDF</button>'+
+    '<button type="button" class="nkci-btn nkci-ghost" id="nkciInvClose" aria-label="Close invoice">✕</button>'+
+    '</div><iframe class="nkci-frame" id="nkciInvFrame" sandbox="" title="Invoice"></iframe>'+
+    '<div class="nkci-msg" id="nkciInvMsg" role="status"></div>';
+  document.body.appendChild(d);
+  var close=function(){closeOverlay("nkciInvoice")};
+  $("nkciInvBack").onclick=close;$("nkciInvClose").onclick=close;
+  $("nkciInvDl").onclick=function(){downloadInvoice(o.id)};
+  try{$("nkciInvFrame").srcdoc=window.adminBillHTML(o)}
+  catch(_){sayInvoice("Invoice khul nahi payi — Back karke dobara try karein.",false)}
+}
+function sayInvoice(msg,ok){
+  var m=$("nkciInvMsg");
+  if(m){m.textContent=msg;m.className="nkci-msg "+(ok?"ok":"bad")}
+  notify(msg);
+}
+function b64(bytes){
+  var out="",CH=32768;
+  for(var i=0;i<bytes.length;i+=CH)
+    out+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(out);
+}
+async function downloadInvoice(id){
+  var o=find(id);if(!verified())return;
+  id=String(id||"");
+  if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)){
+    sayInvoice("Invoice nahi mili — order dobara kholkar try karein.",false);return}
+  var name="Nai-Kala-Invoice-"+id+".pdf";
+  try{
+    var url=isWeb()?window.nkApi("/api/invoice?id="+encodeURIComponent(id))
+                   :window.api("/api/invoice?id="+encodeURIComponent(id));
+    var tok=isWeb()?window.nkAdminToken():window.token();
+    var r=await fetch(url,{headers:{"x-admin-token":tok},cache:"no-store"});
+    if(r.status===401){
+      if(isWeb())window.nkSec.lock("Session khatam / revoke ho gaya — Admin band kar diya gaya.");
+      else if(typeof doLogout==="function")
+        doLogout(true,"Login khatm ya band kar diya gaya hai — dobara login karein.");
+      return;
+    }
+    if(!r.ok)throw new Error("http "+r.status);
+    var blob=await r.blob();
+    if(!blob||!blob.size)throw new Error("empty");
+    if(window.NKAndroid&&typeof window.NKAndroid.saveFile==="function"){
+      var saved=window.NKAndroid.saveFile(name,"application/pdf",
+        b64(new Uint8Array(await blob.arrayBuffer())));
+      if(saved===false){
+        sayInvoice("Invoice save nahi hui — phone ki storage check karke dobara try karein.",false);
+        return;
+      }
+      sayInvoice("✓ Saved in Downloads folder — "+name,true);
+      return;
+    }
+    var u=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},5000);
+    sayInvoice("✓ Invoice PDF downloaded — Downloads folder me dekhein ("+name+").",true);
+  }catch(_){
+    sayInvoice("Invoice download nahi hui — internet check karke dobara try karein.",false);
+  }
+}
+
+/* Billed-to address with state and country where the order has them. */
+function addrHTML(c){
+  c=c||{};
+  var city=[c.city,c.district,c.state].filter(Boolean).join(", ");
+  var line2=[city,c.pin].filter(Boolean).join(" – ");
+  var has=!!(c.address||city||c.pin);
+  var lines=[];
+  if(c.address)lines.push(c.address);
+  if(line2)lines.push(line2);
+  if(has)lines.push(c.country||"India");
+  return lines.map(esc).join("<br>");
+}
+/* Cancelled block for the bill itself. Reason and refund only — the
+   admin-only internal note is deliberately never included. */
+function cancelledInvoiceHTML(o){
+  if(!o||stage(o)!=="cancelled")return "";
+  var reason=o.cancelReason||reasonLabel(o.cancelReasonCode);
+  var rs=String(o.refundStatus||"");
+  if(!reason&&!rs)return "";
+  var amt=inr(o.refundAmount!=null?o.refundAmount:o.total),refund="";
+  if(rs==="pending")refund="Refund of "+amt+" is pending and will be sent manually to the payment account.";
+  else if(rs==="check")refund="The payment will be checked; if it was received, the full amount will be refunded manually.";
+  else if(rs==="not_due")refund="No refund is due for this order.";
+  else if(rs==="sent")refund="Refund of "+amt+" has been sent."+
+    (o.refundReference?" Reference: "+o.refundReference+".":"");
+  return '<div style="border:2px solid #a32;background:#fdf3f0;border-radius:10px;'+
+    'padding:12px 14px;margin:14px 0;font-size:14px;line-height:1.6;color:#4a120c">'+
+    '<b style="color:#7a1f1f">Order cancelled</b>'+
+    (reason?'<br>Reason: '+esc(reason):"")+
+    (o.cancelledAt?'<br>Cancelled on: '+esc(fmtDate(o.cancelledAt)):"")+
+    (refund?'<br>'+esc(refund):"")+'</div>';
+}
+
+/* ---------- cancelled / refund detail ---------- */
+function refundBadge(o){
+  if(!o||stage(o)!=="cancelled")return "";
+  if(o.refundStatus==="pending")return '<span class="nkci-badge">Refund pending</span>';
+  if(o.refundStatus==="check")return '<span class="nkci-badge">Check refund</span>';
+  return "";
+}
+function kv(k,v){return v?'<div class="nkci-kv"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>':""}
+function detailHTML(o){
+  if(!o)return "";
+  var st=stage(o);
+  if(st==="dispatched")
+    return '<p class="nkci-note">This order has been dispatched, so it can no longer be cancelled in Admin.</p>';
+  if(st==="delivered")
+    return '<p class="nkci-note">This order has been delivered, so it can no longer be cancelled in Admin.</p>';
+  if(st!=="cancelled")return "";
+  var reason=o.cancelReason||reasonLabel(o.cancelReasonCode);
+  var rs=String(o.refundStatus||"");
+  var h='<div class="nkci-card"><h4>✕ Cancellation details</h4>';
+  if(!reason&&!o.cancelledBy&&!o.cancelledAt&&!rs)
+    h+='<p style="margin:0">Cancellation details were not recorded for this order.</p>';
+  h+=kv("Cancelled by",byLabel(o.cancelledBy))+
+     kv("Reason",reason)+
+     kv("Cancelled on",fmtDate(o.cancelledAt))+
+     kv("Stage before cancellation",o.stageBeforeCancel?stageLabel(o.stageBeforeCancel):"");
+  if(o.cancelNote)
+    h+='<p style="margin:10px 0 0"><b>Internal note (admin only):</b><br>'+esc(o.cancelNote)+'</p>';
+  if(rs){
+    var amt=o.refundAmount!=null?Number(o.refundAmount):Number(o.total)||0;
+    h+='<div class="nkci-refund '+((rs==="pending"||rs==="check")?"due":rs==="sent"?"done":"")+'">'+
+      '<b>'+esc(refundLabel(rs)||rs)+'</b>';
+    if(rs==="pending")
+      h+='<br>Full refund of <b>'+esc(inr(amt))+'</b> is due. Send it yourself from your '+
+         'UPI/bank app, then mark it sent here. Nothing is refunded automatically.';
+    else if(rs==="check")
+      h+='<br>Payment was not verified. Check your UPI/bank app first: if <b>'+esc(inr(amt))+
+         '</b> was received, refund the full amount manually, then mark it sent here.';
+    else if(rs==="not_due")
+      h+='<br>No money has to be returned for this order.';
+    else if(rs==="sent")
+      h+='<br>'+esc(inr(amt))+' refund recorded as sent'+
+         (o.refundSentAt?' on '+esc(fmtDate(o.refundSentAt)):"")+'.'+
+         (o.refundReference?'<br>Reference / UTR: <b>'+esc(o.refundReference)+'</b>':"");
+    if(rs==="pending"||rs==="check")
+      h+='<div class="nkci-btns"><button type="button" class="nkci-btn nkci-view" data-id="'+
+         esc(o.id)+'" onclick="event.stopPropagation();nkCI.openRefundSent(this.dataset.id)">'+
+         '✓ Mark refund sent</button></div>';
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+
+/* ---------- owner cancel sheet ---------- */
+var busy=false;
+function openCancel(id){
+  var o=find(id);if(!o||!verified())return;
+  var st=stage(o);
+  if(st!=="placed"&&st!=="confirmed"){
+    notify(st==="cancelled"?"Ye order pehle se cancelled hai.":
+      "Is stage par order cancel nahi ho sakta — order "+st+" ho chuka hai.");
+    return;
+  }
+  closeOverlay("nkciCancel");
+  var c=o.customer||{};
+  var d=document.createElement("div");
+  d.className="nkci-overlay";d.id="nkciCancel";d.setAttribute("role","dialog");
+  d.setAttribute("aria-label","Cancel order "+o.id);
+  d.innerHTML='<div class="nkci-sheet"><h3>Cancel order</h3>'+
+    '<div class="nkci-sub"><b>'+esc(o.id)+'</b> · '+esc(c.name||"Customer")+' · '+
+      esc(inr(o.total))+'<br>'+esc(stageLabel(st))+
+      '. Customer ko cancellation ki jaankari bheji jayegi.</div>'+
+    '<b style="color:#5a0a0a">Cancellation ka reason chuniye (zaroori)</b>'+
+    REASONS.map(function(r){
+      return '<label class="nkci-reason"><input type="radio" name="nkciReason" value="'+
+        esc(r[0])+'"><span>'+esc(r[1])+'</span></label>'}).join("")+
+    '<div class="nkci-cons" id="nkciCons"><b>Refund:</b> reason chunne par yahan '+
+      'dikhega ki refund dena hai ya nahi.</div>'+
+    '<label class="nkci-label" for="nkciNote">Internal note (admin only — customer ko nahi dikhega)'+
+      '<span id="nkciNoteReq"></span></label>'+
+    '<textarea class="nkci-input" id="nkciNote" rows="3" maxlength="600" '+
+      'placeholder="Apne record ke liye chhoti si note"></textarea>'+
+    '<div id="nkciCancelErr"></div>'+
+    '<div class="nkci-btns">'+
+      '<button type="button" class="nkci-btn nkci-ghost" id="nkciCancelBack">← Back</button>'+
+      '<button type="button" class="nkci-btn nkci-danger" id="nkciCancelGo" disabled>✕ Cancel order</button>'+
+    '</div></div>';
+  document.body.appendChild(d);
+  d.addEventListener("click",function(ev){if(ev.target===d&&!busy)closeOverlay("nkciCancel")});
+  $("nkciCancelBack").onclick=function(){if(!busy)closeOverlay("nkciCancel")};
+  function chosen(){
+    var r=d.querySelector('input[name="nkciReason"]:checked');return r?r.value:""}
+  function sync(){
+    var code=chosen(),note=$("nkciNote").value.trim();
+    $("nkciNoteReq").textContent=code==="other"?" — Other ke liye zaroori hai":"";
+    if(code)$("nkciCons").innerHTML="<b>Refund:</b> "+esc(refundPlan(o,code).text);
+    $("nkciCancelGo").disabled=busy||!code||(code==="other"&&!note);
+  }
+  d.querySelectorAll('input[name="nkciReason"]').forEach(function(r){r.onchange=sync});
+  $("nkciNote").oninput=sync;
+  $("nkciCancelGo").onclick=async function(){
+    var code=chosen(),note=$("nkciNote").value.trim();
+    if(busy||!code||(code==="other"&&!note))return;
+    busy=true;sync();
+    var go=$("nkciCancelGo");go.textContent="Cancel ho raha hai…";
+    $("nkciCancelErr").innerHTML="";
+    try{
+      var plan=refundPlan(o,code);
+      /* Bill is built from the cancelled state, without the internal note. */
+      var cancelled=Object.assign({},o,{stage:"cancelled",cancelledBy:"admin",
+        cancelReasonCode:code,cancelReason:reasonLabel(code),
+        cancelledAt:new Date().toISOString(),stageBeforeCancel:st,
+        refundStatus:plan.status,refundAmount:plan.amount});
+      delete cancelled.cancelNote;
+      var html="";
+      try{html=(isWeb()&&typeof window.emailInvoiceHTML==="function")
+        ?window.emailInvoiceHTML(cancelled,typeof nkShot==="function"?nkShot(o.shot):"")
+        :window.adminBillHTML(cancelled)}catch(_){html=""}
+      var r=await post("/api/order/cancel",
+        {id:o.id,reasonCode:code,note:note,invoiceHtml:html});
+      if(r.auth){closeOverlay("nkciCancel");return}
+      if(!r.ok)throw new Error(r.cancelled?
+        "Security OTP cancel kar diya gaya — order cancel nahi hua.":
+        (r.error||"Order cancel nahi hua. Dobara try karein."));
+      mergeOrder(o,cancelled);
+      if(note)o.cancelNote=note;
+      if(r.data&&r.data.order)mergeOrder(o,r.data.order);
+      closeOverlay("nkciCancel");
+      if(!isWeb()&&typeof closeSheet==="function")closeSheet();
+      notify("✓ Order cancel ho gaya"+
+        (plan.status==="pending"?" — refund pending hai.":
+         plan.status==="check"?" — payment check karke refund dekhein.":"."));
+      await refresh();
+    }catch(e){
+      var box=$("nkciCancelErr");
+      if(box)box.innerHTML='<div class="nkci-err" role="alert">'+
+        esc((e&&e.message)||"Server se connect nahi hua — order cancel nahi hua.")+'</div>';
+      go.textContent="✕ Cancel order";
+    }finally{busy=false;if($("nkciCancelGo"))sync()}
+  };
+  sync();
+}
+
+/* ---------- mark refund sent ---------- */
+function openRefundSent(id){
+  var o=find(id);if(!o||!verified())return;
+  if(o.refundStatus!=="pending"&&o.refundStatus!=="check"){
+    notify(o.refundStatus==="sent"?"Refund pehle se sent mark hai.":
+      "Is order ka koi refund due nahi hai.");return;
+  }
+  closeOverlay("nkciRefund");
+  var amt=o.refundAmount!=null?Number(o.refundAmount):Number(o.total)||0;
+  var d=document.createElement("div");
+  d.className="nkci-overlay";d.id="nkciRefund";d.setAttribute("role","dialog");
+  d.setAttribute("aria-label","Mark refund sent "+o.id);
+  d.innerHTML='<div class="nkci-sheet"><h3>Mark refund sent</h3>'+
+    '<div class="nkci-sub"><b>'+esc(o.id)+'</b> · '+esc((o.customer||{}).name||"Customer")+'</div>'+
+    '<div class="nkci-cons"><b>'+esc(inr(amt))+'</b> pehle apne UPI/bank app se customer ko '+
+      'bhejiye, phir yahan confirm kijiye. Admin khud paisa nahi bhejta — ye sirf record hai.</div>'+
+    '<label class="nkci-label" for="nkciRef">Refund UTR / reference (optional)</label>'+
+    '<input class="nkci-input" id="nkciRef" type="text" maxlength="80" '+
+      'placeholder="Jaise UPI reference number" autocomplete="off">'+
+    '<div id="nkciRefundErr"></div>'+
+    '<div class="nkci-btns">'+
+      '<button type="button" class="nkci-btn nkci-ghost" id="nkciRefundBack">← Back</button>'+
+      '<button type="button" class="nkci-btn nkci-view" id="nkciRefundGo">✓ Haan, refund bhej diya</button>'+
+    '</div></div>';
+  document.body.appendChild(d);
+  d.addEventListener("click",function(ev){if(ev.target===d&&!busy)closeOverlay("nkciRefund")});
+  $("nkciRefundBack").onclick=function(){if(!busy)closeOverlay("nkciRefund")};
+  $("nkciRefundGo").onclick=async function(){
+    if(busy)return;
+    busy=true;
+    var go=$("nkciRefundGo");go.disabled=true;go.textContent="Save ho raha hai…";
+    $("nkciRefundErr").innerHTML="";
+    try{
+      var reference=$("nkciRef").value.trim();
+      var r=await post("/api/order/refund-sent",{id:o.id,reference:reference});
+      if(r.auth){closeOverlay("nkciRefund");return}
+      if(!r.ok)throw new Error(r.cancelled?
+        "Security OTP cancel kar diya gaya — refund mark nahi hua.":
+        (r.error||(r.status===409?"Is order ka refund due nahi hai, isliye mark nahi hua.":
+          "Refund mark nahi hua. Dobara try karein.")));
+      mergeOrder(o,{refundStatus:"sent",refundReference:reference,
+        refundSentAt:new Date().toISOString()});
+      if(r.data&&r.data.order)mergeOrder(o,r.data.order);
+      closeOverlay("nkciRefund");
+      notify("✓ Refund sent mark ho gaya.");
+      await refresh();
+      /* App order detail is a sheet over the list: reopen it so the owner
+         sees the sent record instead of the old pending card. */
+      if(!isWeb()&&typeof openOrder==="function"&&find(o.id))openOrder(o.id);
+    }catch(e){
+      var box=$("nkciRefundErr");
+      if(box)box.innerHTML='<div class="nkci-err" role="alert">'+
+        esc((e&&e.message)||"Server se connect nahi hua — refund mark nahi hua.")+'</div>';
+      go.disabled=false;go.textContent="✓ Haan, refund bhej diya";
+    }finally{busy=false}
+  };
+}
+
+window.nkCI={REASONS:REASONS,invoiceButtons:invoiceButtons,viewInvoice:viewInvoice,
+  downloadInvoice:downloadInvoice,openCancel:openCancel,openRefundSent:openRefundSent,
+  detailHTML:detailHTML,refundBadge:refundBadge,addrHTML:addrHTML,
+  cancelledInvoiceHTML:cancelledInvoiceHTML,refundPlan:refundPlan};
+
+/* Existing buttons keep their names; they now open the reason sheet and
+   the full invoice instead of a plain confirm / small preview. */
+if(isWeb()){
+  window.cancelO=function(id){openCancel(id)};
+  window.performCancelO=function(id){openCancel(id)};
+  window.viewAdminBill=function(id){viewInvoice(id)};
+}else{
+  window.cancelOrder=function(id){openCancel(id)};
+  window.viewInvoice=function(id){viewInvoice(id)};
+  window.downloadInvoice=function(id){return downloadInvoice(id)};
+}
+})();
+
 </script>
 </body>
 </html>
