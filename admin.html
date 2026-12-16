@@ -1034,14 +1034,80 @@ window.nkStockKey=function(s,ci,j){return s==="marbles"?ci+"-"+j:s+"|"+ci+"-"+j}
 window.nkLocalBanner=function(what){return '<div class="ac" style="border:1.5px solid #b26a00;background:#fff7e0"><b>ℹ Local only</b><br><small>'+e(what||"Customer device ka data server par nahi aata")+' — abhi local only hai, isliye doosre device ka data yahan nahi dikhega.</small></div>'};
 window.nkBaseline=function(){try{var b=[["2-4",2,4,2299,1999],["3-4",3,4,649,549]];b.forEach(function(r){var x=D.cats[r[1]]&&D.cats[r[1]].items[r[2]];if(!x)return;if(!A.prices||A.prices[r[0]]==null)x.p=r[3];if(!A.dp||A.dp[r[0]]==null)x.dp=r[4]})}catch(_){}};
 window.nkAmountWarn=function(o){try{if(!o||!Array.isArray(o.items)||o.tier==="wholesaler")return "";var bad=false,found=0;o.items.forEach(function(it){var exp=null;var key=String(it.k||it.key||"");var m=key.match(/^marbles\|(\d+)\|(\d+)$/)||key.match(/^(\d+)-(\d+)$/);if(m){var x=D.cats[+m[1]]&&D.cats[+m[1]].items[+m[2]];if(x)exp=(x.dp>0&&x.dp<x.p)?x.dp:x.p}if(exp==null){var hits=[];D.cats.forEach(function(c){c.items.forEach(function(x){if(String(x.name||"").trim().toLowerCase()===String(it.name||"").trim().toLowerCase())hits.push((x.dp>0&&x.dp<x.p)?x.dp:x.p)})});if(hits.length===1)exp=hits[0]}if(exp!=null){found++;var sale=(A.sale&&A.sale.on&&A.sale.pct>0)?Math.round(exp*(100-A.sale.pct)/100):exp;if(+it.price!==exp&&+it.price!==sale)bad=true}});return (found&&bad)?'<div class="ac" style="border:1.5px solid #b26a00;background:#fff7e0;margin:8px 0"><b>⚠ Amount catalogue se alag hai — bank me zaroor match karein</b><br><small>Sale/coupon ya purani price se bhi alag ho sakta hai; ye sirf jaanch ki chetaavni hai.</small></div>':""}catch(_){return ""}};
+/* ===== Stale-save protection (2026-12-16) =====
+   Settings are saved per TOP-LEVEL key, so an old phone copy of a whole
+   map (itemImg / prices / dp / ...) could erase a photo or price saved
+   meanwhile from the other Admin. Before every settings save the current
+   server copy is checked; this 3-way merge starts from that CURRENT copy
+   and re-applies ONLY the entries this device changed versus its own
+   baseline, including deletions. Unchanged keys are never sent at all.
+   madd items/categories, coupons and payment methods merge per entry by
+   identity the same way. Catalogue order is never rearranged here: a
+   concurrent entry keeps its server place and a new local entry appends. */
+window.nkSettingsMerge=(function(){
+  var MAPS={prices:1,dp:1,stock:1,itemImg:1,catImg:1,secImg:1,itemDesc:1,
+    itemHidden:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
+    ship:1,share:1,sale:1,wh:1,soc:1,gift:1};
+  function cl(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
+  function plain(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
+  function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+  function mergeMap(base,intended,current){
+    base=plain(base)?base:{};
+    var out=plain(current)?cl(current):{},keys={};
+    Object.keys(base).concat(Object.keys(intended)).forEach(function(k){keys[k]=1});
+    Object.keys(keys).forEach(function(k){
+      if(same(base[k],intended[k]))return; /* not my change: server copy wins */
+      if(Object.prototype.hasOwnProperty.call(intended,k))out[k]=cl(intended[k]);
+      else delete out[k]; /* my deletion */
+    });
+    return out;
+  }
+  function mergeList(base,intended,current,idf){
+    base=Array.isArray(base)?base:[];intended=Array.isArray(intended)?intended:[];
+    var out=Array.isArray(current)?cl(current):[],bm={},im={};
+    base.forEach(function(x){bm[idf(x)]=x});
+    intended.forEach(function(x){im[idf(x)]=x});
+    out=out.filter(function(x){var id=idf(x);
+      return !(Object.prototype.hasOwnProperty.call(bm,id)&&!Object.prototype.hasOwnProperty.call(im,id))});
+    intended.forEach(function(x){
+      var id=idf(x);if(same(bm[id],x))return;
+      var at=out.findIndex(function(y){return idf(y)===id});
+      if(at>=0)out[at]=cl(x);else out.push(cl(x));
+    });
+    return out;
+  }
+  function mergeMadd(base,intended,current){
+    base=plain(base)?base:{};current=plain(current)?current:{};
+    var out=cl(current);
+    out.cats=mergeList(base.cats,intended.cats,current.cats,
+      function(c){return "cat|"+String((c&&c.name)||"")});
+    out.items=mergeList(base.items,intended.items,current.items,
+      function(a){return "it|"+String(a&&a.ci)+"|"+String((a&&a.item&&a.item.name)||"")});
+    return out;
+  }
+  return function(base,intended,current){
+    var out={};base=base||{};current=current||{};
+    Object.keys(intended||{}).forEach(function(k){
+      if(same(base[k],intended[k]))return; /* unchanged here: never sent */
+      if(MAPS[k]&&plain(intended[k]))out[k]=mergeMap(base[k],intended[k],current[k]);
+      else if(k==="madd"&&plain(intended[k]))out[k]=mergeMadd(base[k],intended[k],current[k]);
+      else if(k==="coupons"&&Array.isArray(intended[k]))
+        out[k]=mergeList(base[k],intended[k],current[k],function(c){return String((c&&c.code)||"")});
+      else if(k==="pay"&&Array.isArray(intended[k]))
+        out[k]=mergeList(base[k],intended[k],current[k],function(c){return String((c&&c.id)||"")});
+      else out[k]=cl(intended[k]);
+    });
+    return out;
+  };
+})();
 window.nkSec=(function(){
   var verified=false,timer=null,checking=false;
   function session(){try{var s=JSON.parse(localStorage.getItem("nk_admin_v10")||"null");if(!s||typeof s.tok!=="string"||s.tok.length<32||typeof s.t!=="number"||!isFinite(s.t))return null;var now=Date.now();if(s.t>now)return null;if(now-s.t>=12*60*60*1000)return null;return s}catch(_){return null}}
   function clearSensitive(){try{A.orders=[];A.mails=[];A.users=[];A.whUsers=[];A.sheet=[]}catch(_){}try{if(window.LO){LO.sel="";LO.q="";LO.fresh=new Set();LO.srv=new Set();LO.st="init"}}catch(_){}try{var c=window.__nkAiChecker;if(c){if(c.clearCache)c.clearCache();c.state.queue=[];c.state.checking={};c.state.errors={};c.state.hashes={}}}catch(_){}try{localStorage.removeItem("nkAiShotChecksV1");localStorage.removeItem("nk_lo_seen");nkWriteLocal()}catch(_){}try{document.querySelectorAll(".ss-modal,#nkMailModal,#nkConfirmModal,#nkIdleBanner").forEach(function(x){x.remove()})}catch(_){}}
   function stop(){if(timer){clearInterval(timer);timer=null}}
   function lock(msg,keepSession){verified=false;stop();if(!keepSession){try{localStorage.removeItem("nk_admin_v10")}catch(_){}}clearSensitive();var app=document.getElementById("app");if(app)app.innerHTML="";if(window.nkShowLogin)nkShowLogin(msg||"Admin band kar diya gaya hai — dobara login karein.");}
-  async function verify(){var s=session();if(!s){verified=false;return {ok:false,status:0,reason:"nosession"}}var ctl=("AbortController" in window)?new AbortController():null;var to=ctl?setTimeout(function(){ctl.abort()},6000):null;try{var r=await fetch(nkApi("/api/admin/me"),{headers:{"x-admin-token":s.tok},cache:"no-store",signal:ctl?ctl.signal:undefined});if(to)clearTimeout(to);var d=null;try{d=await r.json()}catch(_){}if(r.status===200&&d&&d.ok===true){verified=true;start();return {ok:true,status:200,data:d}}verified=false;return {ok:false,status:r.status,reason:r.status===401||r.status===403?"auth":"server",data:d}}catch(x){if(to)clearTimeout(to);verified=false;return {ok:false,status:0,reason:(x&&x.name==="AbortError")?"timeout":"offline"}}}
-  async function periodic(){if(!verified||checking)return;checking=true;var was=true;var r=await verify();checking=false;if(!r.ok&&(r.status===401||r.status===403||r.reason==="nosession")){lock("Ye login revoke / expire ho gaya hai — Admin band kar diya gaya.");return}if(!r.ok){verified=was;start()}}
+  async function verify(){var s=session();if(!s){verified=false;return {ok:false,status:0,reason:"nosession"}}var ctl=("AbortController" in window)?new AbortController():null;var to=ctl?setTimeout(function(){ctl.abort()},20000):null;try{var r=await fetch(nkApi("/api/admin/me"),{headers:{"x-admin-token":s.tok},cache:"no-store",signal:ctl?ctl.signal:undefined});if(to)clearTimeout(to);var d=null;try{d=await r.json()}catch(_){}if(r.status===200&&d&&d.ok===true){verified=true;start();return {ok:true,status:200,data:d}}verified=false;return {ok:false,status:r.status,reason:r.status===401?"auth":"server",data:d}}catch(x){if(to)clearTimeout(to);verified=false;return {ok:false,status:0,reason:(x&&x.name==="AbortError")?"timeout":"offline"}}}
+  async function periodic(){if(!verified||checking)return;checking=true;var was=true;var r=await verify();checking=false;if(!r.ok&&(r.status===401||r.reason==="nosession")){lock("Ye login revoke / expire ho gaya hai — Admin band kar diya gaya.");return}if(!r.ok){verified=was;start()}}
   function start(){if(timer)return;timer=setInterval(periodic,60000)}
   window.addEventListener("focus",function(){periodic()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)periodic()});
@@ -1090,7 +1156,7 @@ body("inner");let h="";
 if(tab=="catalogue"){const cs=catsOf(selS);if(selC>=cs.length)selC=0;
 h='<label>Section<select onchange="selS=this.value;selC=0;admin()">'+D.secs.map(s=>`<option value="${e(s[0])}"${s[0]==selS?" selected":""}>${e(s[1])}</option>`).join("")+"</select></label>"+(cs.length?'<label>Category<select onchange="selC=+this.value;admin()">'+cs.map((c,i)=>`<option value="${i}"${i==selC?" selected":""}>${e(c.name)}</option>`).join("")+"</select></label>" + '<button class="abtn s" style="background:#8b2b2b" onclick="delCat()">\u{1F5D1} Category delete</button>':'<p class="am">Is section mein abhi koi category nahi — neeche add kijiye.</p>');
 if(cs.length){h+=shipCardHTML()+`<p class="am">Real price = MRP (customer ko kata hua dikhega) · Discounted = selling price (customer yahi pay karega).</p><div class="ac row"><span>Poori category par discount %</span><input id="bulk" type="number" min="0" max="90" placeholder="%"><button class="abtn s" onclick="bulkD()">Apply</button><button class="abtn s" style="background:#8b2b2b" onclick="resetD()">Reset</button></div><div class="ac row"><span>Category photo: ${cs[selC].img?`<img src="${nkImg(cs[selC].img)}" style="max-width:80px;max-height:80px;object-fit:cover">`:'<span class="nph">✧</span>'}</span><label class="fbtn">📷 Category photo badlo<input type="file" accept="image/*" style="display:none" onchange="catPhoto(this)"></label></div><button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+cs[selC].items.map((x,j)=>{if(selS=="marbles"&&A.del&&A.del[selC+"-"+j])return "";return `<div class="ac"><div class="irow">${x.img?`<img src="${nkImg(x.img)}">`:'<span class="nph">✧</span>'}<b>${e(x.name)}</b></div>Real price ₹ <input type="number" min="0" style="width:90px" value="${x.p}" onchange="setPD(${j},'p',this.value)"> Discounted ₹ <input type="number" min="0" style="width:90px" value="${x.dp||""}" placeholder="—" onchange="setPD(${j},'dp',this.value)"> Stock <input type="number" min="0" style="width:70px" value="${stockVal(selS,selC,j)}" placeholder="—" onchange="setStock(${j},this.value)" title="0 = Out of Stock · khali = In Stock"> ${stockBadgeAdmin(selS,selC,j)}<br>Customer ko dikhega: ${priceHTML(selS,selC,j)}<label class="fbtn">📷 Photo badlo<input type="file" accept="image/*" style="display:none" onchange="itemPhoto(${j},this)"></label>${`<button class="abtn s" style="background:#8b2b2b" onclick="delItem(${j})">Delete</button>`}</div>`}).join("")+deletedHTML()+`<button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+bulkAddHTML();
-if(showAdd)h+=`<div class="ac"><b>Naya item (${e(cs[selC].name)} mein)</b><label>Naam<input id="ni"></label><label>Real price ₹<input id="np" type="number"></label><label>Discounted price ₹ (optional)<input id="nd" type="number"></label><label>Description<input id="ns"></label><label class="fbtn">📷 Photo chuniye<input type="file" accept="image/*" style="display:none" onchange="readImg(this.files[0],d=>{newPhoto=d;$('npv').src=d;$('npv').style.display='block'})"></label><img id="npv" style="display:none;max-width:140px"><button class="abtn" onclick="saveNewItem()">Save item</button></div>`}
+if(showAdd)h+=`<div class="ac"><b>Naya item (${e(cs[selC].name)} mein)</b><label>Naam<input id="ni"></label><label>Real price ₹<input id="np" type="number"></label><label>Discounted price ₹ (optional)<input id="nd" type="number"></label><label>Description<input id="ns"></label><label class="fbtn">📷 Photo chuniye<input type="file" accept="image/*" style="display:none" onchange="nkAwNewPhoto(this)"></label><img id="npv" style="display:none;max-width:140px"><button class="abtn" onclick="saveNewItem()">Save item</button></div>`}
 h+=`<div class="ac"><b>Nayi category (is section mein)</b><label>Naam<input id="nc"></label><label>Description<input id="ncd"></label><label class="fbtn">📷 Category photo<input type="file" accept="image/*" style="display:none" onchange="readImg(this.files[0],d=>newCatPhoto=d)"></label><button class="abtn" onclick="addCat()">+ Add category</button></div>`}
 if(tab=="sections")h='<div class="ac"><b>Nayi section banaiye</b><label>Naam<input id="sn" placeholder="e.g. Nai Kala – Jewellery"></label><label>Chhoti line<input id="ss"></label><label>Icon (emoji)<input id="si" value="✦" maxlength="2"></label><button class="abtn" onclick="addSec()">+ Add section</button></div><p class="am">Service OFF ho to section khulega hi nahi — customer ko sirf "Coming soon" dikhega. Marbles ON hai, baaki sections abhi OFF hain — jab service shuru ho, yahan se ON kar dijiye.</p>'+D.secs.map(s=>`<div class="ac row"><span>${e(s[3])} ${e(s[1])}<br><small>${catsOf(s[0]).length} categories</small></span><button class="abtn s" style="background:${secOnOf(s[0])?"#1a7f4b":"#8b2b2b"}" onclick="A.secOn=A.secOn||{};A.secOn[decodeURIComponent('${nkH(s[0])}')]=!secOnOf(decodeURIComponent('${nkH(s[0])}'));save();buildMenu();admin()">Service ${secOnOf(s[0])?"ON":"OFF"}</button>${A.newSecs.some(x=>x[0]===s[0])?`<button class="abtn s" style="background:#8b2b2b" onclick="delSec(decodeURIComponent('${nkH(s[0])}'))">Delete</button>`:""}</div>`).join("")+'<p class="am">Section banane ke baad Catalogue tab mein usme categories aur items add kijiye.</p>'+secPhotosHTML();
 if(tab=="payments")h='<p class="am">ON/OFF dabaiye. OFF karne par customer ko aapki likhi line dikhegi.</p>'+A.pay.map((m,i)=>`<div class="ac"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><b>${e(m.name)}</b><button class="abtn s" style="background:${m.on?"#1a7f4b":"#8b2b2b"}" onclick="A.pay[${i}].on=!A.pay[${i}].on;save();admin()">${m.on?"ON":"OFF"}</button></div><label>Off hone par message<input value="${e(m.off)}" onchange="A.pay[${i}].off=this.value;save()"></label>${m.id.startsWith("c_")?`<label>Instructions customer ko<input value="${e(m.info||"")}" onchange="A.pay[${i}].info=this.value;save()"></label><button class="abtn s" style="background:#8b2b2b" onclick="A.pay.splice(${i},1);save();admin()">Delete option</button>`:""}${m.id=="razorpay"?`<label>Razorpay payment link (customer isi se pay karega)<input value="${e(m.link||"")}" placeholder="https://razorpay.com/..." onchange="nkSetPayLink(${i},this)"></label><p class="am">Link tabhi kaam karega jab Razorpay ON ho. Link khali hai to checkout par "details set nahi kiye" dikhega aur payment nahi hogi.</p>`:""}</div>`).join("")+`<div class="ac"><b>UPI ID</b> (QR Contact & Social tab mein)<input value="${e(A.acct.upi)}" onchange="nkSetUpi(this)"><b>Bank details</b>${[["holder","Account holder"],["bank","Bank name"],["acc","Account number"],["ifsc","IFSC"]].map(f=>`<label>${f[1]}<input value="${e(A.bank[f[0]])}" onchange="nkSetBank('${f[0]}',this)"></label>`).join("")}</div><div class="ac"><b>Naya payment option</b><label>Naam<input id="pn" placeholder="e.g. Pay at store"></label><label>Customer ko instructions<input id="pi"></label><button class="abtn" onclick="addPay()">+ Add option</button></div>`;
@@ -1858,7 +1924,7 @@ async function poll(){
   try{
     const r=await fetch(nkApi("/api/orders?_="+Date.now()),{headers:{"x-admin-token":tok},cache:"no-store"});LO.http=r.status;
     let d=null;try{d=await r.json()}catch(_){}
-    if(r.status===401||r.status===403){LO.busy=false;nkSec.lock("Session khatam / revoke ho gaya — Admin band kar diya gaya.");return}else if(d&&d.ok===false&&/token|auth|unauthor|expire/i.test(d.error||"")){LO.st="auth";LO.msg=(d&&d.error)||""}
+    if(r.status===401){LO.busy=false;nkSec.lock("Session khatam / revoke ho gaya — Admin band kar diya gaya.");return}else if(d&&d.ok===false&&/token|auth|unauthor|expire/i.test(d.error||"")){LO.st="auth";LO.msg=(d&&d.error)||""}
     else if(!d||!d.ok||!Array.isArray(d.orders)){LO.st="server";LO.msg=(d&&d.error)||("HTTP "+r.status)}
     else{LO.st="ok";LO.msg="";LO.last=Date.now();merge(d.orders)}
   }catch(x){LO.st="net";LO.msg=String(x&&x.message||x)}
@@ -1999,7 +2065,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
     if(fetching||!nkSec.verified())return false;fetching=true;
     try{
       var r=await fetch(nkApi("/api/settings"),{cache:"no-store",headers:{"x-admin-token":tok()}});
-      if(r.status===401||r.status===403){fetching=false;nkSec.lock("Session khatam ho gaya — dobara login karein.");return false}
+      if(r.status===401){fetching=false;nkSec.lock("Session khatam ho gaya — dobara login karein.");return false}
       var j=null;try{j=await r.json()}catch(_){}
       fetching=false;
       if(r.status!==200||!j||!j.ok||!j.settings||typeof j.settings!=="object"){lastError="Settings server se load nahi hui (HTTP "+r.status+") — koi change server par nahi bheja jayega.";return false}
@@ -2019,11 +2085,29 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
   };
   async function doPush(payload){
     try{
+      /* Doosre Admin (app) ne beech me kuch save kiya? Taaza server copy lo
+         aur sirf apni badli entries us par lagao — poora purana
+         itemImg/prices map uski nayi photo/price kabhi nahi mitayega.
+         Taaza copy na mile to save hi nahi hoga. */
+      var mr=await fetch(nkApi("/api/settings/meta"),{cache:"no-store"});
+      var mj=null;try{mj=await mr.json()}catch(_){}
+      var at=mj&&(mj.updatedAt||mj.at||mj.settingsAt);
+      if(at&&(A._settingsAt||0)&&at>A._settingsAt){
+        var sr=await fetch(nkApi("/api/settings"),{cache:"no-store",headers:{"x-admin-token":tok()}});
+        if(sr.status===401){nkSec.lock("Session khatam ho gaya — dobara login karein.");return false}
+        var sj=null;try{sj=await sr.json()}catch(_){}
+        if(sr.status!==200||!sj||!sj.ok||!sj.settings){toast2("⚠ Save nahi hua — server ki taaza settings nahi mili, purani copy se save band kar diya. Dobara try karein");return false}
+        if(sj.settings.acct){delete sj.settings.acct.ownerEmail;delete sj.settings.acct.address}
+        payload=window.nkSettingsMerge(snap||{},payload,sj.settings);
+        Object.keys(payload).forEach(function(k){A[k]=clone(payload[k])});
+        if(sj.updatedAt)A._settingsAt=sj.updatedAt;
+        if(!Object.keys(payload).length)return true;
+      }
       /* 403 stepupRequired is handled inside nkHarden.send (OTP modal + one retry) BEFORE any session lock */
       var res=await window.nkHarden.send("/api/admin/settings",{settings:payload});
       if(res.cancelled){toast2("⚠ Change save nahi hua — suraksha OTP cancel kar diya gaya. Kuch bhi server par nahi badla.");return false}
       var r={status:res.status},j=res.data;
-      if(r.status===401||(r.status===403&&!(j&&j.stepupRequired))){nkSec.lock("Session khatam ho gaya — dobara login karein.");return false}
+      if(r.status===401){nkSec.lock("Session khatam ho gaya — dobara login karein.");return false}
       if(r.status===200&&j&&j.ok){if(j.updatedAt)A._settingsAt=j.updatedAt;Object.keys(payload).forEach(function(k){snap[k]=clone(payload[k])});try{nkWriteLocal()}catch(_){}return true}
       toast2("⚠ Server par save nahi hua ("+((j&&j.error)||("HTTP "+r.status))+") — agle Save par dobara try hoga");return false;
     }catch(_){toast2("⚠ Server par save nahi hua — internet check karein. Agle Save par dobara try hoga");return false}
@@ -2034,9 +2118,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
     if(pushTimer)clearTimeout(pushTimer);
     pushTimer=setTimeout(function(){pushTimer=null;var p=diff();if(p)doPush(p)},600);
   };
-  window.addEventListener("beforeunload",function(){
-    try{if(!nkSec.verified()||!loaded)return;var p=diff();if(!p)return;fetch(nkApi("/api/admin/settings"),{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":tok()},body:JSON.stringify({settings:p}),keepalive:true})}catch(_){}
-  });
+  /* No beforeunload push: it cannot check the current server copy first,
+     so a stale whole map could erase a photo/price just saved from the
+     app. The normal 600ms debounced save above is the only settings push. */
   setInterval(function(){if(nkSec.verified()&&loaded&&!diff())window._nkSyncSettings()},30000);
 })();
 
@@ -2534,7 +2618,7 @@ window.nkAdminFetch=async function(path,opts){
         return {ok:r2.status===200&&!!(d2&&d2.ok),status:r2.status,data:d2};
       }
     }
-    if(r.status===401||r.status===403){nkSec.lock("Session khatam / revoke ho gaya — Admin band kar diya gaya.");return {ok:false,status:r.status,data:d,auth:true}}
+    if(r.status===401){nkSec.lock("Session khatam / revoke ho gaya — Admin band kar diya gaya.");return {ok:false,status:r.status,data:d,auth:true}}
     return {ok:r.status===200&&!!(d&&d.ok),status:r.status,data:d};
   }catch(x){return {ok:false,status:0,data:null,error:String(x&&x.message||x)}}
 };
@@ -2851,7 +2935,8 @@ window.nkPollPending=async function(){
     try{localStorage.setItem("nk_admin_v10",JSON.stringify({t:Date.now(),tok:String(d.adminToken)}))}catch(_){}
     var v=await nkSec.verify();
     if(v.ok){loginState.msg="";toast2("✅ Admin login ho gaya");nkOpenAdmin()}
-    else nkSec.lock("Login server se verify nahi hua — dobara login karein.",v.reason!=="auth");
+    else if(v.reason==="auth")nkSec.lock("Login server se verify nahi hua — dobara login karein.");
+    else nkBoot(); /* transient: token saved, apne aap retry */
     return;
   }
   if(st==="denied"){clearPending();var locked=d.locked||d.lockMinutes||/lock|band|30/.test(String(d.error||d.message||""));nkShowLogin("❌ Login email se deny kar diya gaya."+(locked?" Admin login 30 minute ke liye locked hai.":"")+(d.error?" "+d.error:""));return}
@@ -2870,14 +2955,30 @@ window.nkOpenAdmin=async function(){
   if(!window._nkOrdTimer)window._nkOrdTimer=setInterval(function(){if(nkSec.verified())syncServerOrders(false)},15000);
 };
 window.nkBoot=async function(){
+  if(window.__nkBootBusy)return;
   if(!(location.hash||"").startsWith("#/admin")){try{history.replaceState(null,"","#/admin")}catch(_){location.hash="#/admin"}}
   nkSec.clearSensitive();
-  var app=$("app");if(app)app.innerHTML='<section class="adm nk-login"><div class="ac"><b>🔐 Admin</b><p class="am">⏳ Server se login verify ho raha hai…</p></div></section>';
+  var app=$("app");
+  var paint=function(t){if(app)app.innerHTML='<section class="adm nk-login"><div class="ac"><b>🔐 Admin</b><p class="am">'+t+'</p></div></section>'};
+  paint("⏳ Server se login verify ho raha hai…");
   if(!nkSec.session()){try{localStorage.removeItem("nk_admin_v10")}catch(_){}nkShowLogin("");return}
-  var v=await nkSec.verify();
-  if(v.ok){nkOpenAdmin();return}
-  if(v.reason==="auth"||v.reason==="nosession"){nkSec.lock("Saved login valid nahi hai — dobara login karein.");return}
-  nkSec.lock(v.reason==="timeout"?"Server ne samay par jawab nahi diya — Admin band hai. Dobara try karein.":v.reason==="offline"?"Internet/server tak pahunch nahi paye — Admin band hai. Dobara try karein.":"Server error (HTTP "+v.status+") — Admin band hai. Dobara try karein.",true);
+  /* Only a true 401 ends the saved login. 403/429/5xx/timeout/no network
+     (a cold-starting server included) retry with backoff for about 90
+     seconds, token untouched; the 30-minute idle / 8-hour absolute limits
+     are still decided by the server alone. */
+  window.__nkBootBusy=true;
+  var t0=Date.now(),attempt=0,v=null;
+  try{
+    while(true){
+      attempt++;v=await nkSec.verify();
+      if(v.ok){nkOpenAdmin();return}
+      if(v.reason==="auth"||v.reason==="nosession"){nkSec.lock("Saved login valid nahi hai — dobara login karein.");return}
+      if(Date.now()-t0>=90000||!nkSec.session())break;
+      paint("⏳ Server jaag raha hai… ("+Math.round((Date.now()-t0)/1000)+" second) Login saved hai — OTP nahi lagega, server ke jaagte hi Admin apne aap khul jayega.");
+      await new Promise(function(r){setTimeout(r,Math.min(1000*Math.pow(2,attempt-1),10000))});
+    }
+  }finally{window.__nkBootBusy=false}
+  nkSec.lock(v&&v.reason==="timeout"?"Server ne samay par jawab nahi diya — Admin band hai, par login saved hai. Dobara try karein.":v&&v.reason==="offline"?"Internet/server tak pahunch nahi paye — Admin band hai, par login saved hai. Dobara try karein.":"Server error (HTTP "+((v&&v.status)||0)+") — Admin band hai, par login saved hai. Dobara try karein.",true);
 };
 
 /* ---------- 🔐 Login Security / Saved Logins ---------- */
@@ -3002,6 +3103,7 @@ function noteTimes(d){
 }
 function hideBanner(){var b=document.getElementById("nkIdleBanner");if(b)b.remove()}
 function updateBanner(){
+  if(!ISWEB){hideBanner();return} /* app: 7 din, koi idle lock nahi */
   if(!verifiedH()||!idle.idleExpiresAt){hideBanner();return}
   var left=idle.idleExpiresAt-Date.now();
   if(left>120000||left<=0){hideBanner();return}
@@ -3015,7 +3117,7 @@ async function refreshTimes(){
   idle.checking=true;idle.lastMe=Date.now();
   try{
     var r=await rawReq("/api/admin/me");
-    if(r.status===401||r.status===403){lockH("Session khatam / lock ho gaya — dobara login karein.");return}
+    if(r.status===401){lockH("Session khatam / lock ho gaya — dobara login karein.");return}
     if(r.status===200&&r.data&&r.data.ok)noteTimes(r.data);
   }catch(_){/* network: existing session checks decide, never fake a time */}
   finally{idle.checking=false}
@@ -3024,12 +3126,13 @@ async function maybePing(){
   /* Activity is sent ONLY after a real tap/click/key/scroll since the last
      ping, at most once a minute. Timers and data polling alone never ping,
      so an untouched Admin really does idle-lock on the server. */
+  if(!ISWEB)return; /* app me idle hi nahi hai, activity ping bhi nahi */
   if(!verifiedH()||!idle.interacted||idle.pinging)return;
   if(Date.now()-idle.lastPing<60000)return;
   idle.pinging=true;
   try{
     var r=await rawReq("/api/admin/activity",{});
-    if(r.status===401||r.status===403){lockH("Session khatam / lock ho gaya — dobara login karein.");return}
+    if(r.status===401){lockH("Session khatam / lock ho gaya — dobara login karein.");return}
     if(r.status===200&&r.data&&r.data.ok){idle.interacted=false;idle.lastPing=Date.now();noteTimes(r.data)}
   }catch(_){/* keep the interaction flag; next real interaction retries */}
   finally{idle.pinging=false}
@@ -3039,6 +3142,7 @@ async function maybePing(){
 });
 document.addEventListener("scroll",function(){if(!verifiedH())return;idle.interacted=true;maybePing()},{passive:true,capture:true});
 setInterval(function(){
+  if(!ISWEB)return; /* app ka apna 60-second session check hai */
   if(!verifiedH()){hideBanner();idle.interacted=false;idle.idleExpiresAt=0;idle.expiresAt=0;idle.lastMe=0;return}
   var now=Date.now();
   if(!idle.idleExpiresAt||now-idle.lastMe>=60000||now>=idle.idleExpiresAt)refreshTimes();
@@ -3098,7 +3202,7 @@ function stepupModal(action){
       try{
         var r=await rawReq("/api/admin/stepup/request",{action:action});
         if(done)return;
-        if(r.status===401||(r.status===403&&!(r.data&&r.data.stepupRequired))){
+        if(r.status===401){
           finish(null);lockH("Session khatam ho gaya — dobara login karein.");return;
         }
         if(r.status===200&&r.data&&r.data.ok){
@@ -3168,7 +3272,7 @@ async function loadAudit(){
   box.innerHTML=auditShell('<p style="margin:8px 0">⏳ Security activity load ho rahi hai…</p>');
   try{
     var r=await rawReq("/api/admin/audit");
-    if(r.status===401||r.status===403){lockH("Session khatam ho gaya — dobara login karein.");return}
+    if(r.status===401){lockH("Session khatam ho gaya — dobara login karein.");return}
     if(!document.getElementById("nkAuditBox"))return;
     if(r.status!==200||!r.data||!r.data.ok||!Array.isArray(r.data.events)){
       box.innerHTML=auditShell('<div class="nk-price-warn">Security activity load nahi hui'+(r.data&&r.data.error?(": "+escH(r.data.error)):(" (HTTP "+r.status+")"))+' — Refresh dabaiye.</div>');
@@ -3236,7 +3340,7 @@ var ISWEB=!!window.nkSec;
 var S={view:"",media:null,limits:null,reviews:null,customers:null,sales:null,analytics:null,
   deleted:null,razorpay:null,prodQ:"",prodSec:"all",custQ:"",custSel:"",saleDraft:null,
   saleQ:"",saleXQ:"",msg:"",err:"",busy:false,prodKey:"",reportDays:14};
-/* White-background photo (web Admin only, on-device): in-memory only — no
+/* White-background photo (web Admin + app, on-device): in-memory only — no
    photo in localStorage, no photo sent anywhere except the normal Admin
    upload the owner confirms. Model/session load lazily on photo action. */
 var WB={session:null,loading:null,pending:null,busy:false};
@@ -3528,9 +3632,25 @@ function hydrateMedia(){
     }catch(_){img.alt="Photo load nahi hui"}
   });
 }
-async function saveSettings(payload){
+async function saveSettings(payload,base){
+  /* Stale-save protection: with a baseline, always read the CURRENT server
+     settings first and re-apply only this device's changed entries, so a
+     photo/price/item saved meanwhile from the other Admin can never be
+     erased by this older copy. If the current copy cannot be read, the
+     save is refused instead of guessing. */
+  if(base&&window.nkSettingsMerge){
+    var cur=await req("/api/settings");
+    if(cur.status===401)return cur;
+    var d=okData(cur);
+    if(!d||!d.settings)return {status:cur.status||0,data:{ok:false,
+      error:"Server ki taaza settings nahi mili — purani copy se save band kar diya gaya hai taaki koi photo/price na mite. Internet check karke dobara try karein."}};
+    if(d.settings.acct){delete d.settings.acct.ownerEmail;delete d.settings.acct.address}
+    payload=window.nkSettingsMerge(base,payload,d.settings);
+    if(!Object.keys(payload).length)return {status:200,data:{ok:true,unchanged:true}};
+  }
   var r=await req("/api/admin/settings",{settings:payload});
   if(r.cancelled)return {status:403,data:{ok:false,error:"Suraksha OTP cancel — kuch save nahi hua."}};
+  if(okData(r))Object.keys(payload).forEach(function(k){A[k]=clone(payload[k])});
   return r;
 }
 
@@ -3672,18 +3792,20 @@ function renderProduct(){
     '<section class="card"><h2>Product photos</h2><p class="mut">Ek saath kai photos chun sakte hain. Photo crop nahi hogi; '+
     "phone par hi sahi orientation ke saath auto resize/compress hokar 450 KB ke andar jayegi. Zyada se zyada "+
     esc(lim.photosPerProduct||10)+' photos.</p>'+
-    (ISWEB?'<label class="check"><input id="nkfcWhiteBg" type="checkbox" checked> '+
+    '<label class="check"><input id="nkfcWhiteBg" type="checkbox" checked> '+
       'White background wali doosri photo bhi apne aap banayein</label>'+
-      '<p class="mut small">Original photo hamesha waise hi rahegi. White wali isi phone/computer par '+
-      'banti hai — photo kisi bahari AI service ko nahi jati; pehli baar sirf AI model download hoga '+
-      '(lagbhag 8 MB, Wi-Fi behtar hai). Upload se pehle har photo ka pehle/baad preview dikhega; '+
+      '<p class="mut small">Photo chunte hi auto resize aur white copy banna shuru ho jayega. '+
+      'Original photo hamesha waise hi rahegi. White wali isi '+(ISWEB?"phone/computer":"phone")+' par '+
+      'banti hai — photo kisi bahari AI service ko nahi jati; '+
+      (ISWEB?'pehli baar sirf AI model download hoga (lagbhag 8 MB, Wi-Fi behtar hai). '
+            :'AI model app ke andar hai, kuch download nahi hoga — pehli baar taiyaar hone me kuch seconds lag sakte hain. ')+
+      'Upload se pehle har photo ka pehle/baad preview dikhega; '+
       'jo white photo achhi na lage uska tick hata dein. Original aur white dono '+
       esc(lim.photosPerProduct||10)+' photos ki seema me ginti hain. Safed marble, halki ya '+
       'bheed-bhaad wali background par kinare kabhi galat kat sakte hain — preview zaroor dekhein.</p>'
-      :'<p class="mut small">White background wali photo web Admin me banti hai; app me original '+
-      'photo upload waise hi chalega.</p>')+
++
     '<label for="nkfcPhotos">Photos chuniye</label>'+
-    '<input id="nkfcPhotos" type="file" accept="image/png,image/jpeg,image/webp" multiple>'+
+    '<input id="nkfcPhotos" type="file" accept="image/png,image/jpeg,image/webp" multiple onchange="nkFC.uploadPhotos()">'+
     '<div id="nkfcMediaMsg" aria-live="polite"></div><div id="nkfcWbPreview"></div>'+
     '<div class="row" style="margin:12px 0">'+
     '<button class="btn" id="nkfcUploadBtn" onclick="nkFC.uploadPhotos()">Photos upload karein</button></div>'+
@@ -3749,7 +3871,7 @@ async function saveProduct(){
     itemHidden:clone(A.itemHidden)};
   if(!(p.sec==="marbles"&&p.orig)){payload.madd=clone(A.madd);payload.extra=clone(A.extra)}
   $("nkfcSaveProd").disabled=true;
-  var r=await saveSettings(payload);
+  var r=await saveSettings(payload,before);
   if(!okData(r)){
     ["prices","dp","stock","itemDesc","itemHidden","madd","extra"].forEach(function(k){A[k]=before[k]});
     Object.keys(p.item).forEach(function(k){delete p.item[k]});Object.assign(p.item,before.item);
@@ -3839,7 +3961,7 @@ async function compressImage(file,maxSide){
   }finally{if(url)URL.revokeObjectURL(url);if(bmp&&bmp.close)bmp.close()}
 }
 /* -------- white-background product photo (U-2-Netp, on-device) --------
-   Web Admin only. U-2-Net is Apache-2.0 (xuebinqin/U-2-Net); the pinned
+   Web Admin + app (app bundles model+runtime in the APK). U-2-Net is Apache-2.0 (xuebinqin/U-2-Net); the pinned
    u2netp.onnx (community ONNX conversion from the rembg release) is served
    same-origin next to admin.html and its SHA-256 is verified before use.
    ONNX Runtime Web 1.19.2 loads from jsDelivr (script SRI-pinned; the WASM
@@ -3849,7 +3971,7 @@ async function compressImage(file,maxSide){
    own pixels are never repainted, recoloured or reshaped — only the
    background around the detected product becomes pure white, and the owner
    must approve each result in a before/after preview before any upload. */
-var WB_ORT="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/";
+var WB_ORT=ISWEB?"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/":new URL("ort/",location.href).href;
 var WB_MODEL_SHA256="309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8";
 function wbCanvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c}
 function wbJpeg(c){
@@ -3873,28 +3995,27 @@ function wbLoadImage(src){
 async function wbSession(progress){
   if(WB.session)return WB.session;
   if(WB.loading)return WB.loading;
-  if(!ISWEB||!verified())throw new Error("White background sirf login kiye hue web Admin me banta hai.");
+  if(!verified())throw new Error("White background sirf login kiye hue Admin me banta hai.");
   WB.loading=(async function(){
-    if(progress)progress("AI model download ho raha hai (pehli baar, lagbhag 8 MB)…");
+    if(progress)progress(ISWEB?"AI model download ho raha hai (pehli baar, lagbhag 8 MB)…":"AI model taiyaar ho raha hai (model app ke andar hai; pehli baar kuch seconds lag sakte hain)…");
     if(!window.ort){
       await new Promise(function(res,rej){
         var s=document.createElement("script");
         s.src=WB_ORT+"ort.min.js";
-        s.integrity="sha384-4uQjzVxVRlLf2zq2sqRNKh3IzetqQzu15fI6xgLQzhXYGJMtTZc/fvdszanED0Zp";
-        s.crossOrigin="anonymous";
+        if(ISWEB){s.integrity="sha384-4uQjzVxVRlLf2zq2sqRNKh3IzetqQzu15fI6xgLQzhXYGJMtTZc/fvdszanED0Zp";s.crossOrigin="anonymous"}
         s.onload=function(){res()};
-        s.onerror=function(){s.remove();rej(new Error("AI runtime download nahi hua — internet check karein."))};
+        s.onerror=function(){s.remove();rej(new Error(ISWEB?"AI runtime download nahi hua — internet check karein.":"AI runtime app me nahi mila — app dobara install karein."))};
         document.head.appendChild(s);
       });
     }
-    if(!window.ort)throw new Error("AI runtime download nahi hua — internet check karein.");
+    if(!window.ort)throw new Error(ISWEB?"AI runtime download nahi hua — internet check karein.":"AI runtime app me nahi mila — app dobara install karein.");
     window.ort.env.wasm.wasmPaths=WB_ORT;
     window.ort.env.wasm.numThreads=1; /* no worker/COEP requirement on phones */
     window.ort.env.wasm.proxy=false;
     var r;
     try{r=await fetch(new URL("u2netp.onnx",location.href),{cache:"default"})}
-    catch(_){throw new Error("AI model download nahi hua — internet check karein.")}
-    if(!r.ok)throw new Error("AI model server par nahi mila (u2netp.onnx admin.html ke saath upload hona chahiye).");
+    catch(_){throw new Error(ISWEB?"AI model download nahi hua — internet check karein.":"AI model app me nahi mila — app dobara install karein.")}
+    if(!r.ok)throw new Error(ISWEB?"AI model server par nahi mila (u2netp.onnx admin.html ke saath upload hona chahiye).":"AI model app me nahi mila — app dobara install karein.");
     var buf=await r.arrayBuffer();
     if(window.crypto&&crypto.subtle){
       var h=await crypto.subtle.digest("SHA-256",buf);
@@ -4073,7 +4194,7 @@ async function uploadPhotos(){
   var existing=mediaFor(S.prodKey,["photo"]).length,cap=(S.limits||{}).photosPerProduct||10;
   if(existing+files.length>cap){box.innerHTML='<div class="err">Is product ki '+cap+
     " photos ki seema hai; abhi "+existing+" hain.</div>";return}
-  var tick=$("nkfcWhiteBg"),wantWhite=!!(ISWEB&&tick&&tick.checked);
+  var tick=$("nkfcWhiteBg"),wantWhite=!!(tick&&tick.checked);
   if(!wantWhite){
     WB.busy=true;
     try{
@@ -4290,9 +4411,9 @@ async function viewSections(){
     }).join(""));
 }
 async function setSection(id,state){
-  var map=sectionStateMap();map[id]=state;
-  var r=await saveSettings({sectionState:map});
-  if(okData(r)){A.sectionState=map;S.msg="Service state save ho gaya.";S.err=""}
+  var beforeMap=sectionStateMap(),map=clone(beforeMap);map[id]=state;
+  var r=await saveSettings({sectionState:map},{sectionState:beforeMap});
+  if(okData(r)){S.msg="Service state save ho gaya.";S.err=""}
   else{S.err="Save nahi hua: "+errText(r);S.msg=""}
   viewSections();
 }
@@ -4863,6 +4984,234 @@ if(ISWEB){
       if(window.NAV&&!window.NAV.some(function(x){return x[0]===n[0]}))window.NAV.splice(1,0,n)});
   }catch(_){}
 }
+
+/* ===== Automatic resize + white-background copy on EVERY product photo =====
+   Classic Catalogue / edit / add photo picks now run the same on-device
+   white-background flow as Full Control, in web Admin AND the app (the app
+   bundles the model + runtime inside the APK, so nothing downloads there).
+   Rules kept exactly: the classic main photo stays the existing 420px
+   resize and is saved by the original handler; the white copy is made from
+   a 1600px / 450KB compress and goes to the product media gallery only
+   after a before/after preview with the tick on, respecting the 10-photo
+   cap. Already-white photos are never model-cut and their copy is not
+   auto-ticked. Cancel changes nothing; if the white copy fails the
+   original can still be saved alone. No photo leaves the device for
+   processing, nothing is put in localStorage, product pixels are never
+   repainted. Category / section / front / QR / poster / video photos are
+   not product photos and are untouched. */
+var AW={webNew:null,edit:null,add:null,busy:false,lastMsg:""};
+function awClose(){var m=$("nkAwModal");if(m)m.remove()}
+function awModal(inner){
+  awClose();
+  var d=document.createElement("div");d.id="nkAwModal";d.setAttribute("role","dialog");
+  d.setAttribute("aria-label","Photo preview");
+  d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(20,6,8,.72);"+
+    "display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px 10px;box-sizing:border-box";
+  d.innerHTML='<div id="nkAwCard" style="background:#fffaf0;color:#211715;border:1px solid #b58b3c;'+
+    'border-radius:16px;max-width:520px;width:100%;box-sizing:border-box;padding:16px;'+
+    'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">'+inner+"</div>";
+  document.body.appendChild(d);return d;
+}
+function awProgress(t){var p=$("nkAwProg");if(p)p.textContent=t}
+function awReadClassic(file){
+  return new Promise(function(res){
+    var done=false;
+    var t=setTimeout(function(){if(!done){done=true;res("")}},20000);
+    try{window.readImg(file,function(d){if(!done){done=true;clearTimeout(t);res(d||"")}})}
+    catch(_){if(!done){done=true;clearTimeout(t);res("")}}
+  });
+}
+/* Pick -> processing modal -> before/after preview. Resolves null on Cancel
+   (nothing changed), else {classic,orig,white,keep,already,error}. */
+async function awProcess(file,confirmLabel,stageNote){
+  if(!file||AW.busy)return null;
+  AW.busy=true;
+  try{
+    awModal('<h3 style="margin:0 0 8px;font-size:18px">Photo taiyaar ho rahi hai</h3>'+
+      '<p id="nkAwProg" aria-live="polite" style="margin:0;color:#6f6259">Photo auto resize ho rahi hai…</p>'+
+      '<p style="color:#6f6259;font-size:13px;margin:10px 0 0">Photo isi '+(ISWEB?"phone/computer":"phone")+
+      ' par banti hai — kisi bahari AI service ko nahi jati.</p>');
+    var classic=await awReadClassic(file);
+    if(!classic){awClose();notify("Photo padhi nahi gayi — doosri photo try karein.");return null}
+    var orig="",white="",note="",error="",already=false;
+    try{
+      orig=await compressImage(file,1600);
+      awProgress("White background wali copy ban rahi hai…");
+      var w=await wbMakeWhite(orig,function(t){awProgress(t)});
+      white=w.dataUrl;note=w.note||"";already=!!w.already;
+    }catch(e){error=String(e&&e.message||e)}
+    return await new Promise(function(resolve){
+      awModal('<h3 style="margin:0 0 6px;font-size:18px">Photo preview</h3>'+
+        '<p style="color:#6f6259;font-size:13px;margin:0 0 12px">Original photo auto resize hokar waise hi '+
+        'rahegi. White background wali doosri copy product ki photos me jayegi. Kinare dhyaan se dekhein — '+
+        'jo white photo product ko kaat de ya background chhod de, uska tick hata dein.</p>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+        '<figure style="margin:0"><img src="'+(orig||classic)+'" alt="Original photo" '+
+        'style="width:100%;height:auto;display:block;border:1px solid #e5d9c3;border-radius:10px;background:#fff">'+
+        '<figcaption style="font-size:12px;color:#6f6259;margin-top:4px">Original (hamesha rahegi)</figcaption></figure>'+
+        (white?'<figure style="margin:0"><img src="'+white+'" alt="White background photo" '+
+          'style="width:100%;height:auto;display:block;border:1px solid #e5d9c3;border-radius:10px;background:#fff">'+
+          '<figcaption style="font-size:12px;color:#6f6259;margin-top:4px">White background</figcaption></figure>'
+          :'<div style="border:1px dashed #cbbfa5;border-radius:10px;display:flex;align-items:center;'+
+           'justify-content:center;padding:12px;text-align:center;font-size:13px;color:#6f6259">White photo nahi bani</div>')+
+        "</div>"+
+        (note?'<p style="color:#6f6259;font-size:13px">'+esc(note)+"</p>":"")+
+        (error?'<p role="alert" style="background:#fdecec;border:1px solid #e2a3a3;border-radius:10px;'+
+          'padding:10px;font-size:13px">'+esc(error)+" Original photo phir bhi save ho sakti hai.</p>":"")+
+        (white?'<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:14px">'+
+          '<input id="nkAwKeep" type="checkbox"'+(already?"":" checked")+' style="margin-top:3px;width:18px;height:18px">'+
+          "<span>White background wali photo bhi rakhein</span></label>":"")+
+        (stageNote?'<p style="color:#6f6259;font-size:13px">'+esc(stageNote)+"</p>":"")+
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
+        '<button id="nkAwOk" type="button" style="background:#5c1016;color:#f7e8c8;border:0;'+
+        'border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer">'+esc(confirmLabel)+"</button>"+
+        '<button id="nkAwCancel" type="button" style="background:transparent;color:#5c1016;'+
+        'border:1px solid #b58b3c;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer">Cancel</button></div>');
+      $("nkAwCancel").onclick=function(){awClose();resolve(null)};
+      $("nkAwOk").onclick=function(){
+        var k=$("nkAwKeep"),keep=!!(white&&k&&k.checked);
+        awClose();
+        resolve({classic:classic,orig:orig,white:white,keep:keep,already:already,error:error});
+      };
+    });
+  }finally{AW.busy=false}
+}
+/* Upload the ticked white copy to the media gallery, 10-cap respected.
+   The original is already saved by the classic handler either way. */
+async function awUploadWhite(key,white){
+  if(!key||!white)return "";
+  try{
+    var r=await loadMedia(true);
+    if(!okData(r)){AW.lastMsg="Original save ho gayi, par white photo upload nahi hui — internet check karke Full Control se dobara daal sakte hain.";notify(AW.lastMsg);return AW.lastMsg}
+    var cap=(S.limits||{}).photosPerProduct||10;
+    var existing=mediaFor(key,["photo"]).length;
+    if(existing>=cap){
+      AW.lastMsg="Original photo save ho gayi. Is product ki "+cap+" photos poori hain, isliye white copy nahi gayi — Full Control me koi purani photo delete karke dobara daal sakte hain.";
+      notify(AW.lastMsg);return AW.lastMsg;
+    }
+    var up=await req("/api/admin/media/photo",{productKey:key,dataUrl:white,visible:true,
+      order:existing,main:false,title:"White background"});
+    if(!okData(up)){
+      AW.lastMsg="Original photo save ho gayi, par white copy upload nahi hui: "+errText(up,"server error");
+      notify(AW.lastMsg);return AW.lastMsg;
+    }
+    S.media=null;
+    AW.lastMsg="Original + white background photo save ho gayi ✓";
+    notify(AW.lastMsg);return AW.lastMsg;
+  }catch(e){
+    AW.lastMsg="Original photo save ho gayi, par white copy upload nahi hui.";
+    notify(AW.lastMsg);return AW.lastMsg;
+  }
+}
+function awKeyChecked(sec,ci,j,name){
+  var key=keyOf(sec,ci,j),p=product(key);
+  if(p&&(!name||String(p.name)===String(name)))return key;
+  return "";
+}
+if(ISWEB){
+  var awOrigItemPhoto=window.itemPhoto,awOrigSaveNew=window.saveNewItem;
+  window.itemPhoto=async function(j,input){
+    var file=input&&input.files&&input.files[0];if(!file)return;
+    var sec=selS,ci=selC;
+    var r=await awProcess(file,"Photo save karein","");
+    if(!r)return; /* Cancel: kuch nahi badla */
+    /* Original exactly as before: the classic handler re-reads the file at
+       420px, syncs added items, saves settings and re-renders. */
+    var before="";try{before=(catsOf(sec)[ci].items[j]||{}).img||""}catch(_){}
+    selS=sec;selC=ci;
+    awOrigItemPhoto(j,{files:[file]});
+    if(r.keep&&r.white){
+      for(var n=0;n<60;n++){
+        var now="";try{now=(catsOf(sec)[ci].items[j]||{}).img||""}catch(_){}
+        if(now&&now!==before)break;
+        await new Promise(function(x){setTimeout(x,150)});
+      }
+      await awUploadWhite(awKeyChecked(sec,ci,j,"")||keyOf(sec,ci,j),r.white);
+    }
+  };
+  window.nkAwNewPhoto=async function(input){
+    var file=input&&input.files&&input.files[0];if(!file)return;
+    var r=await awProcess(file,"Photo use karein",
+      "White copy abhi upload nahi hogi — item Save karne ke baad usi naye item ki photos me jayegi.");
+    if(!r)return;
+    newPhoto=r.classic;
+    AW.webNew=(r.keep&&r.white)?{classic:r.classic,white:r.white}:null;
+    var pv=$("npv");if(pv){pv.src=r.classic;pv.style.display="block"}
+  };
+  window.saveNewItem=async function(){
+    var sec=selS,ci=selC,before=0,name="";
+    try{before=catsOf(sec)[ci].items.length;name=$("ni").value.trim()}catch(_){}
+    var pending=(AW.webNew&&newPhoto===AW.webNew.classic)?AW.webNew:null;
+    awOrigSaveNew();
+    var after=0;try{after=catsOf(sec)[ci].items.length}catch(_){}
+    if(after!==before+1)return; /* validation fail: kuch upload nahi */
+    AW.webNew=null;
+    if(pending){
+      var key=awKeyChecked(sec,ci,before,name);
+      if(key)await awUploadWhite(key,pending.white);
+      else{AW.lastMsg="Item add ho gaya, par white copy ki product key pakki nahi hui — Full Control se daal dein.";notify(AW.lastMsg)}
+    }
+  };
+}else{
+  var awOrigEditPick=window.editPhotoPicked,awOrigAddPick=window.addPhotoPicked;
+  var awOrigSaveEdit=window.saveEditProduct,awOrigSaveAdd=window.saveAddProduct;
+  var awOrigOpenEdit=window.openEditProduct,awOrigOpenAdd=window.openAddProduct;
+  if(awOrigOpenEdit)window.openEditProduct=function(k){AW.edit=null;return awOrigOpenEdit(k)};
+  if(awOrigOpenAdd)window.openAddProduct=function(){AW.add=null;return awOrigOpenAdd()};
+  window.editPhotoPicked=async function(inp){
+    var file=inp&&inp.files&&inp.files[0];if(!file)return;
+    var r=await awProcess(file,"Photo use karein",
+      "White copy abhi upload nahi hogi — Save karein dabane ke baad jayegi.");
+    if(!r)return;
+    window._editPhoto=r.classic;
+    AW.edit=(r.keep&&r.white)?{classic:r.classic,white:r.white,key:window._editKey}:null;
+    var t=$("editThumb");
+    if(t)t.innerHTML='<img src="'+r.classic+'" style="width:100%;height:100%;object-fit:cover">';
+  };
+  window.addPhotoPicked=async function(inp){
+    var file=inp&&inp.files&&inp.files[0];if(!file)return;
+    var r=await awProcess(file,"Photo use karein",
+      "White copy abhi upload nahi hogi — product Add karne ke baad usi ki photos me jayegi.");
+    if(!r)return;
+    window._addPhoto=r.classic;
+    AW.add=(r.keep&&r.white)?{classic:r.classic,white:r.white}:null;
+    var t=$("apThumb");
+    if(t)t.innerHTML='<img src="'+r.classic+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px">';
+  };
+  window.saveEditProduct=async function(){
+    var p=null;try{p=window.findProd(window._editKey)}catch(_){}
+    var pending=(AW.edit&&window._editPhoto===AW.edit.classic&&AW.edit.key===window._editKey)?AW.edit:null;
+    var dp=0,mrp=0;
+    try{dp=+($("epDp").value||0);mrp=+($("epP").value||0)}catch(_){}
+    awOrigSaveEdit();
+    if(!p||!(dp>0)||!(mrp>0)||mrp<dp)return; /* validation fail: kuch upload nahi */
+    AW.edit=null;
+    if(pending){
+      var key=p.stockKey||"";
+      if(key&&product(key))await awUploadWhite(key,pending.white);
+      else{AW.lastMsg="Photo save ho gayi, par white copy ki product key pakki nahi hui — Full Control se daal dein.";notify(AW.lastMsg)}
+    }
+  };
+  window.saveAddProduct=async function(){
+    var before=0,name="",ci=0;
+    try{before=((A.madd&&A.madd.items)||[]).length;name=($("apName").value||"").trim();ci=+$("apCi").value}catch(_){}
+    var pending=(AW.add&&window._addPhoto===AW.add.classic)?AW.add:null;
+    awOrigSaveAdd();
+    var after=((A.madd&&A.madd.items)||[]).length;
+    if(after!==before+1)return; /* validation fail: kuch upload nahi */
+    AW.add=null;
+    if(pending){
+      var found=null;
+      try{found=(window.allProducts()||[]).find(function(x){return x.maddIdx===before})}catch(_){}
+      var key=found&&found.stockKey?found.stockKey:"";
+      var p=key?product(key):null;
+      if(p&&p.ci===ci&&String(p.name)===String(name))await awUploadWhite(key,pending.white);
+      else{AW.lastMsg="Item add ho gaya, par white copy ki product key pakki nahi hui — Full Control se daal dein.";notify(AW.lastMsg)}
+    }
+  };
+}
+try{window.nkFC._test.autoWhite=AW;window.nkFC._test.awProcess=awProcess}catch(_){}
+
 setInterval(paintNav,700);
 document.addEventListener("DOMContentLoaded",paintNav);
 })();
