@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Nai Kala Admin — Google human check</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a0e27;color:#f5ead2;margin:0;padding:20px 14px}
+  .card{max-width:440px;margin:36px auto;background:#121936;border:1px solid #d9bd7855;border-radius:20px;padding:22px 18px}
+  h1{font-size:20px;margin:0 0 8px}
+  p{line-height:1.55;color:#d8cdb4}
+  .wrap{width:100%;max-width:304px;height:78px;margin:18px 0 8px}
+  .widget{width:304px;height:78px;transform-origin:left top}
+  #status{min-height:48px}
+  button{font-size:15px;font-weight:700;padding:11px 16px;border-radius:11px;border:1px solid #d9bd78;background:transparent;color:#f5ead2}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Google human check</h1>
+  <p>Neeche Google ka “I’m not a robot” check poora karein. Google chahe to photo selection bhi dikha sakta hai; har baar photo aana zaroori nahi hai.</p>
+  <div class="wrap" id="wrap"><div class="widget" id="widget"></div></div>
+  <p id="status" aria-live="polite">⏳ Google reCAPTCHA load ho raha hai…</p>
+  <button type="button" onclick="location.reload()">↻ Dobara load karein</button>
+</main>
+<script>
+(function(){
+  "use strict";
+  var API="https://nai-kala-v-10-ap23.onrender.com";
+  var status=document.getElementById("status"), widget=document.getElementById("widget"), wrap=document.getElementById("wrap");
+  function fit(){
+    var available=wrap.parentElement?wrap.parentElement.clientWidth-36:304;
+    var scale=Math.min(1,Math.max(.65,available/304));
+    widget.style.transform="scale("+scale+")";
+    wrap.style.height=Math.ceil(78*scale)+"px";
+  }
+  window.addEventListener("resize",fit);
+  window.nkRecaptchaOnload=function(){ if(window.__nkResolve) window.__nkResolve(); };
+  function loadGoogle(){
+    if(window.grecaptcha&&window.grecaptcha.render) return Promise.resolve();
+    return new Promise(function(resolve,reject){
+      var done=false;
+      window.__nkResolve=function(){ if(!done){done=true;resolve();} };
+      var sc=document.createElement("script");
+      sc.src="https://www.google.com/recaptcha/api.js?onload=nkRecaptchaOnload&render=explicit&hl=en";
+      sc.async=true; sc.defer=true;
+      sc.onerror=function(){ if(!done){done=true;reject(new Error("google"));} };
+      document.head.appendChild(sc);
+      setTimeout(function(){ if(!done){done=true;reject(new Error("timeout"));} },15000);
+    });
+  }
+  (async function(){
+    try{
+      var r=await fetch(API+"/api/admin/recaptcha-config",{cache:"no-store"});
+      var d=null; try{d=await r.json();}catch(_){}
+      if(r.status!==200||!d||!d.ok||!d.siteKey){
+        status.textContent=(d&&d.error)||"Google reCAPTCHA setup baki hai — Admin login abhi band hai.";
+        return;
+      }
+      await loadGoogle();
+      window.grecaptcha.render(widget,{
+        sitekey:String(d.siteKey),
+        callback:function(token){
+          status.textContent="✅ Google human check ho gaya. App par wapas ja rahe hain…";
+          if(window.NKRecaptcha&&window.NKRecaptcha.onToken) window.NKRecaptcha.onToken(String(token||""));
+          else status.textContent="✅ Google human check ho gaya. Ye screen Nai Kala Admin app se kholein.";
+        },
+        "expired-callback":function(){ status.textContent="Google human check expire ho gaya — dobara check karein."; },
+        "error-callback":function(){ status.textContent="Google human check load nahi hua — internet check karke dobara load karein."; }
+      });
+      status.textContent="Google check poora karein.";
+      fit();
+    }catch(_){
+      status.textContent="Google reCAPTCHA load nahi hua — internet check karke dobara load karein.";
+    }
+  })();
+})();
+</script>
+</body>
+</html>
