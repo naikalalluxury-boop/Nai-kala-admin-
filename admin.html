@@ -6830,7 +6830,7 @@ window.addEventListener("focus",function(){refreshSettings(false)});
 var gatePassed=false,gateToken="",gateBusy=false;
 function gateUrl(){
   try{ if(IS_WEB&&window.nkApi)return nkApi("/api/admin/open-code"); }catch(_){}
-  try{ if(typeof API_BASE!=="undefined"&&API_BASE)return API_BASE+"/api/admin/open-code"; }catch(_){}
+  try{ if(typeof NK_API_BASE!=="undefined"&&NK_API_BASE)return NK_API_BASE+"/api/admin/open-code"; }catch(_){}
   return "/api/admin/open-code";
 }
 function gatePass(token){
