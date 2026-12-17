@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nai Kala — Admin Portal</title>
-<meta name="theme-color" content="#0b3b45">
+<meta name="theme-color" content="#5c1016">
+<style id="nkBgCss">html,body{background:radial-gradient(900px 480px at 50% -10%,rgba(125,26,34,.20),rgba(125,26,34,0) 60%),radial-gradient(rgba(181,139,60,.10) 1px,transparent 1.4px),linear-gradient(180deg,#f7efe4,#f3e5d3)!important;background-size:auto,26px 26px,auto!important}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nai Kala Admin">
@@ -1047,7 +1048,7 @@ window.nkAmountWarn=function(o){try{if(!o||!Array.isArray(o.items)||o.tier==="wh
 window.nkSettingsMerge=(function(){
   var MAPS={prices:1,dp:1,stock:1,itemImg:1,catImg:1,secImg:1,itemDesc:1,
     itemHidden:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
-    ship:1,share:1,sale:1,wh:1,soc:1,gift:1};
+    ship:1,share:1,sale:1,wh:1,soc:1,gift:1,featureStudio:1};
   function cl(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function plain(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
   function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
@@ -1085,16 +1086,27 @@ window.nkSettingsMerge=(function(){
       function(a){return "it|"+String(a&&a.ci)+"|"+String((a&&a.item&&a.item.name)||"")});
     return out;
   }
+  function mergeStudio(base,intended,current){
+    var out=mergeMap(base,intended,current);
+    ["blocks","codeBlocks","requests"].forEach(function(key){
+      if(Array.isArray(intended[key])&&!same(base&&base[key],intended[key]))
+        out[key]=mergeList(base&&base[key],intended[key],current&&current[key],function(c){return String((c&&c.id)||"")});
+    });
+    return out;
+  }
   return function(base,intended,current){
     var out={};base=base||{};current=current||{};
     Object.keys(intended||{}).forEach(function(k){
       if(same(base[k],intended[k]))return; /* unchanged here: never sent */
-      if(MAPS[k]&&plain(intended[k]))out[k]=mergeMap(base[k],intended[k],current[k]);
+      if(k==="featureStudio"&&plain(intended[k]))out[k]=mergeStudio(base[k],intended[k],current[k]);
+      else if(MAPS[k]&&plain(intended[k]))out[k]=mergeMap(base[k],intended[k],current[k]);
       else if(k==="madd"&&plain(intended[k]))out[k]=mergeMadd(base[k],intended[k],current[k]);
       else if(k==="coupons"&&Array.isArray(intended[k]))
         out[k]=mergeList(base[k],intended[k],current[k],function(c){return String((c&&c.code)||"")});
       else if(k==="pay"&&Array.isArray(intended[k]))
         out[k]=mergeList(base[k],intended[k],current[k],function(c){return String((c&&c.id)||"")});
+      else if((k==="bundles"||k==="bundlesDeleted")&&Array.isArray(intended[k]))
+        out[k]=mergeList(base[k],intended[k],current[k],function(c){return String(c&&c.id!==undefined?c.id:(c||""))});
       else out[k]=cl(intended[k]);
     });
     return out;
@@ -1134,7 +1146,7 @@ window.setAdminTab=function(nextTab){tab=nextTab;admin()};
 const LOGO=(document.querySelector("img[src^='data:image']")||{}).src||"";
 const TRK_STAGES=[["placed","Order Placed","Order received","📝"],["confirmed","Payment Confirmed","Verified & packing","✅"],["dispatched","Dispatched","On the way","🚚"],["delivered","Delivered","Package arrived","🏠"]];
 const TRUCK_SVG=`<svg viewBox="0 0 64 42"><g class="wind" stroke="#1a7f4b" stroke-width="2" stroke-linecap="round"><line x1="-6" y1="14" x2="3" y2="14"/><line x1="-9" y1="20" x2="2" y2="20"/><line x1="-5" y1="26" x2="3" y2="26"/></g><rect x="6" y="7" width="33" height="23" rx="3" fill="#0b3b45" stroke="#d4af37" stroke-width="1.5"/><text x="22.5" y="21" text-anchor="middle" fill="#f4e2a6" font-size="6.5" font-weight="700" font-family="sans-serif">NAI KALA</text><path d="M39 13h12l7 8v9H39z" fill="#1a7f4b" stroke="#0b3b45" stroke-width="1.4"/><polygon points="42,15 50,15 55,21 42,21" fill="#dff6ec"/><rect x="4" y="29" width="56" height="3.5" rx="1.5" fill="#d4af37"/><circle class="whl" cx="17" cy="34" r="5.5" fill="#1c1b18" stroke="#d4af37" stroke-width="1.5"/><circle cx="17" cy="34" r="2" fill="#f4e2a6"/><circle class="whl" cx="49" cy="34" r="5.5" fill="#1c1b18" stroke="#d4af37" stroke-width="1.5"/><circle cx="49" cy="34" r="2" fill="#f4e2a6"/></svg>`;
-const T3=[["orders","📦 Orders"],["catalogue","🏷 Catalogue & Price"],["sections","➕ Sections"],["payments","💳 Payments"],["account","📞 Contact & Social"],["coupons","🎟 Coupons"],["viewers","📊 Visitors"],["source","⬇ Source"],["music","♪ Music"],["whjoins","🏭 Wholesale Joins"]];
+const T3=[["orders","📦 Orders"],["catalogue","🏷 Catalogue & Price"],["bundles","🎁 Bundles / सेट"],["studio","🎨 Feature Studio"],["sections","➕ Sections"],["payments","💳 Payments"],["account","📞 Contact & Social"],["coupons","🎟 Coupons"],["viewers","📊 Visitors"],["source","⬇ Source"],["music","♪ Music"],["whjoins","🏭 Wholesale Joins"]];
 const tabsHTML=()=>T3.map(t=>`<button class="${t[0]==tab?"on":""}" onclick="tab='${t[0]}';admin()">${t[1]}</button>`).join("")+`<button class="abtn s" onclick="adminLogout()">🚪 Logout</button>`;
 function adminV3(animId,animFrom){
   body("inner");let h="";
@@ -1143,7 +1155,7 @@ function adminV3(animId,animFrom){
     h=`<label>Order ID se dhundo (paste)<input id="oqInput" value="${e(oq)}" oninput="nkOrderSearch(this)" placeholder="NK-2026..."></label>`+(L.map(o=>{
       const stg=nkStage(o.stage),cMail=(o.customer&&o.customer.email)||o.email||"",fm=buildOrderEmail(o,stg),mSub=encodeURIComponent(fm.subject),mBody=encodeURIComponent(fm.body);
       const fromI=(animId===o.id&&animFrom!=null)?animFrom:null;
-      return `<div class="ac"><b>${e(o.id)}</b> ${o.tier&&o.tier!="customer"?`<span class="trk-badge" style="background:#8b5e2b">${e(o.tier)}</span> `:""}${stg=="cancelled"?'<span class="tag x">CANCELLED</span>':`<span class="trk-badge">${stg}</span>`}<br>${o.customer?`${e(o.customer.name)} · ${e(o.customer.phone||"")} · ${e(cMail)}`:`${e(o.name||"")} · ${e(o.city||"")}`}<br>${o.items?o.items.map(x=>e(x.name)+" ×"+e(x.qty)).join(", "):e(o.item||"")} — <b>${R(o.total)}</b>${o.utr?`<br>UTR: <b>${e(o.utr)}</b>`:""}${o.shot?`<br><div class="ss-adm-box"><small><b>📸 Payment Screenshot (Sirf Admin ke liye)</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}${nkAmountWarn(o)}${adminMiniTrkHTML(o,fromI)}<div class="stg-btns">${nkStageBtns(o)}</div><button class="abtn s" onclick="trackOrderInAdmin(decodeURIComponent('${nkH(o.id)}'))">🚚 Track</button> <button class="abtn s" onclick="dlInv(decodeURIComponent('${nkH(o.id)}'))">Customer Invoice</button> ${o.shot?`<button class="abtn s" onclick="viewAdminBill(decodeURIComponent('${nkH(o.id)}'))">👁 View Admin Bill (with SS)</button> <button class="abtn s" onclick="dlAdminBill(decodeURIComponent('${nkH(o.id)}'))">⬇ Download Admin Bill</button> `:""}${cMail?`<a class="abtn s" style="text-decoration:none" href="mailto:${encodeURIComponent(cMail)}?subject=${mSub}&body=${mBody}">📧 Mail Customer</a> `:""}${(stg=="placed"||stg=="confirmed")?`<button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button> `:""}${stg=="cancelled"?`<button type="button" class="abtn s" style="background:${stg=="cancelled"?"#6b1d1d":"#8c8578"}" title="${stg=="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button>`:""}${window.nkCI?nkCI.invoiceButtons(o)+nkCI.detailHTML(o):""}</div>`;
+      return `<div class="ac"><b>${e(o.id)}</b> ${o.tier&&o.tier!="customer"?`<span class="trk-badge" style="background:#8b5e2b">${e(o.tier)}</span> `:""}${stg=="cancelled"?'<span class="tag x">CANCELLED</span>':`<span class="trk-badge">${stg}</span>`}<br>${o.customer?`${e(o.customer.name)} · ${e(o.customer.phone||"")} · ${e(cMail)}`:`${e(o.name||"")} · ${e(o.city||"")}`}<br>${o.items?o.items.map(x=>e(x.name)+" ×"+e(x.qty)+(window.nkBundlePackHTML?nkBundlePackHTML(x):"")).join(", "):e(o.item||"")} — <b>${R(o.total)}</b>${o.utr?`<br>UTR: <b>${e(o.utr)}</b>`:""}${o.shot?`<br><div class="ss-adm-box"><small><b>📸 Payment Screenshot (Sirf Admin ke liye)</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}${nkAmountWarn(o)}${adminMiniTrkHTML(o,fromI)}<div class="stg-btns">${nkStageBtns(o)}</div><button class="abtn s" onclick="trackOrderInAdmin(decodeURIComponent('${nkH(o.id)}'))">🚚 Track</button> <button class="abtn s" onclick="dlInv(decodeURIComponent('${nkH(o.id)}'))">Customer Invoice</button> ${o.shot?`<button class="abtn s" onclick="viewAdminBill(decodeURIComponent('${nkH(o.id)}'))">👁 View Admin Bill (with SS)</button> <button class="abtn s" onclick="dlAdminBill(decodeURIComponent('${nkH(o.id)}'))">⬇ Download Admin Bill</button> `:""}${cMail?`<a class="abtn s" style="text-decoration:none" href="mailto:${encodeURIComponent(cMail)}?subject=${mSub}&body=${mBody}">📧 Mail Customer</a> `:""}${(stg=="placed"||stg=="confirmed")?`<button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button> `:""}${stg=="cancelled"?`<button type="button" class="abtn s" style="background:${stg=="cancelled"?"#6b1d1d":"#8c8578"}" title="${stg=="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button>`:""}${window.nkCI?nkCI.invoiceButtons(o)+nkCI.detailHTML(o):""}</div>`;
     }).join("")||'<p class="am">Koi order nahi mila.</p>')+(A.mails.length?'<details class="ac"><summary>📧 Bheji gayi mails ('+A.mails.length+')</summary>'+A.mails.map(m=>`<div style="font-size:13px;padding:10px 0;border-bottom:1px dashed #d4af37"><b>To:</b> ${e(m.to)}<br><b>${e(m.subject)}</b>${m.body?`<pre style="white-space:pre-wrap;font-family:inherit;background:#f8f4e8;padding:8px;border-radius:6px;margin:6px 0;font-size:12px;color:#333">${e(m.body)}</pre>`:""}${m.to&&m.to!=="(No email)"?`<a class="abtn s" style="text-decoration:none;display:inline-block;margin-top:4px" href="mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject||"")}&body=${encodeURIComponent(m.body||"")}">📨 Open in Email App</a>`:""}${m.shot?`<br>${nkShotHTML(m.shot)}`:""}</div>`).join("")+"</details>":"");
   }
   if(tab=="coupons")h=saleCardHTML()+'<div class="ac row"><input id="cc" placeholder="CODE"><input id="cp" type="number" placeholder="% off"><button class="abtn" onclick="addCoupon()">Add</button></div>'+A.coupons.map((c,i)=>`<div class="ac row"><span><b>${e(c.code)}</b> — ${c.pct}% off</span><button class="abtn s" onclick="A.coupons.splice(${i},1);save();adminV3()">Delete</button></div>`).join("");
@@ -1157,7 +1169,7 @@ if(tab=="catalogue"){const cs=catsOf(selS);if(selC>=cs.length)selC=0;
 h='<label>Section<select onchange="selS=this.value;selC=0;admin()">'+D.secs.map(s=>`<option value="${e(s[0])}"${s[0]==selS?" selected":""}>${e(s[1])}</option>`).join("")+"</select></label>"+(cs.length?'<label>Category<select onchange="selC=+this.value;admin()">'+cs.map((c,i)=>`<option value="${i}"${i==selC?" selected":""}>${e(c.name)}</option>`).join("")+"</select></label>" + '<button class="abtn s" style="background:#8b2b2b" onclick="delCat()">\u{1F5D1} Category delete</button>':'<p class="am">Is section mein abhi koi category nahi — neeche add kijiye.</p>');
 if(cs.length){h+=shipCardHTML()+`<p class="am">Real price = MRP (customer ko kata hua dikhega) · Discounted = selling price (customer yahi pay karega).</p><div class="ac row"><span>Poori category par discount %</span><input id="bulk" type="number" min="0" max="90" placeholder="%"><button class="abtn s" onclick="bulkD()">Apply</button><button class="abtn s" style="background:#8b2b2b" onclick="resetD()">Reset</button></div><div class="ac row"><span>Category photo: ${cs[selC].img?`<img src="${nkImg(cs[selC].img)}" style="max-width:80px;max-height:80px;object-fit:cover">`:'<span class="nph">✧</span>'}</span><label class="fbtn">📷 Category photo badlo<input type="file" accept="image/*" style="display:none" onchange="catPhoto(this)"></label></div><button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+cs[selC].items.map((x,j)=>{if(selS=="marbles"&&A.del&&A.del[selC+"-"+j])return "";return `<div class="ac"><div class="irow">${x.img?`<img src="${nkImg(x.img)}">`:'<span class="nph">✧</span>'}<b>${e(x.name)}</b></div>Real price ₹ <input type="number" min="0" style="width:90px" value="${x.p}" onchange="setPD(${j},'p',this.value)"> Discounted ₹ <input type="number" min="0" style="width:90px" value="${x.dp||""}" placeholder="—" onchange="setPD(${j},'dp',this.value)"> Stock <input type="number" min="0" style="width:70px" value="${stockVal(selS,selC,j)}" placeholder="—" onchange="setStock(${j},this.value)" title="0 = Out of Stock · khali = In Stock"> ${stockBadgeAdmin(selS,selC,j)}<br>Customer ko dikhega: ${priceHTML(selS,selC,j)}<label class="fbtn">📷 Photo badlo<input type="file" accept="image/*" style="display:none" onchange="itemPhoto(${j},this)"></label>${`<button class="abtn s" style="background:#8b2b2b" onclick="delItem(${j})">Delete</button>`}</div>`}).join("")+deletedHTML()+`<button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+bulkAddHTML();
 if(showAdd)h+=`<div class="ac"><b>Naya item (${e(cs[selC].name)} mein)</b><label>Naam<input id="ni"></label><label>Real price ₹<input id="np" type="number"></label><label>Discounted price ₹ (optional)<input id="nd" type="number"></label><label>Description<input id="ns"></label><label class="fbtn">📷 Photo chuniye<input type="file" accept="image/*" style="display:none" onchange="nkAwNewPhoto(this)"></label><img id="npv" style="display:none;max-width:140px"><button class="abtn" onclick="saveNewItem()">Save item</button></div>`}
-h+=`<div class="ac"><b>Nayi category (is section mein)</b><label>Naam<input id="nc"></label><label>Description<input id="ncd"></label><label class="fbtn">📷 Category photo<input type="file" accept="image/*" style="display:none" onchange="readImg(this.files[0],d=>newCatPhoto=d)"></label><button class="abtn" onclick="addCat()">+ Add category</button></div>`}
+h+=`<div class="ac" id="nkNewCatForm"><b>Nayi category (is section mein)</b><label>Naam<input id="nc"></label><label>Description<input id="ncd"></label><label class="fbtn">📷 Category photo<input type="file" accept="image/*" style="display:none" onchange="nkBundles.webCatPhoto(this)"></label><button class="abtn" onclick="addCat()">+ Add category</button></div>`}
 if(tab=="sections")h='<div class="ac"><b>Nayi section banaiye</b><label>Naam<input id="sn" placeholder="e.g. Nai Kala – Jewellery"></label><label>Chhoti line<input id="ss"></label><label>Icon (emoji)<input id="si" value="✦" maxlength="2"></label><button class="abtn" onclick="addSec()">+ Add section</button></div><p class="am">Service OFF ho to section khulega hi nahi — customer ko sirf "Coming soon" dikhega. Marbles ON hai, baaki sections abhi OFF hain — jab service shuru ho, yahan se ON kar dijiye.</p>'+D.secs.map(s=>`<div class="ac row"><span>${e(s[3])} ${e(s[1])}<br><small>${catsOf(s[0]).length} categories</small></span><button class="abtn s" style="background:${secOnOf(s[0])?"#1a7f4b":"#8b2b2b"}" onclick="A.secOn=A.secOn||{};A.secOn[decodeURIComponent('${nkH(s[0])}')]=!secOnOf(decodeURIComponent('${nkH(s[0])}'));save();buildMenu();admin()">Service ${secOnOf(s[0])?"ON":"OFF"}</button>${A.newSecs.some(x=>x[0]===s[0])?`<button class="abtn s" style="background:#8b2b2b" onclick="delSec(decodeURIComponent('${nkH(s[0])}'))">Delete</button>`:""}</div>`).join("")+'<p class="am">Section banane ke baad Catalogue tab mein usme categories aur items add kijiye.</p>'+secPhotosHTML();
 if(tab=="payments")h='<p class="am">ON/OFF dabaiye. OFF karne par customer ko aapki likhi line dikhegi.</p>'+A.pay.map((m,i)=>`<div class="ac"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><b>${e(m.name)}</b><button class="abtn s" style="background:${m.on?"#1a7f4b":"#8b2b2b"}" onclick="A.pay[${i}].on=!A.pay[${i}].on;save();admin()">${m.on?"ON":"OFF"}</button></div><label>Off hone par message<input value="${e(m.off)}" onchange="A.pay[${i}].off=this.value;save()"></label>${m.id.startsWith("c_")?`<label>Instructions customer ko<input value="${e(m.info||"")}" onchange="A.pay[${i}].info=this.value;save()"></label><button class="abtn s" style="background:#8b2b2b" onclick="A.pay.splice(${i},1);save();admin()">Delete option</button>`:""}${m.id=="razorpay"?`<label>Razorpay payment link (customer isi se pay karega)<input value="${e(m.link||"")}" placeholder="https://razorpay.com/..." onchange="nkSetPayLink(${i},this)"></label><p class="am">Link tabhi kaam karega jab Razorpay ON ho. Link khali hai to checkout par "details set nahi kiye" dikhega aur payment nahi hogi.</p>`:""}</div>`).join("")+`<div class="ac"><b>UPI ID</b> (QR Contact & Social tab mein)<input value="${e(A.acct.upi)}" onchange="nkSetUpi(this)"><b>Bank details</b>${[["holder","Account holder"],["bank","Bank name"],["acc","Account number"],["ifsc","IFSC"]].map(f=>`<label>${f[1]}<input value="${e(A.bank[f[0]])}" onchange="nkSetBank('${f[0]}',this)"></label>`).join("")}</div><div class="ac"><b>Naya payment option</b><label>Naam<input id="pn" placeholder="e.g. Pay at store"></label><label>Customer ko instructions<input id="pi"></label><button class="abtn" onclick="addPay()">+ Add option</button></div>`;
 if(tab=="account")h=F("phone","Phone number")+F("wa","WhatsApp number")+F("email","Contact email — customers isi par likhenge (aap baad mein badal sakte hain)")+'<p class="am">Owner email server ke environment se controlled hai — yahan se badla nahi ja sakta.</p>'+['ig','fb','wa','job'].map(k=>`<label>${{ig:"Instagram link",fb:"Facebook link",wa:"WhatsApp channel link",job:"Join Our Team \u2014 WhatsApp message"}[k]}<input data-s="${k}" value="${e(A.soc[k]||"")}"></label>`).join("")+'<label>Share \u2014 Base site URL<input id="shareBase" value="'+e((A.share||{}).base||"https://naikala.new.tg/")+'"></label><label>Share \u2014 Message template ({name} = product ka naam)<input id="shareMsg" value="'+e((A.share||{}).msg||"Check out this {name} from Nai Kala!")+'"></label><button class="abtn" onclick="saveAcct()">Save details</button><label class="fbtn">📷 Payment QR (barcode) upload<input type="file" accept="image/*" style="display:none" onchange="pickQR(this)"></label>'+(A.qr?`<img src="${nkImg(A.qr)}" style="max-width:200px">`:"");
@@ -1202,7 +1214,7 @@ function saveShip(){var f=Math.max(0,+$("shipFee").value||0),th=Math.max(1,+$("s
 function bulkAddHTML(){return `<button class="abtn s" onclick="bulkShow=!bulkShow;admin()">📋 Bulk add</button>`+(bulkShow?`<div class="ac"><b>Bulk add — ${e(catsOf(selS)[selC].name)} mein</b><small>Ek line mein ek product — format: <b>Naam | Selling price ₹ | MRP ₹ (optional)</b><br>Jaise:<br>Red Apple | 349 | 399<br>Green Apple | 299</small><textarea id="bulkTxt" rows="6" placeholder="Naam | Selling price | MRP"></textarea><button class="abtn" onclick="bulkAddItems()">✓ Sab add karein</button></div>`:"")}
 function bulkAddItems(){var txt=($("bulkTxt").value||"");var lines=txt.split("\n");var added=0,skip=[];lines.forEach(function(ln){var p=ln.split("|").map(function(x){return (x||"").trim()});if(!p[0])return;var nm=p[0],dp=+p[1]||0,mrp=+p[2]||0;if(!(dp>0)){skip.push(nm+" (price nahi)");return}if(!mrp)mrp=dp;var it={name:nm,desc:"",img:"",p:mrp,dp:dp,multi:false,add:1};catsOf(selS)[selC].items.push(it);if(selS=="marbles"){if(selC<D.cats.length&&!A.madd.cats.includes(D.cats[selC]))A.madd.items.push({ci:selC,item:it})}added++});if(!added){toast2("Koi valid line nahi mili — format: Naam | Price | MRP");return}save();toast2(added+" item add ho gaye ✓"+(skip.length?" · skip: "+skip.join(", "):""));bulkShow=false;admin()}
 function saveNewItem(){const n=$("ni").value.trim(),p=+$("np").value,dd=+$("nd").value||0;if(!n||!(p>0))return toast2("Naam aur real price daaliye");const it={name:n,desc:$("ns").value,img:newPhoto,p,dp:dd,multi:false,add:1};catsOf(selS)[selC].items.push(it);if(selS=="marbles"){if(selC<D.cats.length&&!A.madd.cats.includes(D.cats[selC]))A.madd.items.push({ci:selC,item:it})}showAdd=false;newPhoto="";save();toast2("Item add ho gaya ✓");admin()}
-function addCat(){const n=$("nc").value.trim();if(!n)return toast2("Category ka naam likhiye");const c={name:n,desc:(($("ncd")||{}).value||""),img:newCatPhoto,items:[]};catsOf(selS).push(c);if(selS=="marbles")A.madd.cats.push(c);selC=catsOf(selS).length-1;newCatPhoto="";save();toast2("Category add ho gayi ✓");admin()}
+function addCat(){const n=$("nc").value.trim();if(!n)return toast2("Category ka naam likhiye");if(catsOf(selS).some(c=>String(c.name).trim().toLowerCase()===n.toLowerCase()))return toast2("Is section me ye category pehle se hai — doosra naam likhiye");const c={name:n,desc:(($("ncd")||{}).value||""),img:newCatPhoto,items:[]};catsOf(selS).push(c);if(selS=="marbles")A.madd.cats.push(c);selC=catsOf(selS).length-1;newCatPhoto="";save();toast2("Category add ho gayi ✓");admin()}
 function addSec(){const n=$("sn").value.trim();if(!n)return toast2("Section ka naam likhiye");const id=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"sec"+Date.now();if(D.secs.some(s=>s[0]==id))return toast2("Ye section pehle se hai");const s=[id,n,$("ss").value||"",$("si").value||"✦"];s.nw=1;D.secs.push(s);A.newSecs.push(s);A.extra[id]=[];A.secOn=A.secOn||{};A.secOn[id]=false;selS=id;selC=0;save();toast2("Section add ho gaya ✓");admin()}
 function delSec(id){toast2("Section Full Control se Hidden karein")}
 function delCat(){toast2("Category delete Full Control se surakshit tombstone se hota hai")}
@@ -1343,7 +1355,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th{backgr
 </style></head><body><div class="pg"><div class="wm"><img src="${LOGO}" alt="Nai Kala"><b>NAI KALA</b></div>
 <div class="hd"><img src="${LOGO}" alt="Nai Kala"><div><h1>NAI KALA</h1><small>नई कला · NAI FOUNDATION</small></div><div class="t"><b>${x?"CANCELLED":"INVOICE"}</b>${e(o.id)}<br>${ds}</div></div>
 <div class="bd"><div class="row"><div><h4>Billed to</h4><b>${e(o.customer.name)}</b><br>${window.nkCI?nkCI.addrHTML(o.customer):e(o.customer.address)}<br>${e(o.customer.phone)} · ${e(o.customer.email)}</div><div><h4>Payment</h4>${e(o.method||"")}<br>${o.utr?"UTR / Txn ID: <b>"+e(o.utr)+"</b><br>":""}Status: <b style="color:${x?"#a32":cod?"#b36b00":"#1a7f4b"}">${x?"Cancelled":cod?"Due on delivery":verified?"Paid":"Proof Received · Verification Pending"}</b><br>${ts}</div></div>
-${window.nkCI?nkCI.cancelledInvoiceHTML(o):""}<table><tr><th>#</th><th style="text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${o.items.map((i,n)=>`<tr><td>${n+1}</td><td>${e(i.name)}</td><td style="text-align:right">${e(i.qty)}</td><td style="text-align:right">${R(i.price)}</td><td>${R(i.price*i.qty)}</td></tr>`).join("")}</table>
+${window.nkCI?nkCI.cancelledInvoiceHTML(o):""}<table><tr><th>#</th><th style="text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${o.items.map((i,n)=>`<tr><td>${n+1}</td><td>${e(i.name)}${window.nkBundlePackHTML?nkBundlePackHTML(i):""}</td><td style="text-align:right">${e(i.qty)}</td><td style="text-align:right">${R(i.price)}</td><td>${R(i.price*i.qty)}</td></tr>`).join("")}</table>
 <div class="tot"><div><span>Subtotal</span><span>${R(sub)}</span></div>${_disc?`<div><span>Discount</span><span>−${R(_disc)}</span></div>`:""}<div><span>Delivery</span><span>${_del?R(_del):"FREE"}</span></div><div class="g"><span>Total</span><span>${R(o.total)}</span></div></div>
 <div class="ft">${seal}<div class="sig"><div class="s">Nai Kala</div><small>Authorised Signatory · ${ds}</small></div></div></div>
 <div class="pl">THANK YOU FOR SHOPPING WITH NAI KALA · HANDCRAFTED WITH LOVE IN INDIA</div></div><div class="pr"><button onclick="print()" style="padding:10px 22px;background:#0b3b45;color:#f4e2a6;border:0;border-radius:8px;font-size:15px">🖨 Print / Save as PDF</button></div></body></html>`}
@@ -1452,7 +1464,7 @@ function adminMiniTrkHTML(o,fromIdx){
   const startPct=((fromIdx!=null?fromIdx:idx)/3)*100;
   return `<div class="mini-trk"><div class="trk-road"><div class="trk-line"></div><div class="trk-fill" id="mtrkFill_${e(o.id)}" style="width:${startPct}%"></div><div class="trk-truck" id="mtrk_${e(o.id)}" style="left:${startPct}%">${TRUCK_SVG}</div></div></div>`;
 }
-function billText(o){return "NAI KALA — Order "+o.id+"\nCustomer: "+o.customer.name+" · "+o.customer.phone+" · "+o.customer.email+"\nAddress: "+o.customer.address+", "+o.customer.city+" "+o.customer.pin+"\n"+o.items.map(x=>x.name+" x"+x.qty+" = "+R(x.price*x.qty)).join("\n")+"\nTotal: "+R(o.total)+"\nPayment: "+o.method+(o.utr?"\nUTR: "+o.utr:"")}
+function billText(o){return "NAI KALA — Order "+o.id+"\nCustomer: "+o.customer.name+" · "+o.customer.phone+" · "+o.customer.email+"\nAddress: "+o.customer.address+", "+o.customer.city+" "+o.customer.pin+"\n"+o.items.map(x=>x.name+" x"+x.qty+" = "+R(x.price*x.qty)+(window.nkBundlePackText?nkBundlePackText(x):"")).join("\n")+"\nTotal: "+R(o.total)+"\nPayment: "+o.method+(o.utr?"\nUTR: "+o.utr:"")}
 window.exportWholesaleJoins=function(){
   const all=A.whUsers||[];
   const headers=["Wholesaler ID","Business / Organisation","Mobile Number","Email","Address","District","State","Pincode","Join Date","Join Day","Join Date & Day","Documents Status"];
@@ -1799,7 +1811,7 @@ const docsHTML=u=>`<div style="display:grid;grid-template-columns:repeat(auto-fi
 window.docsHTML=docsHTML;
 const ordersOf=u=>A.orders.filter(o=>o.tier==="wholesaler"&&o.customer&&o.customer.phone===u.phone);
 const billHTML=o=>{const s=nkStage(o.stage),nx={placed:["confirmed","✅ Confirm Payment","#1a7f4b"],confirmed:["dispatched","🚚 Dispatch Order","#0b3b45"],dispatched:["delivered","🏠 Mark Delivered","#0b3b45"]}[s];
-  return `<div class="ac"><b>${e(o.id)}</b> <span class="trk-badge">${s==="cancelled"?"CANCELLED":(s==="placed"?"⏳ Payment confirm baki":s)}</span><br>${new Date(o.date).toLocaleString("en-IN")}<br>${(o.items||[]).map(x=>e(x.name)+" ×"+e(x.qty)+" = "+R(x.price*x.qty)).join("<br>")}<br>Subtotal ${R(o.subtotal!=null?o.subtotal:o.total)} · Delivery FREE · <b>Total ${R(o.total)}</b><br>UTR: <b>${e(o.utr||"—")}</b>${o.shot?`<div class="ss-adm-box"><small><b>📸 Payment Screenshot</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}<div class="stg-btns" style="margin-top:8px">${nx&&s!=="cancelled"?`<button class="abtn s" style="background:${nx[2]}" onclick="setOrderStage(decodeURIComponent('${nkH(o.id)}'),'${nx[0]}')">${nx[1]}</button>`:""}${s==="confirmed"||s==="dispatched"||s==="delivered"?`<span class="am">✅ Payment confirm ho chuka</span>`:""}${(s==="placed"||s==="confirmed")?` <button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button>`:""} <button type="button" class="abtn s" style="background:${s==="cancelled"?"#6b1d1d":"#8c8578"}" title="${s==="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button></div>${window.nkCI?nkCI.invoiceButtons(o)+nkCI.detailHTML(o):""}</div>`};
+  return `<div class="ac"><b>${e(o.id)}</b> <span class="trk-badge">${s==="cancelled"?"CANCELLED":(s==="placed"?"⏳ Payment confirm baki":s)}</span><br>${new Date(o.date).toLocaleString("en-IN")}<br>${(o.items||[]).map(x=>e(x.name)+" ×"+e(x.qty)+" = "+R(x.price*x.qty)+(window.nkBundlePackHTML?nkBundlePackHTML(x):"")).join("<br>")}<br>Subtotal ${R(o.subtotal!=null?o.subtotal:o.total)} · Delivery FREE · <b>Total ${R(o.total)}</b><br>UTR: <b>${e(o.utr||"—")}</b>${o.shot?`<div class="ss-adm-box"><small><b>📸 Payment Screenshot</b> — click to zoom</small>${nkShotHTML(o.shot)}</div>`:""}<div class="stg-btns" style="margin-top:8px">${nx&&s!=="cancelled"?`<button class="abtn s" style="background:${nx[2]}" onclick="setOrderStage(decodeURIComponent('${nkH(o.id)}'),'${nx[0]}')">${nx[1]}</button>`:""}${s==="confirmed"||s==="dispatched"||s==="delivered"?`<span class="am">✅ Payment confirm ho chuka</span>`:""}${(s==="placed"||s==="confirmed")?` <button type="button" class="abtn s" style="background:#a32" onclick="cancelO(decodeURIComponent('${nkH(o.id)}'))">✕ Cancel Order</button>`:""} <button type="button" class="abtn s" style="background:${s==="cancelled"?"#6b1d1d":"#8c8578"}" title="${s==="cancelled"?"Order delete karein":"Sirf Cancelled orders hi delete ho sakte hain"}" onclick="deleteOrder(decodeURIComponent('${nkH(o.id)}'))">🗑 Delete Order</button></div>${window.nkCI?nkCI.invoiceButtons(o)+nkCI.detailHTML(o):""}</div>`};
 function whPartners(){
   body("inner");
   let h=`<div class="ac"><b>⚙ Wholesale contact rule</b><label>Itne pieces se zyada par "Contact" number dikhao<input type="number" min="1" value="${A.wh.maxPcs}" onchange="whSetMax(this.value)"></label><label>Contact number<input value="${e(num())}" maxlength="10" onchange="whSetContact(this.value)"></label></div>`;
@@ -1957,7 +1969,7 @@ function detailHTML(){
   const s=stg(nkStage(o.stage)),c=cu(o),st=nkStage(o.stage),nx=NEXT[st],ph=String(c.phone||"").replace(/\D/g,"").slice(-10);
   const steps=["placed","confirmed","dispatched","delivered"],ri=RANK[st];
   const tl=st==="cancelled"?`<div class="lo-chip" style="background:#a32;font-size:14px;padding:6px 14px">✕ ORDER CANCELLED</div>`:`<div class="lo-tl">${steps.map((k,i)=>`<span class="${i<=ri?"done":""}">${stg(k)[1].replace(/^\S+\s/,"")}</span>`).join("")}</div>`;
-  const items=(o.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.name)}</td><td class="r">${e(x.qty)}</td><td class="r">${rs(x.price)}</td><td class="r">${rs((x.price||0)*(x.qty||1))}</td></tr>`).join("")||`<tr><td colspan="5">${e(o.item||"—")}</td></tr>`;
+  const items=(o.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.name)}${window.nkBundlePackHTML?nkBundlePackHTML(x):""}</td><td class="r">${e(x.qty)}</td><td class="r">${rs(x.price)}</td><td class="r">${rs((x.price||0)*(x.qty||1))}</td></tr>`).join("")||`<tr><td colspan="5">${e(o.item||"—")}</td></tr>`;
   const onSrv=LO.srv.has(o.id);
   return `<div class="lo-head"><div class="row"><span><b>${e(o.id)}</b> ${isWh(o)?"🏭 Wholesale":"🛍 Retail"}<br><small>${new Date(o.date).toLocaleString("en-IN")}</small></span><button class="abtn s lo-x" onclick="loClose()">✕ Band</button></div></div>
   ${tl}
@@ -2035,7 +2047,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
 
 /* ===== Live Admin Settings Sync: server snapshot required, dirty keys only ===== */
 (function(){
-  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden"];
+  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden","bundles","bundlesDeleted","featureStudio","wholesaleOn"];
   var snap=null,loaded=false,fetching=false,pushTimer=null,lastError="";
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function tok(){try{return window.nkAdminToken?window.nkAdminToken():""}catch(_){return ""}}
@@ -2104,11 +2116,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
         if(!Object.keys(payload).length)return true;
       }
       /* 403 stepupRequired is handled inside nkHarden.send (OTP modal + one retry) BEFORE any session lock */
-      var res=await window.nkHarden.send("/api/admin/settings",{settings:payload});
+      var res=await window.nkHarden.send("/api/admin/settings",{settings:payload,baseUpdatedAt:(A._settingsAt||0)});
       if(res.cancelled){toast2("⚠ Change save nahi hua — suraksha OTP cancel kar diya gaya. Kuch bhi server par nahi badla.");return false}
       var r={status:res.status},j=res.data;
       if(r.status===401){nkSec.lock("Session khatam ho gaya — dobara login karein.");return false}
-      if(r.status===200&&j&&j.ok){if(j.updatedAt)A._settingsAt=j.updatedAt;Object.keys(payload).forEach(function(k){snap[k]=clone(payload[k])});try{nkWriteLocal()}catch(_){}return true}
+      if(r.status===200&&j&&j.ok){if(window.nkAdoptMerged)nkAdoptMerged(j,payload);if(j.updatedAt)A._settingsAt=j.updatedAt;Object.keys(payload).forEach(function(k){snap[k]=clone(payload[k])});try{nkWriteLocal()}catch(_){}return true}
       toast2("⚠ Server par save nahi hua ("+((j&&j.error)||("HTTP "+r.status))+") — agle Save par dobara try hoga");return false;
     }catch(_){toast2("⚠ Server par save nahi hua — internet check karein. Agle Save par dobara try hoga");return false}
   }
@@ -2697,7 +2709,7 @@ window.emailInvoiceHTML=function(o,shot){
   o=o||{};var c=o.customer||{},st=nkStage(o.stage),cod=o.mid==="cod",verified=["confirmed","dispatched","delivered"].indexOf(st)>=0;
   var items=Array.isArray(o.items)?o.items:[],sub=items.reduce(function(a,i){return a+(+i.price||0)*(+i.qty||0)},0);
   var del=+o.delivery||0,disc=(+o.discount||0)||Math.max(0,sub+del-(+o.total||0));
-  var rows=items.map(function(x,i){return '<tr><td style="padding:8px;border-bottom:1px solid #e5dcc3">'+(i+1)+'</td><td style="padding:8px;border-bottom:1px solid #e5dcc3">'+e(x.name)+'</td><td style="padding:8px;text-align:center">'+e(x.qty)+'</td><td style="padding:8px;text-align:right">'+R(+x.price||0)+'</td><td style="padding:8px;text-align:right">'+R((+x.price||0)*(+x.qty||0))+'</td></tr>'}).join("");
+  var rows=items.map(function(x,i){return '<tr><td style="padding:8px;border-bottom:1px solid #e5dcc3">'+(i+1)+'</td><td style="padding:8px;border-bottom:1px solid #e5dcc3">'+e(x.name)+(window.nkBundlePackHTML?nkBundlePackHTML(x):"")+'</td><td style="padding:8px;text-align:center">'+e(x.qty)+'</td><td style="padding:8px;text-align:right">'+R(+x.price||0)+'</td><td style="padding:8px;text-align:right">'+R((+x.price||0)*(+x.qty||0))+'</td></tr>'}).join("");
   var dt=new Date(o.date||Date.now()),ds=isNaN(dt)?"":dt.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
   var status=st==="cancelled"?"Cancelled":cod?"Due on delivery":verified?"Paid":"Proof Received · Verification Pending";
   var stamp=st==="cancelled"?"✕ ORDER CANCELLED":cod?"COD — DUE ON DELIVERY":verified?"✓ PAID — PAYMENT VERIFIED":"⏳ PENDING — PROOF RECEIVED · VERIFICATION PENDING";
@@ -2886,7 +2898,7 @@ window.nkLoadRecaptcha=async function(){
   }catch(_){if(st)st.textContent="Google reCAPTCHA load nahi hua — internet check karke ↻ Dobara load karein."}
 };
 async function postPublic(path,payload){
-  try{var r=await fetch(nkApi(path),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});var d=null;try{d=await r.json()}catch(_){}return {status:r.status,data:d||{ok:false,error:"Server ka jawab samajh nahi aaya (HTTP "+r.status+")"}}}
+  try{var r=await fetch(nkApi(path),{method:"POST",headers:Object.assign({"Content-Type":"application/json"},(window.nkGate&&nkGate.token())?{"x-nk-gate":nkGate.token()}:{}),body:JSON.stringify(payload),cache:"no-store"});var d=null;try{d=await r.json()}catch(_){}return {status:r.status,data:d||{ok:false,error:"Server ka jawab samajh nahi aaya (HTTP "+r.status+")"}}}
   catch(_){return {status:0,data:{ok:false,error:"Server se connect nahi ho paya — internet check karein"}}}
 }
 window.adSendOtp=async function(){
@@ -3648,9 +3660,9 @@ async function saveSettings(payload,base){
     payload=window.nkSettingsMerge(base,payload,d.settings);
     if(!Object.keys(payload).length)return {status:200,data:{ok:true,unchanged:true}};
   }
-  var r=await req("/api/admin/settings",{settings:payload});
+  var r=await req("/api/admin/settings",{settings:payload,baseUpdatedAt:(typeof _settingsAt!=="undefined"?_settingsAt:((typeof A!=="undefined"&&A._settingsAt)||0))});
   if(r.cancelled)return {status:403,data:{ok:false,error:"Suraksha OTP cancel — kuch save nahi hua."}};
-  if(okData(r))Object.keys(payload).forEach(function(k){A[k]=clone(payload[k])});
+  if(okData(r)){if(window.nkAdoptMerged)nkAdoptMerged(r.data,payload);Object.keys(payload).forEach(function(k){A[k]=clone(payload[k])})}
   return r;
 }
 
@@ -5782,6 +5794,1269 @@ if(isWeb()){
     });
   };
 })();
+</script>
+<script>
+/* ===== Nai Kala Admin: Bundles / सेट + Nayi Category (2026-12-17) =====
+   Shared by web Admin and the Admin app (same code appended in both files).
+   Settings model: bundles = [{id,nameEn,nameHi,price,on,img,
+   items:[{k:"marbles|ci|j",name,qty}]}].
+   Key absent = the 3 default bundles below are shown and the first bundle
+   save (edit / ON-OFF / delete / create) writes the whole array.
+   bundles = [] = no bundles. Saves go through the existing settings
+   save/merge path (web save(), app saveSettings()); "bundles" is in the
+   KEYS whitelists and nkSettingsMerge merges it per bundle id, so a stale
+   save from the other Admin cannot wipe bundles, prices or uploads.
+   Delete uses the plain array (no tombstone key); if the server later
+   adds bundlesDeleted, the coordinator reconciles it here.
+   No auth code is touched: reCAPTCHA -> OTP -> email approve, the 7-day
+   app login and transient-error handling stay exactly as they were. */
+(function(){
+"use strict";
+var IS_WEB=!!window.nkSec;
+var DEFAULTS=[
+ {id:"shiv-parivar",nameEn:"Shiv Parivar Set",nameHi:"शिव परिवार सेट",price:869,on:true,img:"",
+  items:[{k:"marbles|3|4",name:"Kedarnath mandir",qty:1},
+         {k:"marbles|5|6",name:"shiv family",qty:1},
+         {k:"marbles|5|8",name:"shiv ling",qty:1}]},
+ {id:"puja-set",nameEn:"Puja Set",nameHi:"पूजा सेट",price:2219,on:true,img:"",
+  items:[{k:"marbles|3|3",name:"Pooja Chowki",qty:1},
+         {k:"marbles|0|0",name:"Lotus Diya",qty:2},
+         {k:"marbles|2|1",name:"agarbatti stand",qty:1}]},
+ {id:"gift-set",nameEn:"Gift Set",nameHi:"उपहार सेट",price:689,on:true,img:"",
+  items:[{k:"marbles|3|2",name:"Normal taj mahal 3 inch",qty:1},
+         {k:"marbles|0|0",name:"Lotus Diya",qty:1}]}
+];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function inr(n){return "₹"+Math.round(Number(n)||0).toLocaleString("en-IN")}
+function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
+function toast(msg){try{
+  if(IS_WEB&&typeof toast2==="function")toast2(msg);
+  else if(typeof window.toast==="function")window.toast(msg);
+}catch(_){}}
+function persist(){
+  try{ if(IS_WEB){ if(typeof save==="function")save(); }
+       else { if(typeof writeLocal==="function")writeLocal();
+              if(typeof saveSettings==="function")saveSettings(); } }catch(_){}
+}
+function rerender(){
+  try{ if(IS_WEB){ if(typeof admin==="function")admin(); }
+       else if(typeof render==="function")render(true); }catch(_){}
+}
+
+/* ---------- catalogue (merged positions, same ci/j as the website) ---------- */
+var KNOWN_SECS=[["marbles","Nai Kala – Marbles"],["footwear","Nai Kala – Footwear"],
+ ["merchandise","Nai Kala – Merchandise"],["chitra","Chitra"],["bandhu-ai","Bandhu-AI"]];
+function sections(){
+  var out=[],seen={};
+  function add(id,name){ if(id&&!seen[id]){seen[id]=1;out.push({id:id,name:name||id})} }
+  try{ if(IS_WEB&&(typeof D!=="undefined")&&Array.isArray(D.secs))
+         D.secs.forEach(function(s){add(s[0],s[1])}); }catch(_){}
+  KNOWN_SECS.forEach(function(s){add(s[0],s[1])});
+  try{ (A.newSecs||[]).forEach(function(s){add(s[0],s[1])});
+       Object.keys(A.extra||{}).forEach(function(id){add(id,id)}); }catch(_){}
+  return out;
+}
+function sellingPrice(sec,ci,j,x,orig){
+  try{
+    if(!IS_WEB&&sec==="marbles"&&orig&&typeof window._priceOf==="function"){
+      var pr=window._priceOf(x,ci+"-"+j); return +pr.dp||+pr.p||0;
+    }
+    if(IS_WEB&&sec==="marbles"&&orig){
+      var p=(A.prices&&A.prices[ci+"-"+j]!=null)?+A.prices[ci+"-"+j]:(+x.p||0);
+      var dp=(A.dp&&A.dp[ci+"-"+j]!=null)?+A.dp[ci+"-"+j]:(+x.dp||0);
+      return (dp>0&&dp<p)?dp:p;
+    }
+  }catch(_){}
+  var pp=+x.p||0,dd=+x.dp||0;
+  return (dd>0&&dd<pp)?dd:pp;
+}
+function catsOfSec(sec){
+  /* [{name, items:[{x,orig}]}] in website order */
+  var out=[];
+  try{
+    if(sec==="marbles"){
+      var dc=(typeof D!=="undefined"&&D.cats)||[];
+      if(IS_WEB){
+        dc.forEach(function(c){out.push({name:c.name||"",
+          items:(c.items||[]).map(function(x){return {x:x,orig:!!x.orig}})});});
+      }else{
+        dc.forEach(function(c,ci){
+          var items=(c.items||[]).map(function(x){return {x:x,orig:true}});
+          var names={}; items.forEach(function(w){names[String(w.x.name)]=1});
+          ((A.madd&&A.madd.items)||[]).forEach(function(m){
+            if(+m.ci===ci&&m.item&&!names[String(m.item.name)]){
+              names[String(m.item.name)]=1; items.push({x:m.item,orig:false}); }});
+          out.push({name:c.name||"",items:items});
+        });
+        ((A.madd&&A.madd.cats)||[]).forEach(function(c,mi){
+          if(out.some(function(o){return o.name===c.name}))return;
+          var ci=dc.length+mi,items=[],names={};
+          (c.items||[]).forEach(function(x){
+            if(!names[String(x.name)]){names[String(x.name)]=1;items.push({x:x,orig:false})}});
+          ((A.madd&&A.madd.items)||[]).forEach(function(m){
+            if(+m.ci===ci&&m.item&&!names[String(m.item.name)]){
+              names[String(m.item.name)]=1; items.push({x:m.item,orig:false}); }});
+          out.push({name:c.name||"",items:items});
+        });
+      }
+    }else{
+      ((A.extra&&A.extra[sec])||[]).forEach(function(c){
+        out.push({name:c.name||"",
+          items:(c.items||[]).map(function(x){return {x:x,orig:false}})});});
+    }
+  }catch(_){}
+  return out;
+}
+function catalogue(){
+  var out=[];
+  sections().forEach(function(sec){
+    catsOfSec(sec.id).forEach(function(c,ci){
+      c.items.forEach(function(w,j){
+        var x=w.x||{},key=sec.id+"|"+ci+"|"+j;
+        var delKey=sec.id==="marbles"?(ci+"-"+j):key;
+        out.push({k:key,sec:sec.id,secName:sec.name,ci:ci,j:j,cat:c.name,
+          name:String(x.name||"Bina naam").trim(),
+          price:sellingPrice(sec.id,ci,j,x,w.orig),
+          img:(sec.id==="marbles"&&A.itemImg&&A.itemImg[ci+"-"+j])||x.img||"",
+          deleted:!!((A.del&&(A.del[delKey]||A.del[key]))),
+          hidden:!!(A.itemHidden&&(A.itemHidden[delKey]===true||A.itemHidden[key]===true))});
+      });
+    });
+  });
+  return out;
+}
+function catMap(){var m={};catalogue().forEach(function(p){m[p.k]=p});return m}
+function bundleProblems(b,map){
+  map=map||catMap(); var bad=[];
+  (b.items||[]).forEach(function(it){
+    var p=map[it.k];
+    if(!p)bad.push({name:it.name||it.k,why:"catalogue me nahi mila (delete ho gaya?)"});
+    else if(p.deleted)bad.push({name:p.name,why:"deleted hai"});
+    else if(p.hidden)bad.push({name:p.name,why:"hidden hai"});
+  });
+  return bad;
+}
+function separateTotal(b,map){
+  map=map||catMap(); var t=0,known=true;
+  (b.items||[]).forEach(function(it){
+    var p=map[it.k]; if(p)t+=p.price*(+it.qty||0); else known=false; });
+  return {total:t,known:known};
+}
+
+/* ---------- bundle state ---------- */
+function isDefaultState(){try{return !Array.isArray(A.bundles)}catch(_){return true}}
+function getBundles(){
+  var list=null;
+  try{ if(Array.isArray(A.bundles))list=clone(A.bundles); }catch(_){}
+  if(!list)list=clone(DEFAULTS);
+  var dead=[];
+  try{ if(Array.isArray(A.bundlesDeleted))dead=A.bundlesDeleted; }catch(_){}
+  return list.filter(function(b){return dead.indexOf(b.id)<0});
+}
+function saveBundles(list){
+  A.bundles=clone(list);
+  persist();
+}
+
+/* ---------- photo: existing auto-resize / white-bg path ---------- */
+function shrink(dataUrl,maxPx){
+  return new Promise(function(res){
+    try{
+      var im=new Image();
+      im.onload=function(){
+        try{
+          var k=Math.min(1,maxPx/Math.max(im.width,im.height));
+          if(k>=1){res(dataUrl);return}
+          var c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round(im.width*k));
+          c.height=Math.max(1,Math.round(im.height*k));
+          var g=c.getContext("2d"); g.fillStyle="#ffffff";
+          g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+          res(c.toDataURL("image/jpeg",.82));
+        }catch(_){res(dataUrl)}
+      };
+      im.onerror=function(){res(dataUrl)};
+      im.src=dataUrl;
+    }catch(_){res(dataUrl)}
+  });
+}
+async function pickPhoto(input,cb){
+  var file=input&&input.files&&input.files[0];
+  if(!file)return;
+  try{
+    var aw=window.nkFC&&window.nkFC._test&&window.nkFC._test.awProcess;
+    if(aw){
+      var r=await aw(file,"Photo use karein",
+        "Ye photo bundle/category ki main photo banegi. White copy tick karne par wahi lagegi.");
+      if(!r)return; /* Cancel: kuch nahi badla */
+      var img=(r.keep&&r.white)?await shrink(r.white,700):r.classic;
+      if(img)cb(img);
+      return;
+    }
+  }catch(_){}
+  try{ if(typeof readImg==="function"){readImg(file,cb);return} }catch(_){}
+  toast("Photo padhi nahi gayi — doosri photo try karein");
+}
+
+/* ---------- styles (theme vars: app dark mode safe) ---------- */
+var css=document.createElement("style");css.id="nkbCss";
+var navCss="#nkfcNav .nkfc-links{overflow-x:auto!important;overflow-y:hidden;"+
+ "touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scroll-snap-type:none;"+
+ "width:100%;max-width:100%;box-sizing:border-box}"+
+ "#nkfcNav .nkfc-links button{flex:0 0 auto!important}"+
+ "#nkfcNav{width:100%;max-width:100%;overflow:hidden;box-sizing:border-box}";
+css.textContent=navCss+
+".nkb-wrap{max-width:820px;margin:0 auto;padding:4px 2px 30px;box-sizing:border-box}"+
+".nkb-wrap *{box-sizing:border-box}"+
+".nkb-card{background:var(--card,#fffaf0);color:var(--txt,inherit);border:1px solid var(--line,#e5d9c3);"+
+"border-radius:14px;padding:14px;margin:0 0 12px}"+
+".nkb-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}"+
+".nkb-grow{flex:1;min-width:140px}"+
+".nkb-name{font-size:17px;font-weight:800}.nkb-sub{font-size:13px;color:var(--mut,#6f6259)}"+
+".nkb-price{font-size:19px;font-weight:800;color:#8c1424}"+
+"html.nk-dark .nkb-price{color:#f0b9a0}"+
+".nkb-save{background:#e7f4e4;color:#256b2e;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px}"+
+".nkb-warn{background:#fdf0ec;border:1.5px solid #c0503c;color:#7a2415;border-radius:10px;"+
+"padding:9px 11px;font-size:13px;margin-top:9px;line-height:1.5}"+
+"html.nk-dark .nkb-warn{background:#3a1a12;color:#f3c4b2}"+
+".nkb-note{background:#fff8ec;border:1.5px solid #d9a441;color:#5c4510;border-radius:10px;"+
+"padding:9px 11px;font-size:13px;margin:0 0 12px;line-height:1.55}"+
+"html.nk-dark .nkb-note{background:#33270e;color:#ecd9a8}"+
+".nkb-btn{background:linear-gradient(135deg,#8c1424,#b3232f);color:#fff;border:0;border-radius:10px;"+
+"padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}"+
+".nkb-btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line,#d9c6a5)}"+
+".nkb-btn.sm{padding:8px 12px;font-size:13.5px}"+
+".nkb-btn.on{background:#1a7f4b}.nkb-btn.off{background:#8b2b2b}"+
+".nkb-wrap label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mut,#6f6259)}"+
+".nkb-wrap input[type=text],.nkb-wrap input[type=number],.nkb-wrap input[type=search],.nkb-wrap select{"+
+"width:100%;padding:11px;border:1.5px solid var(--line,#e3cdb2);border-radius:10px;font-family:inherit;"+
+"font-size:15px;background:var(--card,#fff);color:var(--txt,inherit)}"+
+".nkb-item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line,#f0e2cf)}"+
+".nkb-item img{width:46px;height:46px;object-fit:contain;background:#faf3e7;border-radius:9px;flex:none}"+
+".nkb-item .ph{width:46px;height:46px;display:flex;align-items:center;justify-content:center;"+
+"background:#faf3e7;border-radius:9px;flex:none;font-size:20px}"+
+".nkb-item input[type=checkbox]{width:22px;height:22px;flex:none}"+
+".nkb-item input[type=number]{width:64px;padding:8px}"+
+".nkb-thumb{width:64px;height:64px;object-fit:contain;background:#faf3e7;border-radius:11px;flex:none}"+
+".nkb-pack{font-size:12.5px;color:#7a5a44;margin:2px 0 2px 14px;line-height:1.55}"+
+"html.nk-dark .nkb-pack{color:#cdb9a2}";
+document.head.appendChild(css);
+
+/* ---------- bundle list + editor ---------- */
+var draft=null,editingId=null,searchQ="";
+function slug(s){
+  return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+function listHTML(){
+  var list=getBundles(),map=catMap();
+  var h='<div class="nkb-wrap"><div class="nkb-row" style="margin-bottom:12px">'+
+    '<div class="nkb-grow"><div class="nkb-name" style="font-size:21px">🎁 Bundles / सेट</div>'+
+    '<div class="nkb-sub">Themed set — customer ek tap me poora set cart me dalega. '+
+    'Alag-alag cheezein pehle ki tarah bhi bikti rahengi.</div></div>'+
+    '<button class="nkb-btn ghost" onclick="nkBundles.refresh()">↻ Refresh</button>'+
+    '<button class="nkb-btn" onclick="nkBundles.newBundle()">＋ Naya Bundle</button></div>';
+  if(isDefaultState())
+    h+='<div class="nkb-note">Ye 3 set abhi <b>default</b> hain. Pehli baar koi bhi '+
+       'badlav (daam, ON/OFF, delete ya naya bundle) Save karte hi ye settings me '+
+       'save ho jayenge — uske baad yahi se badlein.</div>';
+  if(!list.length)
+    h+='<div class="nkb-card" style="text-align:center;padding:26px 14px">'+
+       '<div style="font-size:34px">🎁</div><b>Abhi koi bundle nahi hai</b>'+
+       '<div class="nkb-sub">“＋ Naya Bundle” dabakar pehla set banaiye.</div></div>';
+  list.forEach(function(b){
+    var sep=separateTotal(b,map),bad=bundleProblems(b,map);
+    var saving=sep.total-(+b.price||0);
+    h+='<div class="nkb-card"><div class="nkb-row">'+
+      (b.img?'<img class="nkb-thumb" src="'+esc(b.img)+'" alt="">'
+            :'<span class="nkb-thumb" style="display:flex;align-items:center;justify-content:center;font-size:28px">🎁</span>')+
+      '<div class="nkb-grow"><div class="nkb-name">'+esc(b.nameHi||b.nameEn)+
+      ' <span class="nkb-sub">'+esc(b.nameEn)+'</span></div>'+
+      '<div class="nkb-sub">'+(b.items||[]).map(function(it){
+          return esc(it.name)+((+it.qty||1)>1?" ×"+(+it.qty):"")}).join(" + ")+'</div>'+
+      '<div style="margin-top:5px"><s class="nkb-sub">'+inr(sep.total)+'</s> '+
+      '<span class="nkb-price">'+inr(b.price)+'</span>'+
+      (saving>0?' <span class="nkb-save">'+inr(saving)+' bachat</span>':"")+'</div></div>'+
+      '<button class="nkb-btn sm '+(b.on?"on":"off")+'" onclick="nkBundles.toggle(\''+esc(b.id)+'\')">'+
+      (b.on?"ON":"OFF")+'</button></div>'+
+      (bad.length?'<div class="nkb-warn">⚠ <b>Website par ye bundle abhi nahi dikhega</b> — '+
+        bad.map(function(x){return esc(x.name)+" "+esc(x.why)}).join("; ")+
+        '. Item wapas laaiye ya bundle Edit karke doosri cheez chuniye.</div>':"")+
+      '<div class="nkb-row" style="margin-top:11px">'+
+      '<button class="nkb-btn ghost sm" onclick="nkBundles.edit(\''+esc(b.id)+'\')">✎ Edit</button>'+
+      '<button class="nkb-btn ghost sm" style="color:#a32" onclick="nkBundles.del(\''+esc(b.id)+'\')">🗑 Delete</button>'+
+      '</div></div>';
+  });
+  return h+"</div>";
+}
+function draftTotals(){
+  var sep=separateTotal(draft),price=+draft.price||0,saving=sep.total-price;
+  return {sep:sep.total,saving:saving,
+    pct:sep.total>0?Math.round(saving*1000/sep.total)/10:0};
+}
+function totalsHTML(){
+  var t=draftTotals();
+  return 'Alag-alag kul: <s>'+inr(t.sep)+'</s> · Bundle daam: <b>'+inr(draft.price)+'</b>'+
+    (t.saving>0?' · <span class="nkb-save">'+inr(t.saving)+' bachat ('+t.pct+'%)</span>'
+               :' · <span style="color:#a32;font-weight:700">Bachat nahi hai — daam alag-alag kul se kam rakhein</span>');
+}
+function itemsHTML(){
+  var q=searchQ.trim().toLowerCase(),sel={};
+  draft.items.forEach(function(it){sel[it.k]=it});
+  var rows=catalogue().filter(function(p){
+    return !q||(p.name+" "+p.cat+" "+p.secName).toLowerCase().indexOf(q)>=0;});
+  if(!rows.length)return '<div class="nkb-sub" style="padding:12px 0">Koi item nahi mila.</div>';
+  return rows.map(function(p){
+    var on=!!sel[p.k],qty=on?(+sel[p.k].qty||1):1;
+    var flag=p.deleted?' <span style="color:#a32;font-weight:700">(deleted)</span>'
+            :p.hidden?' <span style="color:#b26a00;font-weight:700">(hidden)</span>':"";
+    return '<div class="nkb-item"><input type="checkbox" '+(on?"checked":"")+
+      ' onchange="nkBundles.pick(\''+esc(p.k)+'\',this.checked)">'+
+      (p.img&&p.img.indexOf("data:image")===0?'<img src="'+esc(p.img)+'" alt="">'
+                                             :'<span class="ph">✦</span>')+
+      '<div class="nkb-grow"><b>'+esc(p.name)+'</b>'+flag+
+      '<div class="nkb-sub">'+esc(p.cat)+' · '+inr(p.price)+'</div></div>'+
+      '<label style="margin:0;font-size:12px">Qty<br><input type="number" min="1" max="99" value="'+qty+'" '+
+      (on?"":"disabled")+' onchange="nkBundles.qty(\''+esc(p.k)+'\',this.value)"></label></div>';
+  }).join("");
+}
+function editorHTML(){
+  return '<div class="nkb-wrap"><div class="nkb-card">'+
+   '<div class="nkb-name" style="font-size:20px">'+(editingId?"✎ Bundle Edit karein":"＋ Naya Bundle")+'</div>'+
+   '<label>Bundle ka naam (Hindi)</label>'+
+   '<input type="text" id="nkbNameHi" value="'+esc(draft.nameHi)+'" placeholder="शिव परिवार सेट">'+
+   '<label>Bundle ka naam (English)</label>'+
+   '<input type="text" id="nkbNameEn" value="'+esc(draft.nameEn)+'" placeholder="Shiv Parivar Set">'+
+   '<label>Items chuniye (search karke tick karein, qty bhi rakhein)</label>'+
+   '<input type="search" id="nkbSearch" placeholder="Item dhoondhein… e.g. diya" value="'+esc(searchQ)+
+   '" oninput="nkBundles.search(this.value)">'+
+   '<div id="nkbItems" style="max-height:380px;overflow-y:auto;margin-top:4px">'+itemsHTML()+'</div>'+
+   '<label>Bundle daam ₹ (aap rakhenge)</label>'+
+   '<input type="number" id="nkbPrice" min="1" value="'+esc(draft.price||"")+
+   '" oninput="nkBundles.price(this.value)">'+
+   '<div id="nkbTotals" style="margin-top:9px;font-size:14.5px">'+totalsHTML()+'</div>'+
+   '<label>Bundle photo (optional — auto resize + white background)</label>'+
+   '<div class="nkb-row">'+(draft.img?'<img class="nkb-thumb" src="'+esc(draft.img)+'" alt="">':"")+
+   '<label class="nkb-btn ghost sm" style="margin:0">📷 Photo chuniye'+
+   '<input type="file" accept="image/*" style="display:none" onchange="nkBundles.photo(this)"></label>'+
+   (draft.img?'<button class="nkb-btn ghost sm" onclick="nkBundles.photoRemove()">Photo hatayein</button>':"")+
+   '</div>'+
+   '<label style="display:flex;gap:9px;align-items:center;font-size:15px;color:inherit">'+
+   '<input type="checkbox" id="nkbOn" '+(draft.on?"checked":"")+' style="width:22px;height:22px">'+
+   'Website par dikhao (ON)</label>'+
+   '<div id="nkbErr"></div>'+
+   '<div class="nkb-row" style="margin-top:14px">'+
+   '<button class="nkb-btn" onclick="nkBundles.save()">✓ Save karein</button>'+
+   '<button class="nkb-btn ghost" onclick="nkBundles.cancel()">Cancel</button></div>'+
+   '</div></div>';
+}
+function screenHTML(){return draft?editorHTML():listHTML()}
+function refreshScreen(){
+  var box=$("nkbScreen");
+  if(box){box.innerHTML=screenHTML();return}
+  rerender();
+}
+function refreshTotals(){var t=$("nkbTotals");if(t)t.innerHTML=totalsHTML()}
+function refreshItems(){var t=$("nkbItems");if(t)t.innerHTML=itemsHTML();refreshTotals()}
+
+var api={
+  defaults:clone(DEFAULTS),
+  get:getBundles,isDefaultState:isDefaultState,catalogue:catalogue,
+  problems:bundleProblems,separateTotal:separateTotal,screenHTML:screenHTML,
+  open:function(){
+    draft=null;editingId=null;
+    if(IS_WEB){try{tab="bundles"}catch(_){} rerender();}
+    else{ if(location.hash!=="#/bundles")location.hash="#/bundles"; else rerender(); }
+  },
+  newBundle:function(){
+    editingId=null;searchQ="";
+    draft={id:"",nameEn:"",nameHi:"",price:"",on:true,img:"",items:[]};
+    refreshScreen();window.scrollTo(0,0);
+  },
+  edit:function(id){
+    var b=getBundles().find(function(x){return x.id===id});
+    if(!b){toast("Bundle nahi mila");return}
+    editingId=id;searchQ="";draft=clone(b);
+    refreshScreen();window.scrollTo(0,0);
+  },
+  cancel:function(){draft=null;editingId=null;refreshScreen()},
+  toggle:function(id){
+    var list=getBundles(),b=list.find(function(x){return x.id===id});
+    if(!b)return;
+    b.on=!b.on;saveBundles(list);
+    toast((b.nameHi||b.nameEn)+" "+(b.on?"ON — website par dikhega":"OFF — website se hata diya"));
+    refreshScreen();
+  },
+  del:function(id){
+    var list=getBundles(),b=list.find(function(x){return x.id===id});
+    if(!b)return;
+    if(!confirm("“"+(b.nameHi||b.nameEn)+"” bundle delete karein? Alag-alag cheezein waise hi bikti rahengi."))return;
+    A.bundlesDeleted=Array.isArray(A.bundlesDeleted)?A.bundlesDeleted:[];
+    if(A.bundlesDeleted.indexOf(id)<0)A.bundlesDeleted.push(id);
+    saveBundles(list.filter(function(x){return x.id!==id}));
+    toast("Bundle delete ho gaya");
+    refreshScreen();
+  },
+  search:function(v){searchQ=v;refreshItems();
+    var s=$("nkbSearch");if(s&&document.activeElement!==s)s.focus();},
+  pick:function(k,on){
+    var p=catMap()[k];
+    draft.items=draft.items.filter(function(it){return it.k!==k});
+    if(on&&p)draft.items.push({k:k,name:p.name,qty:1});
+    refreshItems();
+  },
+  qty:function(k,v){
+    var n=Math.max(1,Math.min(99,Math.floor(+v)||1));
+    draft.items.forEach(function(it){if(it.k===k)it.qty=n});
+    refreshTotals();
+  },
+  price:function(v){draft.price=v;refreshTotals()},
+  photo:function(input){pickPhoto(input,function(img){draft.img=img;refreshScreen()})},
+  photoRemove:function(){draft.img="";refreshScreen()},
+  save:function(){
+    draft.nameHi=($("nkbNameHi")||{}).value?$("nkbNameHi").value.trim():"";
+    draft.nameEn=($("nkbNameEn")||{}).value?$("nkbNameEn").value.trim():"";
+    draft.price=Math.round(+($("nkbPrice")||{}).value||0);
+    draft.on=!!($("nkbOn")&&$("nkbOn").checked);
+    function err(m){var e=$("nkbErr");
+      if(e)e.innerHTML='<div class="nkb-warn">⚠ '+esc(m)+'</div>';toast(m);}
+    if(!draft.nameHi)return err("Bundle ka Hindi naam likhiye");
+    if(!draft.nameEn)return err("Bundle ka English naam likhiye");
+    if(!draft.items.length)return err("Kam se kam 1 item chuniye");
+    if(!(draft.price>0))return err("Bundle daam ₹1 se zyada rakhein");
+    var list=getBundles();
+    var id=editingId||slug(draft.nameEn)||("bundle-"+Date.now());
+    var dupId=list.some(function(b){return b.id===id&&b.id!==editingId});
+    if(dupId)return err("Is naam ka bundle pehle se hai — English naam thoda badlein");
+    var dupName=list.some(function(b){return b.id!==editingId&&(
+      String(b.nameEn||"").trim().toLowerCase()===draft.nameEn.toLowerCase()||
+      String(b.nameHi||"").trim()===draft.nameHi)});
+    if(dupName)return err("Is naam ka bundle pehle se hai — doosra naam rakhein");
+    /* item naam catalogue ke taaza naam se pakka karo */
+    var map=catMap();
+    draft.items=draft.items.map(function(it){
+      var p=map[it.k];
+      return {k:it.k,name:p?p.name:it.name,qty:Math.max(1,Math.floor(+it.qty)||1)};});
+    var out={id:id,nameEn:draft.nameEn,nameHi:draft.nameHi,price:draft.price,
+             on:draft.on,img:draft.img||"",items:draft.items};
+    if(editingId)list=list.map(function(b){return b.id===editingId?out:b});
+    else list.push(out);
+    if(Array.isArray(A.bundlesDeleted))
+      A.bundlesDeleted=A.bundlesDeleted.filter(function(x){return x!==id});
+    saveBundles(list);
+    draft=null;editingId=null;
+    toast("✓ Bundle save ho gaya — live site par dikhega");
+    refreshScreen();
+  },
+
+  /* ---------- Nayi Category (app sheet; web scrolls to its own form) ---------- */
+  catPhotoData:"",
+  openCategory:function(){
+    if(IS_WEB){api.gotoWebCategory();return}
+    api.catPhotoData="";
+    var secs=sections().map(function(s){
+      return '<option value="'+esc(s.id)+'"'+(s.id==="marbles"?" selected":"")+'>'+
+        esc(s.name)+'</option>'}).join("");
+    var html='<h3>＋ Nayi Category</h3><div class="sub">Category bante hi product add '+
+      'karne wali list me aa jayegi.</div>'+
+      '<label class="fl">Section</label><select id="nkCatSec">'+secs+'</select>'+
+      '<label class="fl">Category ka naam</label>'+
+      '<input type="text" id="nkCatName" placeholder="e.g. Gift Items">'+
+      '<label class="fl">Description</label>'+
+      '<input type="text" id="nkCatDesc" placeholder="Chhoti si line">'+
+      '<label class="fl">Category photo (optional — auto resize + white background)</label>'+
+      '<div style="display:flex;gap:10px;align-items:center"><div id="nkCatThumb" '+
+      'style="width:64px;height:64px;border-radius:12px;border:1px dashed var(--gold,#b58b3c);'+
+      'display:flex;align-items:center;justify-content:center;font-size:24px">📷</div>'+
+      '<label class="btn ghost sm">Photo chuniye<input type="file" accept="image/*" '+
+      'style="display:none" onchange="nkBundles.catPhoto(this)"></label></div>'+
+      '<div id="nkCatErr"></div>'+
+      '<button class="btn block" style="margin-top:16px" onclick="nkBundles.saveCategory()">'+
+      '✓ Category banayein</button>';
+    if(typeof openSheet==="function")openSheet(html);
+  },
+  catPhoto:function(input){
+    pickPhoto(input,function(img){
+      api.catPhotoData=img;
+      var t=$("nkCatThumb");
+      if(t)t.innerHTML='<img src="'+img+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px">';
+    });
+  },
+  saveCategory:function(){
+    var sec=($("nkCatSec")||{}).value||"marbles";
+    var name=(($("nkCatName")||{}).value||"").trim();
+    var desc=(($("nkCatDesc")||{}).value||"").trim();
+    function err(m){var e=$("nkCatErr");
+      if(e)e.innerHTML='<div class="nkb-warn">⚠ '+esc(m)+'</div>';toast(m);}
+    if(!name)return err("Category ka naam likhiye");
+    var existing=catsOfSec(sec).map(function(c){return String(c.name).trim().toLowerCase()});
+    if(existing.indexOf(name.toLowerCase())>=0)
+      return err("Is section me ye category pehle se hai — doosra naam likhiye");
+    var cat={name:name,desc:desc,img:api.catPhotoData||"",items:[]};
+    if(sec==="marbles"){
+      A.madd=A.madd||{cats:[],items:[]};A.madd.cats=A.madd.cats||[];
+      A.madd.cats.push(cat);
+    }else{
+      A.extra=A.extra||{};A.extra[sec]=A.extra[sec]||[];
+      A.extra[sec].push(cat);
+    }
+    api.catPhotoData="";
+    persist();
+    if(typeof closeSheet==="function")closeSheet();
+    toast("✓ Category ban gayi — ab isme product add kar sakte hain");
+    rerender();
+  },
+  gotoWebCategory:function(){
+    try{tab="catalogue"}catch(_){}
+    rerender();
+    setTimeout(function(){
+      var f=$("nkNewCatForm");
+      if(f){f.scrollIntoView({behavior:"smooth",block:"start"});
+        var n=$("nc");if(n)setTimeout(function(){n.focus()},450);}
+    },80);
+  },
+  webCatPhoto:function(input){
+    pickPhoto(input,function(img){
+      window.newCatPhoto=img;
+      toast("✓ Category photo taiyaar hai — ab “+ Add category” dabaiye");
+    });
+  }
+};
+window.nkBundles=api;
+
+/* ---------- order packing lines (bundle name/price/qty + packing) ---------- */
+function bundleItemsOf(it){
+  if(!it||typeof it!=="object")return [];
+  var v=it.bundleItems||it.bundle_items||(it.bundle&&it.bundle.items)||[];
+  return Array.isArray(v)?v:[];
+}
+window.nkBundlePackHTML=function(it){
+  var items=bundleItemsOf(it);
+  if(!items.length)return "";
+  var mult=Math.max(1,+it.qty||1);
+  return items.map(function(bi){
+    var total=(Math.max(1,+bi.qty||1))*mult;
+    return '<div class="nkb-pack">↳ Packing: '+esc(bi.name||"")+' × '+total+'</div>';
+  }).join("");
+};
+window.nkBundlePackText=function(it){
+  var items=bundleItemsOf(it);
+  if(!items.length)return "";
+  var mult=Math.max(1,+it.qty||1);
+  return " [Packing: "+items.map(function(bi){
+    return (bi.name||"")+" x"+((Math.max(1,+bi.qty||1))*mult)}).join(", ")+"]";
+};
+
+
+/* ---------- Feature Studio + wholesale visibility ---------- */
+function studioDefaults(){
+  return {announcement:{on:false,text:"",link:""},blocks:[],
+    toggles:{bundles:true,gift:true,naiAi:true},requests:[],
+    blocksDeleted:[],requestsDeleted:[],codeBlocksDeleted:[],
+    codeBlocks:[],safeMode:false};
+}
+function getStudio(){
+  var d=studioDefaults(),s=null;
+  try{s=A.featureStudio}catch(_){}
+  if(s&&typeof s==="object"){
+    d=Object.assign(d,clone(s)); /* preserve tombstones + any server fields */
+    if(s.announcement)d.announcement=Object.assign(d.announcement,s.announcement);
+    if(Array.isArray(s.blocks))d.blocks=clone(s.blocks);
+    delete d.popup; /* popup removed: old settings never carry it forward */
+    if(s.toggles)d.toggles=Object.assign(d.toggles,s.toggles);
+    if(Array.isArray(s.requests))d.requests=clone(s.requests);
+    if(Array.isArray(s.codeBlocks))d.codeBlocks=clone(s.codeBlocks);
+    if(typeof s.safeMode==="boolean")d.safeMode=s.safeMode;
+    ["blocksDeleted","requestsDeleted","codeBlocksDeleted"].forEach(function(k){
+      if(!Array.isArray(d[k]))d[k]=[];});
+  }
+  return d;
+}
+function saveStudio(s){A.featureStudio=clone(s);persist()}
+function wholesaleIsOn(){try{return A.wholesaleOn!==false}catch(_){return true}}
+var blockDraft=null,editingBlockId=null;
+var PLACEMENTS=[["home-top","Home — upar"],["home-mid","Home — beech me"],
+ ["marbles-top","Marbles page — upar"],["footer","Footer"]];
+function placementName(v){
+  var p=PLACEMENTS.find(function(x){return x[0]===v});return p?p[1]:(v||"home-top");}
+function toggleBtn(on,onclick){
+  return '<button class="nkb-btn sm '+(on?"on":"off")+'" onclick="'+onclick+'">'+
+    (on?"ON":"OFF")+'</button>';
+}
+function studioHTML(){
+  var s=getStudio();
+  if(codeDraft)return codeEditorHTML();
+  if(blockDraft)return blockEditorHTML(s);
+  var h='<div class="nkb-wrap">'+
+   '<div class="nkb-row"><div class="nkb-grow"><div class="nkb-name" style="font-size:21px">🎨 Feature Studio</div></div>'+
+   '<button class="nkb-btn ghost sm" onclick="nkBundles.refresh()">↻ Refresh</button></div>'+
+   '<div class="nkb-sub" style="margin-bottom:12px">Website par announcement, banner block, '+
+   'aur feature ON/OFF — bina code chhue. Save karte hi live site par lagega.</div>';
+  /* wholesale visibility */
+  h+='<div class="nkb-card"><div class="nkb-row"><div class="nkb-grow">'+
+    '<div class="nkb-name">🏭 Wholesale dikhayein</div>'+
+    '<div class="nkb-sub">OFF karne par customer ko wholesale option nahi dikhega. '+
+    'Wholesale daam, partners aur purana data bilkul surakshit rahega — ON karte hi wapas aa jayega.</div></div>'+
+    toggleBtn(wholesaleIsOn(),"nkStudio.wholesale()")+'</div></div>';
+  /* announcement */
+  h+='<div class="nkb-card"><div class="nkb-row"><div class="nkb-grow">'+
+    '<div class="nkb-name">📣 Announcement bar</div>'+
+    '<div class="nkb-sub">Website ke sabse upar wali patti.</div></div>'+
+    toggleBtn(!!s.announcement.on,"nkStudio.annToggle()")+'</div>'+
+    '<label>Text</label><input type="text" id="nksAnnText" value="'+esc(s.announcement.text)+
+    '" placeholder="e.g. ₹400 se upar FREE delivery">'+
+    '<label>Link (optional)</label><input type="text" id="nksAnnLink" value="'+
+    esc(s.announcement.link)+'" placeholder="https://…">'+
+    '<div style="margin-top:12px"><button class="nkb-btn sm" onclick="nkStudio.annSave()">'+
+    '✓ Announcement save karein</button></div></div>';
+  /* toggles */
+  h+='<div class="nkb-card"><div class="nkb-name">🧩 Features ON/OFF</div>'+
+    [["bundles","🎁 Bundles / सेट"],["gift","🎁 Gift section"],["naiAi","🤖 Nai AI"]]
+    .map(function(t){
+      return '<div class="nkb-row" style="padding:9px 0;border-bottom:1px solid var(--line,#f0e2cf)">'+
+        '<div class="nkb-grow"><b>'+t[1]+'</b></div>'+
+        toggleBtn(s.toggles[t[0]]!==false,"nkStudio.toggle('"+t[0]+"')")+'</div>';
+    }).join("")+'</div>';
+  /* blocks */
+  h+='<div class="nkb-card"><div class="nkb-row"><div class="nkb-grow">'+
+    '<div class="nkb-name">🖼 Banner blocks</div>'+
+    '<div class="nkb-sub">Photo + text wale hisse, jagah aur tareekh ke saath.</div></div>'+
+    '<button class="nkb-btn sm" onclick="nkStudio.blockNew()">＋ Naya block</button></div>';
+  if(!s.blocks.length)h+='<div class="nkb-sub" style="padding:10px 0">Abhi koi block nahi hai.</div>';
+  s.blocks.forEach(function(b){
+    h+='<div class="nkb-item">'+(b.img?'<img src="'+esc(b.img)+'" alt="">':'<span class="ph">🖼</span>')+
+      '<div class="nkb-grow"><b>'+esc(b.title||"Bina title")+'</b>'+
+      '<div class="nkb-sub">'+esc(placementName(b.placement))+
+      (b.from||b.to?' · '+esc(b.from||"…")+' → '+esc(b.to||"…"):"")+'</div></div>'+
+      toggleBtn(!!b.on,"nkStudio.blockToggle('"+esc(b.id)+"')")+
+      '<button class="nkb-btn ghost sm" onclick="nkStudio.blockEdit(\''+esc(b.id)+'\')">✎</button>'+
+      '<button class="nkb-btn ghost sm" style="color:#a32" onclick="nkStudio.blockDel(\''+esc(b.id)+'\')">🗑</button></div>';
+  });
+  h+='</div>';
+  h+=codeListHTML(s);
+  /* feature requests */
+  h+='<div class="nkb-card"><div class="nkb-name">💡 Feature request</div>'+
+    '<div class="nkb-note" style="margin-top:9px">Yahan apni nayi feature ki baat likhkar save '+
+    'kar dein. <b>Nayi coded feature ke liye tested update file lagegi</b> — suraksha ke liye '+
+    'yahan code paste nahi hota.</div>'+
+    '<label>Kya chahiye?</label><input type="text" id="nksReqText" '+
+    'placeholder="e.g. Diwali par har category par alag banner">'+
+    '<div style="margin-top:12px"><button class="nkb-btn sm" onclick="nkStudio.reqAdd()">'+
+    '＋ Request save karein</button></div>';
+  s.requests.forEach(function(r){
+    h+='<div class="nkb-item"><div class="nkb-grow"'+(r.done?' style="opacity:.55"':"")+'>'+
+      '<b>'+(r.done?"✓ ":"")+esc(r.text)+'</b>'+
+      '<div class="nkb-sub">'+esc(r.date||"")+'</div></div>'+
+      '<button class="nkb-btn ghost sm" onclick="nkStudio.reqDone(\''+esc(r.id)+'\')">'+
+      (r.done?"Wapas kholein":"Ho gaya")+'</button>'+
+      '<button class="nkb-btn ghost sm" style="color:#a32" onclick="nkStudio.reqDel(\''+esc(r.id)+'\')">🗑</button></div>';
+  });
+  h+='</div></div>';
+  return h;
+}
+function blockEditorHTML(){
+  var b=blockDraft;
+  return '<div class="nkb-wrap"><div class="nkb-card">'+
+   '<div class="nkb-name" style="font-size:20px">'+(editingBlockId?"✎ Block Edit":"＋ Naya block")+'</div>'+
+   '<label>Title</label><input type="text" id="nksBlkTitle" value="'+esc(b.title)+'">'+
+   '<label>Text</label><input type="text" id="nksBlkText" value="'+esc(b.text)+'">'+
+   '<label>Jagah (placement)</label><select id="nksBlkPlace">'+
+   PLACEMENTS.map(function(p){
+     return '<option value="'+p[0]+'"'+(b.placement===p[0]?" selected":"")+'>'+p[1]+'</option>';
+   }).join("")+'</select>'+
+   '<label>Button text</label><input type="text" id="nksBlkBtn" value="'+esc(b.btnText)+'">'+
+   '<label>Button link</label><input type="text" id="nksBlkLink" value="'+esc(b.btnLink)+
+   '" placeholder="https://…">'+
+   '<div class="nkb-row"><div class="nkb-grow"><label>Shuru (from)</label>'+
+   '<input type="text" id="nksBlkFrom" value="'+esc(b.from)+'" placeholder="2026-12-20"></div>'+
+   '<div class="nkb-grow"><label>Khatm (to)</label>'+
+   '<input type="text" id="nksBlkTo" value="'+esc(b.to)+'" placeholder="2026-12-31"></div></div>'+
+   '<label>Photo (optional — auto resize + white background)</label><div class="nkb-row">'+
+   (b.img?'<img class="nkb-thumb" src="'+esc(b.img)+'" alt="">':"")+
+   '<label class="nkb-btn ghost sm" style="margin:0">📷 Photo chuniye'+
+   '<input type="file" accept="image/*" style="display:none" onchange="nkStudio.blockPhoto(this)"></label>'+
+   (b.img?'<button class="nkb-btn ghost sm" onclick="nkStudio.blockPhotoRemove()">Photo hatayein</button>':"")+
+   '</div>'+
+   '<label style="display:flex;gap:9px;align-items:center;font-size:15px;color:inherit">'+
+   '<input type="checkbox" id="nksBlkOn" '+(b.on?"checked":"")+' style="width:22px;height:22px">'+
+   'Website par dikhao (ON)</label><div id="nksBlkErr"></div>'+
+   '<div class="nkb-row" style="margin-top:14px">'+
+   '<button class="nkb-btn" onclick="nkStudio.blockSave()">✓ Save karein</button>'+
+   '<button class="nkb-btn ghost" onclick="nkStudio.blockCancel()">Cancel</button></div>'+
+   '</div></div>';
+}
+function refreshStudio(){
+  var box=$("nksScreen");
+  if(box){box.innerHTML=studioHTML();return}
+  rerender();
+}
+var studioApi={
+  get:getStudio,html:studioHTML,wholesaleIsOn:wholesaleIsOn,
+  open:function(){
+    blockDraft=null;editingBlockId=null;codeDraft=null;editingCodeId=null;
+    if(IS_WEB){try{tab="studio"}catch(_){} rerender();}
+    else{ if(location.hash!=="#/studio")location.hash="#/studio"; else rerender(); }
+  },
+  wholesale:function(){
+    A.wholesaleOn=!wholesaleIsOn();persist();
+    toast("Wholesale "+(A.wholesaleOn?"ON — customer ko dikhega":"OFF — customer ko nahi dikhega, data surakshit hai"));
+    refreshStudio();
+  },
+  annToggle:function(){var s=getStudio();s.announcement.on=!s.announcement.on;
+    s.announcement.text=($("nksAnnText")||{}).value||s.announcement.text;
+    s.announcement.link=($("nksAnnLink")||{}).value||s.announcement.link;
+    saveStudio(s);refreshStudio();},
+  annSave:function(){var s=getStudio();
+    s.announcement.text=(($("nksAnnText")||{}).value||"").trim();
+    s.announcement.link=(($("nksAnnLink")||{}).value||"").trim();
+    if(s.announcement.on&&!s.announcement.text){toast("Announcement text likhiye");return}
+    saveStudio(s);toast("✓ Announcement save ho gaya");refreshStudio();},
+  toggle:function(k){var s=getStudio();s.toggles[k]=s.toggles[k]===false?true:false;
+    saveStudio(s);toast(k+" "+(s.toggles[k]?"ON":"OFF"));refreshStudio();},
+  blockNew:function(){editingBlockId=null;
+    blockDraft={id:"",on:true,placement:"home-top",title:"",text:"",img:"",
+      btnText:"",btnLink:"",from:"",to:""};
+    refreshStudio();window.scrollTo(0,0);},
+  blockEdit:function(id){var b=getStudio().blocks.find(function(x){return x.id===id});
+    if(!b)return;editingBlockId=id;blockDraft=clone(b);refreshStudio();window.scrollTo(0,0);},
+  blockCancel:function(){blockDraft=null;editingBlockId=null;refreshStudio();},
+  blockToggle:function(id){var s=getStudio();
+    s.blocks.forEach(function(b){if(b.id===id)b.on=!b.on});
+    saveStudio(s);refreshStudio();},
+  blockDel:function(id){
+    if(!confirm("Ye block delete karein?"))return;
+    var s=getStudio();s.blocks=s.blocks.filter(function(b){return b.id!==id});
+    if(s.blocksDeleted.indexOf(id)<0)s.blocksDeleted.push(id);
+    saveStudio(s);toast("Block delete ho gaya");refreshStudio();},
+  blockPhoto:function(input){pickPhoto(input,function(img){
+    blockDraft.img=img;refreshStudio();});},
+  blockPhotoRemove:function(){blockDraft.img="";refreshStudio();},
+  blockSave:function(){
+    var b=blockDraft;
+    b.title=(($("nksBlkTitle")||{}).value||"").trim();
+    b.text=(($("nksBlkText")||{}).value||"").trim();
+    b.placement=($("nksBlkPlace")||{}).value||"home-top";
+    b.btnText=(($("nksBlkBtn")||{}).value||"").trim();
+    b.btnLink=(($("nksBlkLink")||{}).value||"").trim();
+    b.from=(($("nksBlkFrom")||{}).value||"").trim();
+    b.to=(($("nksBlkTo")||{}).value||"").trim();
+    b.on=!!($("nksBlkOn")&&$("nksBlkOn").checked);
+    if(!b.title&&!b.text&&!b.img){
+      var e=$("nksBlkErr");
+      if(e)e.innerHTML='<div class="nkb-warn">⚠ Title, text ya photo — kuch to daaliye</div>';
+      return;
+    }
+    var s=getStudio();
+    if(editingBlockId){b.id=editingBlockId;
+      s.blocks=s.blocks.map(function(x){return x.id===editingBlockId?clone(b):x});}
+    else{b.id="blk-"+Date.now().toString(36);s.blocks.push(clone(b));}
+    saveStudio(s);blockDraft=null;editingBlockId=null;
+    toast("✓ Block save ho gaya");refreshStudio();},
+  reqAdd:function(){
+    var text=(($("nksReqText")||{}).value||"").trim();
+    if(!text){toast("Feature request likhiye");return}
+    var s=getStudio();
+    s.requests.unshift({id:"req-"+Date.now().toString(36),text:text,
+      date:new Date().toISOString().slice(0,10),done:false});
+    saveStudio(s);toast("✓ Request save ho gayi");refreshStudio();},
+  reqDone:function(id){var s=getStudio();
+    s.requests.forEach(function(r){if(r.id===id)r.done=!r.done});
+    saveStudio(s);refreshStudio();},
+  reqDel:function(id){var s=getStudio();
+    s.requests=s.requests.filter(function(r){return r.id!==id});
+    if(s.requestsDeleted.indexOf(id)<0)s.requestsDeleted.push(id);
+    saveStudio(s);refreshStudio();}
+};
+window.nkStudio=studioApi;
+
+
+/* ---------- Feature Studio: Code Blocks ----------
+   Owner pastes HTML/CSS/JS; preview runs ONLY in a sandboxed iframe
+   (allow-scripts, no allow-same-origin). Nothing is eval'd in Admin. */
+var codeDraft=null,editingCodeId=null;
+var CODE_PLACEMENTS=[["home-top","Home — upar"],["home-mid","Home — beech me"],
+ ["marbles-top","Marbles page — upar"],["category-top","Category page — upar"],
+ ["cart-top","Cart — upar"],["footer","Footer"],["custom","Custom jagah"]];
+var CODE_TEMPLATES={
+ announcement:{label:"Announcement patti",code:
+  '<div style="background:#5c1016;color:#f7e8c8;text-align:center;padding:10px 14px;'+
+  'font-family:system-ui,sans-serif;font-size:15px;font-weight:700">'+
+  '✦ ₹400 se upar FREE delivery ✦</div>'},
+ offer:{label:"Offer banner",code:
+  '<div style="background:linear-gradient(135deg,#7d1a22,#5c1016);color:#fff7ea;'+
+  'border:1.5px solid #d9bd78;border-radius:16px;padding:20px;text-align:center;'+
+  'font-family:system-ui,sans-serif;margin:12px">\n'+
+  '  <div style="font-size:13px;letter-spacing:3px;color:#d9bd78">KHAS OFFER</div>\n'+
+  '  <div style="font-size:26px;font-weight:800;margin:6px 0">Diwali Sale — 20% OFF</div>\n'+
+  '  <div style="font-size:14px">Chune hue marble items par, seemit samay ke liye</div>\n</div>'},
+ countdown:{label:"Countdown (sirf dikhawa)",code:
+  '<div style="text-align:center;font-family:system-ui,sans-serif;padding:16px;'+
+  'background:#fff8ec;border:1.5px solid #d9a441;border-radius:16px;margin:12px">\n'+
+  '  <div style="font-weight:800;color:#5c1016">Offer khatm hone me</div>\n'+
+  '  <div id="nkCd" style="font-size:30px;font-weight:800;color:#8c1424">--:--:--</div>\n</div>\n'+
+  '<scr'+'ipt>\n'+
+  'var end=new Date("2026-12-31T23:59:59"); /* apni tareekh yahan badlein */\n'+
+  'setInterval(function(){var s=Math.max(0,Math.floor((end-Date.now())/1000));\n'+
+  'var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;\n'+
+  'document.getElementById("nkCd").textContent=h+" ghante "+m+" minute "+x+" second";},1000);\n'+
+  '</scr'+'ipt>'},
+ whatsapp:{label:"Custom button / WhatsApp",code:
+  '<div style="text-align:center;padding:14px;font-family:system-ui,sans-serif">\n'+
+  '  <a href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noopener" '+
+  'style="display:inline-block;background:#1a7f4b;color:#fff;text-decoration:none;'+
+  'font-weight:800;font-size:16px;padding:14px 26px;border-radius:999px">'+
+  '💬 WhatsApp par order karein</a>\n'+
+  '  <!-- Upar XXXXXXXXXX ki jagah apna 10-digit number likhein -->\n</div>'},
+ festival:{label:"Festival strip",code:
+  '<div style="background:linear-gradient(90deg,#5c1016,#b3232f,#5c1016);color:#ffe9b8;'+
+  'text-align:center;padding:12px;font-family:Georgia,serif;font-size:18px;'+
+  'letter-spacing:1px">🪔 Diwali ki shubhkamnayein — Nai Kala 🪔</div>'}
+};
+function codeBytes(s){
+  try{return new TextEncoder().encode(String(s||"")).length}
+  catch(_){return String(s||"").length}
+}
+function codeListHTML(s){
+  var h='<div class="nkb-card"><div class="nkb-row"><div class="nkb-grow">'+
+   '<div class="nkb-name">🧑‍💻 Code Blocks</div>'+
+   '<div class="nkb-sub">Code dalo → Preview dekho → Publish dabao → website par khud lag jayega. '+
+   'Backend / order / payment wala feature isse nahi hoga — woh tested update file se hoga.</div></div>'+
+   '<button class="nkb-btn sm" onclick="nkStudio.codeNew()">＋ Naya Code Block</button></div>'+
+   '<div class="nkb-row" style="padding:10px 0;border-bottom:1px solid var(--line,#f0e2cf)">'+
+   '<div class="nkb-grow"><b>🛡 Safe Mode</b><div class="nkb-sub">ON karte hi saare code blocks '+
+   'website se hat jayenge (delete nahi honge). Kuch gadbad lage to pehle ye ON karein.</div></div>'+
+   toggleBtn(!!s.safeMode,"nkStudio.safeMode()")+'</div>';
+  if(s.safeMode)h+='<div class="nkb-warn">🛡 Safe Mode ON hai — koi code block website par nahi dikh raha.</div>';
+  if(!s.codeBlocks.length)h+='<div class="nkb-sub" style="padding:10px 0">Abhi koi code block nahi hai.</div>';
+  s.codeBlocks.forEach(function(b){
+    var kb=Math.round(codeBytes(b.code)/102.4)/10;
+    h+='<div class="nkb-item"><span class="ph">🧑‍💻</span>'+
+     '<div class="nkb-grow"><b>'+esc(b.name||"Bina naam")+'</b> '+
+     (b.on?'<span class="nkb-save">Published</span>':'<span class="nkb-sub">(draft)</span>')+
+     '<div class="nkb-sub">'+esc((CODE_PLACEMENTS.find(function(p){return p[0]===b.placement})||[])[1]||b.placement)+
+     ' · '+kb+' KB'+(b.schedule&&(b.schedule.from||b.schedule.to)?
+       ' · '+esc(b.schedule.from||"…")+' → '+esc(b.schedule.to||"…"):"")+'</div></div>'+
+     (b.on?'<button class="nkb-btn ghost sm" onclick="nkStudio.codePublish(\''+esc(b.id)+'\',false)">Unpublish</button>'
+          :'<button class="nkb-btn sm on" onclick="nkStudio.codePublish(\''+esc(b.id)+'\',true)">Publish</button>')+
+     '<button class="nkb-btn ghost sm" onclick="nkStudio.codeEdit(\''+esc(b.id)+'\')">✎</button>'+
+     '<button class="nkb-btn ghost sm" style="color:#a32" onclick="nkStudio.codeDel(\''+esc(b.id)+'\')">🗑</button></div>';
+  });
+  return h+'</div>';
+}
+function codeEditorHTML(){
+  var b=codeDraft,kb=Math.round(codeBytes(b.code)/102.4)/10;
+  return '<div class="nkb-wrap"><div class="nkb-card">'+
+   '<div class="nkb-name" style="font-size:20px">'+(editingCodeId?"✎ Code Block Edit":"＋ Naya Code Block")+'</div>'+
+   '<div class="nkb-note" style="margin-top:9px">Code dalo → Preview dekho → Publish dabao → '+
+   'website par khud lag jayega. Backend / order / payment wala feature isse nahi hoga.</div>'+
+   '<label>Naam</label><input type="text" id="nksCodeName" value="'+esc(b.name)+
+   '" placeholder="e.g. Diwali banner">'+
+   '<label>Template se shuru karein (optional)</label><select id="nksCodeTpl" '+
+   'onchange="nkStudio.codeTemplate(this.value)"><option value="">— Template chuniye —</option>'+
+   Object.keys(CODE_TEMPLATES).map(function(k){
+     return '<option value="'+k+'">'+esc(CODE_TEMPLATES[k].label)+'</option>'}).join("")+
+   '</select>'+
+   '<label>Jagah (placement)</label><select id="nksCodePlace">'+
+   CODE_PLACEMENTS.map(function(p){
+     return '<option value="'+p[0]+'"'+(b.placement===p[0]?" selected":"")+'>'+p[1]+'</option>';
+   }).join("")+'</select>'+
+   '<div class="nkb-row"><div class="nkb-grow"><label>Shuru (from)</label>'+
+   '<input type="text" id="nksCodeFrom" value="'+esc(b.schedule.from)+'" placeholder="2026-12-20"></div>'+
+   '<div class="nkb-grow"><label>Khatm (to)</label>'+
+   '<input type="text" id="nksCodeTo" value="'+esc(b.schedule.to)+'" placeholder="2026-12-31"></div></div>'+
+   '<label>HTML / CSS / JS code</label>'+
+   '<textarea id="nksCodeBody" rows="12" spellcheck="false" '+
+   'oninput="nkStudio.codeSize()" style="width:100%;box-sizing:border-box;padding:11px;'+
+   'border:1.5px solid var(--line,#e3cdb2);border-radius:10px;font-family:ui-monospace,monospace;'+
+   'font-size:13px;background:var(--card,#fff);color:var(--txt,inherit)">'+esc(b.code)+'</textarea>'+
+   '<div id="nksCodeSize" style="font-size:13px;margin-top:6px">'+kb+' KB'+
+   (kb>60?' <b style="color:#a32">⚠ 60 KB se bada hai — website slow ho sakti hai, chhota karein</b>':"")+'</div>'+
+   '<div id="nksCodeErr"></div>'+
+   '<div class="nkb-row" style="margin-top:14px">'+
+   '<button class="nkb-btn ghost" onclick="nkStudio.codePreview()">👁 Draft preview</button>'+
+   '<button class="nkb-btn ghost" onclick="nkStudio.codeSave(false)">Draft save</button>'+
+   '<button class="nkb-btn" onclick="nkStudio.codeSave(true)">🚀 Publish</button>'+
+   '<button class="nkb-btn ghost" onclick="nkStudio.codeCancel()">Cancel</button></div>'+
+   '<div id="nksCodePreview" style="margin-top:14px"></div>'+
+   '</div></div>';
+}
+function readCodeDraft(){
+  var b=codeDraft;
+  b.name=(($("nksCodeName")||{}).value||"").trim();
+  b.placement=($("nksCodePlace")||{}).value||"home-top";
+  b.schedule={from:(($("nksCodeFrom")||{}).value||"").trim(),
+              to:(($("nksCodeTo")||{}).value||"").trim()};
+  b.code=($("nksCodeBody")||{}).value||"";
+  return b;
+}
+Object.assign(studioApi,{
+  codeTemplates:CODE_TEMPLATES,
+  safeMode:function(){var s=getStudio();s.safeMode=!s.safeMode;
+    saveStudio(s);toast("Safe Mode "+(s.safeMode?"ON — saare code blocks band":"OFF"));
+    refreshStudio();},
+  codeNew:function(){editingCodeId=null;
+    codeDraft={id:"",name:"",on:false,placement:"home-top",code:"",
+      schedule:{from:"",to:""}};
+    refreshStudio();window.scrollTo(0,0);},
+  codeEdit:function(id){var b=getStudio().codeBlocks.find(function(x){return x.id===id});
+    if(!b)return;editingCodeId=id;codeDraft=clone(b);
+    codeDraft.schedule=codeDraft.schedule||{from:"",to:""};
+    refreshStudio();window.scrollTo(0,0);},
+  codeCancel:function(){codeDraft=null;editingCodeId=null;refreshStudio();},
+  codeTemplate:function(k){
+    if(!k||!CODE_TEMPLATES[k])return;
+    var ta=$("nksCodeBody");
+    if(ta&&ta.value.trim()&&!confirm("Textarea me pehle se code hai — template se badal dein?"))return;
+    if(ta)ta.value=CODE_TEMPLATES[k].code;
+    studioApi.codeSize();
+  },
+  codeSize:function(){
+    var ta=$("nksCodeBody"),el=$("nksCodeSize");
+    if(!ta||!el)return;
+    var kb=Math.round(codeBytes(ta.value)/102.4)/10;
+    el.innerHTML=kb+' KB'+(kb>60?
+      ' <b style="color:#a32">⚠ 60 KB se bada hai — website slow ho sakti hai, chhota karein</b>':"");
+  },
+  codePreview:function(){
+    var b=readCodeDraft(),box=$("nksCodePreview");
+    if(!box)return;
+    box.innerHTML='<div class="nkb-sub" style="margin-bottom:6px">Draft preview '+
+      '(surakshit band dabbe me — Admin ko kuch nahi hoga):</div>';
+    var f=document.createElement("iframe");
+    f.setAttribute("sandbox","allow-scripts");
+    f.setAttribute("title","Code block draft preview");
+    f.style.cssText="width:100%;height:320px;border:1.5px solid var(--line,#d9bd78);"+
+      "border-radius:12px;background:#fff";
+    f.srcdoc=b.code;
+    box.appendChild(f);
+  },
+  codeSave:function(publish){
+    var b=readCodeDraft();
+    function err(m){var e=$("nksCodeErr");
+      if(e)e.innerHTML='<div class="nkb-warn">⚠ '+esc(m)+'</div>';toast(m);}
+    if(!b.name)return err("Code block ka naam likhiye");
+    if(!b.code.trim())return err("Code likhiye ya template chuniye");
+    if(codeBytes(b.code)>60*1024&&
+       !confirm("Code 60 KB se bada hai — website slow ho sakti hai. Phir bhi save karein?"))return;
+    var s=getStudio();
+    b.on=!!publish;
+    if(editingCodeId){b.id=editingCodeId;
+      s.codeBlocks=s.codeBlocks.map(function(x){return x.id===editingCodeId?clone(b):x});}
+    else{b.id="code-"+Date.now().toString(36);s.codeBlocks.push(clone(b));}
+    saveStudio(s);codeDraft=null;editingCodeId=null;
+    toast(publish?"🚀 Publish ho gaya — website par lag jayega":"✓ Draft save ho gaya");
+    refreshStudio();
+  },
+  codePublish:function(id,on){
+    var s=getStudio();
+    s.codeBlocks.forEach(function(b){if(b.id===id)b.on=!!on});
+    saveStudio(s);toast(on?"🚀 Publish ho gaya":"Unpublish ho gaya — website se hat gaya");
+    refreshStudio();
+  },
+  codeDel:function(id){
+    if(!confirm("Ye code block delete karein?"))return;
+    var s=getStudio();s.codeBlocks=s.codeBlocks.filter(function(b){return b.id!==id});
+    if(s.codeBlocksDeleted.indexOf(id)<0)s.codeBlocksDeleted.push(id);
+    saveStudio(s);toast("Code block delete ho gaya");refreshStudio();
+  }
+});
+
+/* Adopt the server-merged bundles/bundlesDeleted from a save response. */
+window.nkAdoptMerged=function(j,payload){
+  try{
+    var src=(j&&j.settings&&typeof j.settings==="object")?j.settings:j;
+    if(!src||typeof src!=="object")return;
+    if(Array.isArray(src.bundles)){A.bundles=clone(src.bundles);
+      if(payload)payload.bundles=clone(src.bundles);}
+    if(Array.isArray(src.bundlesDeleted)){A.bundlesDeleted=clone(src.bundlesDeleted);
+      if(payload)payload.bundlesDeleted=clone(src.bundlesDeleted);}
+    if(src.featureStudio&&typeof src.featureStudio==="object"){
+      A.featureStudio=clone(src.featureStudio);
+      if(payload)payload.featureStudio=clone(src.featureStudio);}
+    if(typeof src.wholesaleOn==="boolean"){A.wholesaleOn=src.wholesaleOn;
+      if(payload)payload.wholesaleOn=src.wholesaleOn;}
+  }catch(_){}
+};
+
+/* ---------- cross-sync: one server settings source of truth ----------
+   Both Admins poll already (app 15s, web 30s); this adds refresh on
+   focus/visibility return and a visible Refresh button, so a change
+   made in the other Admin (or website-facing settings) shows without
+   reinstall/relogin. Unsaved local edits are never overwritten. */
+var lastRefreshAt=0;
+async function refreshSettings(manual){
+  var now=Date.now();
+  if(!manual&&now-lastRefreshAt<5000)return false;
+  lastRefreshAt=now;
+  try{
+    if(IS_WEB){
+      if(!(window.nkSec&&nkSec.verified()))return false;
+      if(typeof window._nkSyncSettings==="function"){
+        var ok=await window._nkSyncSettings();
+        if(manual)toast(ok?"✓ Taaza settings aa gayi":"Refresh nahi hua — net check karein");
+        if(ok){refreshScreen();refreshStudio();}
+        return !!ok;
+      }
+    }else{
+      if(!window._serverVerified)return false;
+      if(typeof diffSettings==="function"&&diffSettings()){
+        if(manual)toast("Pehle apna change save karein — phir Refresh hoga");
+        return false;
+      }
+      if(typeof loadSettings==="function"){
+        var ok2=await loadSettings();
+        if(manual)toast(ok2?"✓ Taaza settings aa gayi":"Refresh nahi hua — net check karein");
+        if(ok2){refreshScreen();refreshStudio();}
+        return !!ok2;
+      }
+    }
+  }catch(_){}
+  return false;
+}
+api.refresh=function(){return refreshSettings(true)};
+window.nkRefreshSettings=refreshSettings;
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)refreshSettings(false);});
+window.addEventListener("focus",function(){refreshSettings(false)});
+
+/* ---------- secret open-code gate (before reCAPTCHA/OTP) ----------
+   The code value/hash is NEVER in this file: the server checks it
+   (NK_ADMIN_OPEN_CODE). Probe first: if the gate is not set up on the
+   server it answers {ok:true,inactive:true} and the gate is skipped.
+   A 404 (endpoint not deployed yet) also skips, so the owner is never
+   locked out by a half-deployed update. Pass is kept in memory +
+   sessionStorage only — never localStorage. */
+var gatePassed=false,gateToken="",gateBusy=false;
+function gateUrl(){
+  try{ if(IS_WEB&&window.nkApi)return nkApi("/api/admin/open-code"); }catch(_){}
+  try{ if(typeof API_BASE!=="undefined"&&API_BASE)return API_BASE+"/api/admin/open-code"; }catch(_){}
+  return "/api/admin/open-code";
+}
+function gatePass(token){
+  gatePassed=true;gateToken=token||"";
+  try{sessionStorage.setItem("nk_gate_pass","1")}catch(_){}
+  var g=$("nkGate");if(g)g.remove();
+  var boot=$("nkBoot");if(boot)boot.remove();
+}
+function gateForm(msg){
+  var g=$("nkGate");if(!g)return;
+  g.innerHTML='<div style="background:rgba(255,250,240,.97);border:1.5px solid #d9bd78;'+
+   'border-radius:20px;max-width:380px;width:100%;padding:28px 24px;text-align:center;'+
+   'box-shadow:0 24px 60px rgba(30,5,8,.45);color:#2b1a12;box-sizing:border-box">'+
+   '<div style="font-size:34px;color:#b58b3c">✦</div>'+
+   '<div style="font-family:Georgia,serif;font-size:26px;letter-spacing:.14em;color:#5c1016">NAI KALA</div>'+
+   '<div style="font-size:11px;letter-spacing:.3em;color:#8a6a3b;margin:2px 0 18px">ADMIN PORTAL</div>'+
+   '<div style="font-weight:800;font-size:17px">Secret code likhiye</div>'+
+   '<div style="font-size:13px;color:#7a5a44;margin:6px 0 14px">Admin khulne se pehle '+
+   '4-digit ka secret code lagega.</div>'+
+   '<input id="nkGateCode" type="password" inputmode="numeric" autocomplete="off" '+
+   'maxlength="4" placeholder="••••" style="width:100%;box-sizing:border-box;padding:14px;'+
+   'font-size:26px;letter-spacing:14px;text-align:center;border:1.5px solid #d9bd78;'+
+   'border-radius:12px;background:#fff;color:#2b1a12">'+
+   '<div id="nkGateErr" style="min-height:20px;font-size:13.5px;color:#a32;'+
+   'font-weight:700;margin:10px 0">'+esc(msg||"")+'</div>'+
+   '<button id="nkGateBtn" onclick="nkGate.submit()" style="width:100%;padding:14px;'+
+   'border:0;border-radius:12px;background:linear-gradient(135deg,#8c1424,#5c1016);'+
+   'color:#fff7ea;font-size:16px;font-weight:800;cursor:pointer">🔓 Kholein</button></div>';
+  var inp=$("nkGateCode");
+  if(inp){inp.focus();
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")window.nkGate.submit()});}
+}
+async function gatePost(body){
+  var r=await fetch(gateUrl(),{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var j=null;try{j=await r.json()}catch(_){}
+  return {status:r.status,j:j||{}};
+}
+function showGate(){
+  if(gatePassed)return;
+  var old=$("nkGate");if(old)old.remove();
+  var g=document.createElement("div");g.id="nkGate";
+  g.setAttribute("role","dialog");g.setAttribute("aria-label","Secret code");
+  g.style.cssText="position:fixed;inset:0;z-index:99998;display:flex;align-items:center;"+
+   "justify-content:center;padding:18px;box-sizing:border-box;"+
+   "background:radial-gradient(900px 500px at 50% -10%,#7d1a22 0%,#5c1016 45%,#380a0f 100%)";
+  g.innerHTML='<div style="text-align:center;color:#f7e8c8">'+
+   '<div style="font-size:40px;color:#d9bd78">✦</div>'+
+   '<div style="font-family:Georgia,serif;font-size:28px;letter-spacing:.14em">NAI KALA</div>'+
+   '<div style="font-size:11px;letter-spacing:.3em;color:#d9bd78;margin-top:4px">ADMIN PORTAL</div>'+
+   '<div style="margin-top:18px;font-size:14px">Ek pal…</div></div>';
+  document.body.appendChild(g);
+  /* No probe call: on the server an empty code counts as a wrong try
+     toward the 5-try lockout. The form shows at once; if the gate is
+     inactive on the server, any 4-digit code is accepted and skipped. */
+  gateForm("");
+}
+window.nkGate={
+  show:showGate,
+  passed:function(){return gatePassed},
+  token:function(){return gateToken},
+  submit:async function(){
+    if(gateBusy)return;
+    var inp=$("nkGateCode"),code=inp?String(inp.value||"").trim():"";
+    var err=$("nkGateErr"),btn=$("nkGateBtn");
+    if(!/^[0-9]{4}$/.test(code)){
+      if(err)err.textContent="4-digit ka code likhiye";return;}
+    gateBusy=true;if(btn){btn.disabled=true;btn.textContent="Check ho raha hai…"}
+    try{
+      var res=await gatePost({code:code});
+      if(res.status===404||res.j.ok){gateBusy=false;gatePass(res.j.gateToken);return}
+      var msg=res.j.error||res.j.message||"Code galat hai — dobara try karein.";
+      if(res.j.attemptsLeft!=null)msg+=" ("+res.j.attemptsLeft+" try bache hain)";
+      var wait=+res.j.retryInSec||+res.j.retryAfterSec||+res.j.retryAfter||0;
+      if(res.j.lockedUntil){
+        var left=Math.max(0,Math.round((+res.j.lockedUntil-Date.now())/1000));
+        if(left>0)wait=left;
+      }
+      if(wait>0)msg+=" ("+wait+" second rukiye)";
+      gateBusy=false;
+      gateForm(msg);
+      if(wait>0){var b=$("nkGateBtn"),i2=$("nkGateCode");
+        if(b)b.disabled=true;if(i2)i2.disabled=true;
+        setTimeout(function(){if(!gatePassed)gateForm("")},Math.min(wait,300)*1000);}
+    }catch(_){
+      gateBusy=false;
+      gateForm("Server se sampark nahi hua — net check karke dobara try karein.");
+    }
+  },
+  reset:function(){gatePassed=false;gateToken="";
+    try{sessionStorage.removeItem("nk_gate_pass")}catch(_){}}
+};
+
+/* ---------- screen wiring (existing screens untouched otherwise) ---------- */
+if(IS_WEB){
+  var origAdmin=window.admin;
+  window.admin=function(){
+    var t="";try{t=tab}catch(_){}
+    var verified=false;
+    try{verified=!!(window.nkSec&&window.nkSec.verified())}catch(_){}
+    if((t==="bundles"||t==="studio")&&verified){
+      try{ if(typeof body==="function")body("inner"); }catch(_){}
+      var app=$("app");
+      if(app){
+        app.innerHTML='<div class="crumb"><a href="https://nai-kala.vercel.app/" '+
+          'target="_blank" rel="noopener">Site dekhein ↗</a> / Admin</div>'+
+          '<section class="adm"><h2>Admin Portal <small>🔐 OTP Protected</small></h2>'+
+          '<div class="tabs">'+(typeof tabsHTML==="function"?tabsHTML():"")+'</div>'+
+          (t==="studio"?'<div id="nksScreen">'+studioHTML()+'</div>'
+                       :'<div id="nkbScreen">'+screenHTML()+'</div>')+'</section>';
+        return;
+      }
+    }
+    return origAdmin.apply(this,arguments);
+  };
+}else{
+  var origRoute=window.route;
+  if(typeof origRoute==="function"){
+    window.route=function(){
+      var h=(location.hash||"").replace(/^#\//,"");
+      if((h==="bundles"||h==="studio")&&window._serverVerified){
+        try{ if(typeof closeDrawer==="function")closeDrawer();
+             if(typeof renderNav==="function")renderNav(); }catch(_){}
+        var s=$("screen");
+        if(s){s.innerHTML='<div class="wrap">'+
+          (h==="studio"?'<div id="nksScreen">'+studioHTML()+'</div>'
+                       :'<div id="nkbScreen">'+screenHTML()+'</div>')+'</div>';
+          window.scrollTo(0,0);return;}
+      }
+      return origRoute.apply(this,arguments);
+    };
+  }
+  var origViewProducts=window.viewProducts;
+  if(typeof origViewProducts==="function"){
+    window.viewProducts=function(){
+      var h=origViewProducts.apply(this,arguments);
+      var btns='<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">'+
+        '<button class="btn" onclick="nkBundles.openCategory()">＋ Nayi Category</button>'+
+        '<button class="btn outline" onclick="nkBundles.open()">🎁 Bundles / सेट</button>'+
+        '<button class="btn outline" onclick="nkStudio.open()">🎨 Feature Studio</button></div>';
+      return String(h).replace('<div class="wrap">','<div class="wrap">'+btns);
+    };
+  }
+}
+
+/* Top buttons on web Catalogue & Price and on the Full-Control Products
+   screen (both files). Idempotent; only adds buttons, changes nothing else. */
+function injectTopButtons(){
+  try{
+    if(IS_WEB){
+      var t="";try{t=tab}catch(_){}
+      if(t==="catalogue"&&!$("nkbCatTopBtns")){
+        var content=document.querySelector(".adm-content")||document.querySelector("section.adm");
+        var tabs=document.querySelector("section.adm .tabs");
+        if(content&&tabs){
+          var d=document.createElement("div");d.id="nkbCatTopBtns";
+          d.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0";
+          d.innerHTML='<button class="abtn" onclick="nkBundles.gotoWebCategory()">＋ Nayi Category</button>'+
+            '<button class="abtn" onclick="nkBundles.open()">🎁 Bundles / सेट</button>';
+          tabs.parentNode.insertBefore(d,tabs.nextSibling);
+        }
+      }
+    }
+    var fc=document.querySelector(".nkfc");
+    if(fc&&!$("nkbFcTopBtns")){
+      var h1=fc.querySelector("h1");
+      if(h1&&h1.textContent.trim()==="Products"){
+        var d2=document.createElement("div");d2.id="nkbFcTopBtns";
+        d2.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px";
+        d2.innerHTML='<button class="btn" onclick="nkBundles.openCategory()">＋ Nayi Category</button>'+
+          '<button class="btn ghost" onclick="nkBundles.open()">🎁 Bundles / सेट</button>';
+        h1.parentNode.insertBefore(d2,h1.nextSibling);
+      }
+    }
+  }catch(_){}
+}
+/* Red nav strip: paintNav re-renders it on an interval, which used to
+   reset scrollLeft and snap the strip back left while scrolling right.
+   Preserve the user's horizontal position across re-renders; only bring
+   the active item into view (smoothly, once) on a real navigation change. */
+var navScrollLeft=0,navActiveLabel="";
+document.addEventListener("scroll",function(e){
+  try{
+    if(e.target&&e.target.classList&&e.target.classList.contains("nkfc-links"))
+      navScrollLeft=e.target.scrollLeft;
+  }catch(_){}
+},true);
+function preserveNavScroll(){
+  try{
+    var links=document.querySelector("#nkfcNav .nkfc-links");
+    if(!links)return;
+    var active=links.querySelector("button.on");
+    var label=active?active.textContent.trim():"";
+    if(label&&label!==navActiveLabel){
+      var first=!navActiveLabel;
+      navActiveLabel=label;
+      if(!first&&active.scrollIntoView){
+        active.scrollIntoView({behavior:"smooth",inline:"nearest",block:"nearest"});
+        return;
+      }
+    }
+    if(Math.abs(links.scrollLeft-navScrollLeft)>1)
+      links.scrollLeft=navScrollLeft;
+  }catch(_){}
+}
+try{
+  var mo=new MutationObserver(function(){injectTopButtons();preserveNavScroll()});
+  mo.observe(document.body,{childList:true,subtree:true});
+}catch(_){}
+injectTopButtons();preserveNavScroll();
+
+/* App: logout / session expiry re-arms the gate for the next open. */
+if(!IS_WEB&&typeof window.doLogout==="function"){
+  var origLogout=window.doLogout;
+  window.doLogout=function(){
+    var r=origLogout.apply(this,arguments);
+    window.nkGate.reset();
+    setTimeout(showGate,60);
+    return r;
+  };
+}
+/* Gate first, before reCAPTCHA/OTP, on every cold open / Admin load.
+   The branded boot stays behind it until the gate passes. */
+showGate();
+})();
+
 </script>
 </body>
 </html>
