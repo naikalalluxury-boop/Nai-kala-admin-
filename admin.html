@@ -1047,7 +1047,7 @@ window.nkAmountWarn=function(o){try{if(!o||!Array.isArray(o.items)||o.tier==="wh
    concurrent entry keeps its server place and a new local entry appends. */
 window.nkSettingsMerge=(function(){
   var MAPS={prices:1,dp:1,stock:1,itemImg:1,catImg:1,secImg:1,itemDesc:1,
-    itemHidden:1,itemCat:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
+    itemHidden:1,itemCat:1,itemCatByName:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
     ship:1,share:1,sale:1,wh:1,soc:1,gift:1,featureStudio:1};
   function cl(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function plain(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
@@ -2047,7 +2047,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
 
 /* ===== Live Admin Settings Sync: server snapshot required, dirty keys only ===== */
 (function(){
-  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden","itemCat","bundles","bundlesDeleted","featureStudio","wholesaleOn"];
+  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden","itemCat","itemCatByName","bundles","bundlesDeleted","featureStudio","wholesaleOn"];
   var snap=null,loaded=false,fetching=false,pushTimer=null,lastError="";
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function tok(){try{return window.nkAdminToken?window.nkAdminToken():""}catch(_){return ""}}
@@ -3528,7 +3528,7 @@ var KNOWN=[["marbles","Marbles"],["footwear","Footwear"],["merchandise","Merchan
   ["chitra","Chitra"],["bandhu-ai","Bandhu-AI"]];
 var SERVICES=KNOWN.concat([["wholesale","Wholesale"],["nai-ai","Nai AI"],["gift","Gift"]]);
 function ensureA(){
-  ["prices","dp","stock","del","itemDesc","itemHidden","itemCat","sectionState","secOn","extra","itemImg"].forEach(function(k){
+  ["prices","dp","stock","del","itemDesc","itemHidden","itemCat","itemCatByName","sectionState","secOn","extra","itemImg"].forEach(function(k){
     if(!A[k]||typeof A[k]!=="object")A[k]={}});
   if(!A.madd)A.madd={cats:[],items:[]};if(!Array.isArray(A.newSecs))A.newSecs=[];
 }
@@ -3574,7 +3574,7 @@ function catalogue(){
           p=A.prices[key]!=null?+A.prices[key]:(+x.p||0);
           dp=A.dp[key]!=null?+A.dp[key]:(+x.dp||0);if(!(dp>0))dp=p;
         }else{p=+x.p||0;dp=+x.dp||0;if(!(dp>0))dp=p}
-        out.push({key:key,sec:sec.id,secName:sec.name,ci:ci,j:j,cat:(A.itemCat&&A.itemCat[key])||c.name,catRef:c.ref,item:x,
+        out.push({key:key,sec:sec.id,secName:sec.name,ci:ci,j:j,cat:(A.itemCatByName&&A.itemCatByName[x.name])||(A.itemCat&&A.itemCat[key])||c.name,catRef:c.ref,item:x,
           orig:!!w.orig,name:String(x.name||"Bina naam"),mrp:p,price:Math.min(dp||p,p||dp),
           desc:A.itemDesc[key]!=null?A.itemDesc[key]:(x.desc||""),
           stock:A.stock[key]==null?"":A.stock[key],hidden:A.itemHidden[key]===true,
@@ -7934,6 +7934,9 @@ function nkAllCatNames(){
     if(c&&c.name&&!seen[c.name]){seen[c.name]=1;names.push(c.name)}});
   (((typeof A!=="undefined"&&A.madd&&A.madd.cats)||[])).forEach(function(c){
     if(c&&c.name&&!seen[c.name]){seen[c.name]=1;names.push(c.name)}});
+  [A.itemCat,A.itemCatByName].forEach(function(m){
+    Object.keys(m||{}).forEach(function(k){
+      if(m[k]&&!seen[m[k]]){seen[m[k]]=1;names.push(m[k])}});});
   return names;
 }
 function nkCatCi(name){
@@ -7968,13 +7971,12 @@ function nkSaveAll(){
 /* keys: FC catalogue keys "ci-j" (marbles). madd item pehchan naam se hoti hai
    kyunki catalogue position badal sakti hai; original item itemCat override. */
 function nkShiftApply(keys,targetName){
-  A.itemCat=A.itemCat||{};A.madd=A.madd||{cats:[],items:[]};
+  A.itemCat=A.itemCat||{};A.itemCatByName=A.itemCatByName||{};
+  A.madd=A.madd||{cats:[],items:[]};
   A.madd.cats=A.madd.cats||[];A.madd.items=A.madd.items||[];
   var ci=nkCatCi(targetName);
-  if(ci<0){A.madd.cats.push({name:targetName,desc:"",img:"",items:[]});
-    ci=nkCatCi(targetName);}
   var cat=(window.nkFC&&nkFC._test&&nkFC._test.catalogue)?nkFC._test.catalogue():[];
-  var moved=0,skipped=[];
+  var moved=0,skipped=[],checks=[];
   keys.forEach(function(key){
     var p=cat.filter(function(x){return x.key===key})[0];
     if(!p){skipped.push(key);return}
@@ -7983,17 +7985,57 @@ function nkShiftApply(keys,targetName){
     A.madd.items.forEach(function(m,mi){
       if(m.item&&String(m.item.name)===String(p.name))maddIdx=mi});
     if(maddIdx>=0&&!p.orig){
-      A.madd.items[maddIdx].ci=ci;
+      /* madd item: poora madd (photo samet ~650KB) bhejne ke bajaye
+         chhota naam-override bhejo — phone par save fail nahi hoga.
+         Apni asli category me wapas bheja to override hata do. */
+      var home=nkAllCatNames()[A.madd.items[maddIdx].ci];
+      if(home===targetName)delete A.itemCatByName[p.name];
+      else A.itemCatByName[p.name]=targetName;
       delete A.itemCat[key];
+      checks.push({key:key,name:p.name,byName:home!==targetName});
     }else{
       A.itemCat[key]=targetName;
+      checks.push({key:key,name:p.name,byName:false});
     }
     moved++;
   });
   if(moved)nkSaveAll();
-  return {moved:moved,skipped:skipped,ci:ci};
+  return {moved:moved,skipped:skipped,ci:ci,checks:checks};
 }
 window.nkShiftApply=nkShiftApply;
+/* Shift save verify: server par sach me gaya ya nahi, check karke hi
+   success bolo. Fail ho to honest error + dobara try button. */
+window.nkShiftVerify=function(checks,target,attempt){
+  attempt=attempt||0;
+  var base=(window.NK_API_BASE||"https://nai-kala-v-10-ap23.onrender.com");
+  function done(ok){
+    if(ok){say("✓ "+checks.length+" product \u201c"+target+"\u201d me shift ho gaya — server par save confirm, website par dikhega");return}
+    var old=document.getElementById("nkShiftFail");if(old)old.remove();
+    var d=document.createElement("div");d.id="nkShiftFail";
+    d.style.cssText="position:fixed;inset:0;z-index:100002;background:rgba(20,6,8,.72);padding:14px 10px;box-sizing:border-box";
+    d.innerHTML='<div style="background:#fffaf0;border:1px solid #b58b3c;border-radius:16px;max-width:520px;margin:40px auto;padding:16px;font-family:system-ui,sans-serif;color:#211715">'
+      +'<h3 style="margin:0 0 6px">⚠ Shift server par save nahi hua</h3>'
+      +'<p style="font-size:14px;margin:0 0 12px">Product app me \u201c'+esc2(target)+'\u201d me dikh raha hai, lekin server tak save nahi gaya, isliye website par nahi dikhega. Internet check karke dobara try karein.</p>'
+      +'<button type="button" id="nkShiftRetry" style="background:#5c1016;color:#f7e8c8;border:0;border-radius:12px;padding:12px 18px;font-weight:600;margin-right:8px">Dobara save karein</button>'
+      +'<button type="button" id="nkShiftFailClose" style="background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px">Band karein</button></div>';
+    document.body.appendChild(d);
+    d.querySelector("#nkShiftRetry").onclick=function(){d.remove();nkSaveAll();window.nkShiftVerify(checks,target,0)};
+    d.querySelector("#nkShiftFailClose").onclick=function(){d.remove()};
+  }
+  fetch(base+"/api/settings",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+    var s=(j&&j.settings)||{};
+    var ok=checks.every(function(c){
+      return c.byName ? (s.itemCatByName&&s.itemCatByName[c.name]===target)
+                      : (s.itemCat&&s.itemCat[c.key]===target);});
+    if(ok)return done(true);
+    if(attempt<7)return setTimeout(function(){window.nkShiftVerify(checks,target,attempt+1)},2500);
+    done(false);
+  }).catch(function(){
+    if(attempt<7)return setTimeout(function(){window.nkShiftVerify(checks,target,attempt+1)},2500);
+    done(false);
+  });
+};
+
 window.__nkShiftSel=window.__nkShiftSel||{};
 window.nkShiftPick=function(key,on){
   if(on)window.__nkShiftSel[key]=1;else delete window.__nkShiftSel[key];
@@ -8035,8 +8077,10 @@ window.nkShiftOpen=function(keys){
     var r=nkShiftApply(keys,target);
     d.remove();
     window.__nkShiftSel={};
-    say(r.moved?("✓ "+r.moved+" product “"+target+"” me shift ho gaya — save ho raha hai, website par dikhega")
+    say(r.moved?("⇄ "+r.moved+" product “"+target+"” me shift — server par save ho raha hai…")
       :"Kuch shift nahi hua — product pehle se usi category me hai");
+    if(r.moved&&r.checks&&r.checks.length&&window.nkShiftVerify)
+      setTimeout(function(){window.nkShiftVerify(r.checks,target,0)},1200);
     try{if(window.nkFC&&nkFC.open)nkFC.open("products")}catch(_){}
     try{if(typeof render==="function")render(true)}catch(_){}
     try{if(typeof admin==="function")admin()}catch(_){}
