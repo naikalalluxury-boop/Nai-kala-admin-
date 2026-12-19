@@ -1047,7 +1047,7 @@ window.nkAmountWarn=function(o){try{if(!o||!Array.isArray(o.items)||o.tier==="wh
    concurrent entry keeps its server place and a new local entry appends. */
 window.nkSettingsMerge=(function(){
   var MAPS={prices:1,dp:1,stock:1,itemImg:1,catImg:1,secImg:1,itemDesc:1,
-    itemHidden:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
+    itemHidden:1,itemCat:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
     ship:1,share:1,sale:1,wh:1,soc:1,gift:1,featureStudio:1};
   function cl(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function plain(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
@@ -1167,8 +1167,8 @@ function adminMid(){if(["orders","coupons","source","music"].includes(tab)){admi
 body("inner");let h="";
 if(tab=="catalogue"){const cs=catsOf(selS);if(selC>=cs.length)selC=0;
 h='<label>Section<select onchange="selS=this.value;selC=0;admin()">'+D.secs.map(s=>`<option value="${e(s[0])}"${s[0]==selS?" selected":""}>${e(s[1])}</option>`).join("")+"</select></label>"+(cs.length?'<label>Category<select onchange="selC=+this.value;admin()">'+cs.map((c,i)=>`<option value="${i}"${i==selC?" selected":""}>${e(c.name)}</option>`).join("")+"</select></label>" + '<button class="abtn s" style="background:#8b2b2b" onclick="delCat()">\u{1F5D1} Category delete</button>':'<p class="am">Is section mein abhi koi category nahi — neeche add kijiye.</p>');
-if(cs.length){h+=shipCardHTML()+`<p class="am">Real price = MRP (customer ko kata hua dikhega) · Discounted = selling price (customer yahi pay karega).</p><div class="ac row"><span>Poori category par discount %</span><input id="bulk" type="number" min="0" max="90" placeholder="%"><button class="abtn s" onclick="bulkD()">Apply</button><button class="abtn s" style="background:#8b2b2b" onclick="resetD()">Reset</button></div><div class="ac row"><span>Category photo: ${cs[selC].img?`<img src="${nkImg(cs[selC].img)}" style="max-width:80px;max-height:80px;object-fit:cover">`:'<span class="nph">✧</span>'}</span><label class="fbtn">📷 Category photo badlo<input type="file" accept="image/*" style="display:none" onchange="catPhoto(this)"></label></div><button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+cs[selC].items.map((x,j)=>{if(selS=="marbles"&&A.del&&A.del[selC+"-"+j])return "";return `<div class="ac"><div class="irow">${x.img?`<img src="${nkImg(x.img)}">`:'<span class="nph">✧</span>'}<b>${e(x.name)}</b></div>Real price ₹ <input type="number" min="0" style="width:90px" value="${x.p}" onchange="setPD(${j},'p',this.value)"> Discounted ₹ <input type="number" min="0" style="width:90px" value="${x.dp||""}" placeholder="—" onchange="setPD(${j},'dp',this.value)"> Stock <input type="number" min="0" style="width:70px" value="${stockVal(selS,selC,j)}" placeholder="—" onchange="setStock(${j},this.value)" title="0 = Out of Stock · khali = In Stock"> ${stockBadgeAdmin(selS,selC,j)}<br>Customer ko dikhega: ${priceHTML(selS,selC,j)}<label class="fbtn">📷 Photo badlo<input type="file" accept="image/*" style="display:none" onchange="itemPhoto(${j},this)"></label>${`<button class="abtn s" style="background:#8b2b2b" onclick="delItem(${j})">Delete</button>`}</div>`}).join("")+deletedHTML()+`<button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+bulkAddHTML();
-if(showAdd)h+=`<div class="ac"><b>Naya item (${e(cs[selC].name)} mein)</b><label>Naam<input id="ni"></label><label>Real price ₹<input id="np" type="number"></label><label>Discounted price ₹ (optional)<input id="nd" type="number"></label><label>Description<input id="ns"></label><label class="fbtn">📷 Photo chuniye<input type="file" accept="image/*" style="display:none" onchange="nkAwNewPhoto(this)"></label><img id="npv" style="display:none;max-width:140px"><button class="abtn" onclick="saveNewItem()">Save item</button></div>`}
+if(cs.length){h+=shipCardHTML()+`<p class="am">Real price = MRP (customer ko kata hua dikhega) · Discounted = selling price (customer yahi pay karega).</p><div class="ac row"><span>Poori category par discount %</span><input id="bulk" type="number" min="0" max="90" placeholder="%"><button class="abtn s" onclick="bulkD()">Apply</button><button class="abtn s" style="background:#8b2b2b" onclick="resetD()">Reset</button></div><div class="ac row"><span>Category photo: ${cs[selC].img?`<img src="${nkImg(cs[selC].img)}" style="max-width:80px;max-height:80px;object-fit:cover">`:'<span class="nph">✧</span>'}</span><label class="fbtn">📷 Category photo badlo<input type="file" accept="image/*" style="display:none" onchange="catPhoto(this)"></label></div><button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+cs[selC].items.map((x,j)=>{if(selS=="marbles"&&A.del&&A.del[selC+"-"+j])return "";return `<div class="ac"><div class="irow">${x.img?`<img src="${nkImg(x.img)}">`:'<span class="nph">✧</span>'}<b>${e(x.name)}</b></div>Real price ₹ <input type="number" min="0" style="width:90px" value="${x.p}" onchange="setPD(${j},'p',this.value)"> Discounted ₹ <input type="number" min="0" style="width:90px" value="${x.dp||""}" placeholder="—" onchange="setPD(${j},'dp',this.value)"> Stock <input type="number" min="0" style="width:70px" value="${stockVal(selS,selC,j)}" placeholder="—" onchange="setStock(${j},this.value)" title="0 = Out of Stock · khali = In Stock"> ${stockBadgeAdmin(selS,selC,j)}<br>Customer ko dikhega: ${priceHTML(selS,selC,j)}<label class="fbtn">📷 Photo badlo<input type="file" accept="image/*" style="display:none" onchange="itemPhoto(${j},this)"></label>${selS==="marbles"?`<button class="abtn s" onclick="nkShiftOpen('${selC}-${j}')">⇄ Shift to this category…</button>`:""}${`<button class="abtn s" style="background:#8b2b2b" onclick="delItem(${j})">Delete</button>`}</div>`}).join("")+deletedHTML()+`<button class="abtn" onclick="showAdd=!showAdd;newPhoto='';admin()">➕ Add new item</button>`+bulkAddHTML();
+if(showAdd)h+=`<div class="ac"><b>Naya item (${e(cs[selC].name)} mein)</b><label>Naam<input id="ni"></label><label>Real price ₹<input id="np" type="number"></label><label>Discounted price ₹ (optional)<input id="nd" type="number"></label><label>Description (lamba likh sakte hain)<textarea id="ns" rows="4" maxlength="1000" oninput="nkDescCount('ns')"></textarea></label><div class="am" id="nsCount"></div><button type="button" class="abtn" onclick="nkDescFill('ns',document.getElementById('ni').value,cs[selC].name)">✨ AI se description banayein</button><label class="fbtn">📷 Photo chuniye<input type="file" accept="image/*" style="display:none" onchange="nkAwNewPhoto(this)"></label><img id="npv" style="display:none;max-width:140px"><button class="abtn" onclick="saveNewItem()">Save item</button></div>`}
 h+=`<div class="ac" id="nkNewCatForm"><b>Nayi category (is section mein)</b><label>Naam<input id="nc"></label><label>Description<input id="ncd"></label><label class="fbtn">📷 Category photo<input type="file" accept="image/*" style="display:none" onchange="nkBundles.webCatPhoto(this)"></label><button class="abtn" onclick="addCat()">+ Add category</button></div>`}
 if(tab=="sections")h='<div class="ac"><b>Nayi section banaiye</b><label>Naam<input id="sn" placeholder="e.g. Nai Kala – Jewellery"></label><label>Chhoti line<input id="ss"></label><label>Icon (emoji)<input id="si" value="✦" maxlength="2"></label><button class="abtn" onclick="addSec()">+ Add section</button></div><p class="am">Service OFF ho to section khulega hi nahi — customer ko sirf "Coming soon" dikhega. Marbles ON hai, baaki sections abhi OFF hain — jab service shuru ho, yahan se ON kar dijiye.</p>'+D.secs.map(s=>`<div class="ac row"><span>${e(s[3])} ${e(s[1])}<br><small>${catsOf(s[0]).length} categories</small></span><button class="abtn s" style="background:${secOnOf(s[0])?"#1a7f4b":"#8b2b2b"}" onclick="A.secOn=A.secOn||{};A.secOn[decodeURIComponent('${nkH(s[0])}')]=!secOnOf(decodeURIComponent('${nkH(s[0])}'));save();buildMenu();admin()">Service ${secOnOf(s[0])?"ON":"OFF"}</button>${A.newSecs.some(x=>x[0]===s[0])?`<button class="abtn s" style="background:#8b2b2b" onclick="delSec(decodeURIComponent('${nkH(s[0])}'))">Delete</button>`:""}</div>`).join("")+'<p class="am">Section banane ke baad Catalogue tab mein usme categories aur items add kijiye.</p>'+secPhotosHTML();
 if(tab=="payments")h='<p class="am">ON/OFF dabaiye. OFF karne par customer ko aapki likhi line dikhegi.</p>'+A.pay.map((m,i)=>`<div class="ac"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><b>${e(m.name)}</b><button class="abtn s" style="background:${m.on?"#1a7f4b":"#8b2b2b"}" onclick="A.pay[${i}].on=!A.pay[${i}].on;save();admin()">${m.on?"ON":"OFF"}</button></div><label>Off hone par message<input value="${e(m.off)}" onchange="A.pay[${i}].off=this.value;save()"></label>${m.id.startsWith("c_")?`<label>Instructions customer ko<input value="${e(m.info||"")}" onchange="A.pay[${i}].info=this.value;save()"></label><button class="abtn s" style="background:#8b2b2b" onclick="A.pay.splice(${i},1);save();admin()">Delete option</button>`:""}${m.id=="razorpay"?`<label>Razorpay payment link (customer isi se pay karega)<input value="${e(m.link||"")}" placeholder="https://razorpay.com/..." onchange="nkSetPayLink(${i},this)"></label><p class="am">Link tabhi kaam karega jab Razorpay ON ho. Link khali hai to checkout par "details set nahi kiye" dikhega aur payment nahi hogi.</p>`:""}</div>`).join("")+`<div class="ac"><b>UPI ID</b> (QR Contact & Social tab mein)<input value="${e(A.acct.upi)}" onchange="nkSetUpi(this)"><b>Bank details</b>${[["holder","Account holder"],["bank","Bank name"],["acc","Account number"],["ifsc","IFSC"]].map(f=>`<label>${f[1]}<input value="${e(A.bank[f[0]])}" onchange="nkSetBank('${f[0]}',this)"></label>`).join("")}</div><div class="ac"><b>Naya payment option</b><label>Naam<input id="pn" placeholder="e.g. Pay at store"></label><label>Customer ko instructions<input id="pi"></label><button class="abtn" onclick="addPay()">+ Add option</button></div>`;
@@ -1214,7 +1214,7 @@ function saveShip(){var f=Math.max(0,+$("shipFee").value||0),th=Math.max(1,+$("s
 function bulkAddHTML(){return `<button class="abtn s" onclick="bulkShow=!bulkShow;admin()">📋 Bulk add</button>`+(bulkShow?`<div class="ac"><b>Bulk add — ${e(catsOf(selS)[selC].name)} mein</b><small>Ek line mein ek product — format: <b>Naam | Selling price ₹ | MRP ₹ (optional)</b><br>Jaise:<br>Red Apple | 349 | 399<br>Green Apple | 299</small><textarea id="bulkTxt" rows="6" placeholder="Naam | Selling price | MRP"></textarea><button class="abtn" onclick="bulkAddItems()">✓ Sab add karein</button></div>`:"")}
 function bulkAddItems(){var txt=($("bulkTxt").value||"");var lines=txt.split("\n");var added=0,skip=[];lines.forEach(function(ln){var p=ln.split("|").map(function(x){return (x||"").trim()});if(!p[0])return;var nm=p[0],dp=+p[1]||0,mrp=+p[2]||0;if(!(dp>0)){skip.push(nm+" (price nahi)");return}if(!mrp)mrp=dp;var it={name:nm,desc:"",img:"",p:mrp,dp:dp,multi:false,add:1};catsOf(selS)[selC].items.push(it);if(selS=="marbles"){if(selC<D.cats.length&&!A.madd.cats.includes(D.cats[selC]))A.madd.items.push({ci:selC,item:it})}added++});if(!added){toast2("Koi valid line nahi mili — format: Naam | Price | MRP");return}save();toast2(added+" item add ho gaye ✓"+(skip.length?" · skip: "+skip.join(", "):""));bulkShow=false;admin()}
 function saveNewItem(){const n=$("ni").value.trim(),p=+$("np").value,dd=+$("nd").value||0;if(!n||!(p>0))return toast2("Naam aur real price daaliye");const it={name:n,desc:$("ns").value,img:newPhoto,p,dp:dd,multi:false,add:1};catsOf(selS)[selC].items.push(it);if(selS=="marbles"){if(selC<D.cats.length&&!A.madd.cats.includes(D.cats[selC]))A.madd.items.push({ci:selC,item:it})}showAdd=false;newPhoto="";save();toast2("Item add ho gaya ✓");admin()}
-function addCat(){const n=$("nc").value.trim();if(!n)return toast2("Category ka naam likhiye");if(catsOf(selS).some(c=>String(c.name).trim().toLowerCase()===n.toLowerCase()))return toast2("Is section me ye category pehle se hai — doosra naam likhiye");const c={name:n,desc:(($("ncd")||{}).value||""),img:newCatPhoto,items:[]};catsOf(selS).push(c);if(selS=="marbles")A.madd.cats.push(c);selC=catsOf(selS).length-1;newCatPhoto="";save();toast2("Category add ho gayi ✓");admin()}
+function addCat(){const n=$("nc").value.trim();if(!n)return toast2("Category ka naam likhiye");const _sim=window.nkCatSimilar&&nkCatSimilar(n,catsOf(selS).map(c=>c.name));if(_sim&&!confirm("Ye naam purani category \""+_sim+"\" se bahut milta hai.\n\nAlag category banane se item alag jagah chale jayenge.\n\nOK = phir bhi nayi category banayein\nCancel = purani \""+_sim+"\" hi use karunga"))return toast2("Category nahi bani — \""+_sim+"\" category chunein");if(catsOf(selS).some(c=>String(c.name).trim().toLowerCase()===n.toLowerCase()))return toast2("Is section me ye category pehle se hai — doosra naam likhiye");const c={name:n,desc:(($("ncd")||{}).value||""),img:newCatPhoto,items:[]};catsOf(selS).push(c);if(selS=="marbles")A.madd.cats.push(c);selC=catsOf(selS).length-1;newCatPhoto="";save();toast2("Category add ho gayi ✓");admin()}
 function addSec(){const n=$("sn").value.trim();if(!n)return toast2("Section ka naam likhiye");const id=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"sec"+Date.now();if(D.secs.some(s=>s[0]==id))return toast2("Ye section pehle se hai");const s=[id,n,$("ss").value||"",$("si").value||"✦"];s.nw=1;D.secs.push(s);A.newSecs.push(s);A.extra[id]=[];A.secOn=A.secOn||{};A.secOn[id]=false;selS=id;selC=0;save();toast2("Section add ho gaya ✓");admin()}
 function delSec(id){toast2("Section Full Control se Hidden karein")}
 function delCat(){toast2("Category delete Full Control se surakshit tombstone se hota hai")}
@@ -1246,7 +1246,7 @@ function secImgOf(k){if(A.secImg&&A.secImg[k])return A.secImg[k];if(SEC_IMG[k])r
 function applySecImgs(){["kaarigari","contact"].forEach(k=>{const im=document.getElementById(k+"Img");if(!im)return;if(!SEC_IMG_STATIC[k])SEC_IMG_STATIC[k]=im.src;im.src=secImgOf(k)})}
 function secPhotoPick(k,input){readSecImg(input.files[0],d=>{if(!d)return;A.secImg=A.secImg||{};A.secImg[k]=d;save();applySecImgs();toast2("Photo badal di ✓");admin()})}
 function secPhotoReset(k){if(A.secImg)delete A.secImg[k];save();applySecImgs();toast2("Default photo wapas aa gayi ✓");admin()}
-function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.src=String(r.result)};r.readAsDataURL(file)}
+function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.82))};im.src=String(r.result)};r.readAsDataURL(file)}
 function readSecImg(file,cb){if(!file||!file.type||file.type.indexOf("image/")!==0)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};im.src=String(r.result)};r.readAsDataURL(file)}
 function saveAcct(){document.querySelectorAll("[data-a]").forEach(i=>A.acct[i.dataset.a]=i.value);document.querySelectorAll("[data-s]").forEach(i=>A.soc[i.dataset.s]=i.value.trim());var _sb=$("shareBase"),_sm=$("shareMsg");if(_sb||_sm){A.share={base:((_sb&&_sb.value)||"").trim()||"https://naikala.new.tg/",msg:((_sm&&_sm.value)||"").trim()||"Check out this {name} from Nai Kala!"}};save();applyAcct();toast2("Details saved")}
 function applyAcct(){const a=A.acct,em=a.email;document.querySelectorAll('.ann a[href^="mailto"]').forEach(l=>{l.href="mailto:"+em;l.textContent=em});const c=$("callBtn");if(c){c.href="mailto:"+em;c.textContent="Email "+em}const w=$("waBtn");if(w){w.href="https://wa.me/"+String(a.wa||"").replace(/\D/g,"");w.target="_blank"}
@@ -2047,7 +2047,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
 
 /* ===== Live Admin Settings Sync: server snapshot required, dirty keys only ===== */
 (function(){
-  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden","bundles","bundlesDeleted","featureStudio","wholesaleOn"];
+  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden","itemCat","bundles","bundlesDeleted","featureStudio","wholesaleOn"];
   var snap=null,loaded=false,fetching=false,pushTimer=null,lastError="";
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function tok(){try{return window.nkAdminToken?window.nkAdminToken():""}catch(_){return ""}}
@@ -2768,7 +2768,7 @@ window.bulkAddItems=function(){
   if(!added){toast2("Koi valid line nahi — "+(skip.join(", ")||"format: Naam | Price | MRP"));return}
   save();bulkShow=false;toast2(added+" item add ho gaye ✓"+(skip.length?" · skip: "+skip.join(", "):""));admin();
 };
-window.addCat=function(){var n=$("nc").value.trim();if(!n)return toast2("Category ka naam likhiye");if(dupName(catsOf(selS),n))return toast2("Ye category pehle se hai");var c={name:n,desc:(($("ncd")||{}).value||""),img:newCatPhoto,items:[]};catsOf(selS).push(c);if(selS==="marbles")A.madd.cats.push(c);selC=catsOf(selS).length-1;newCatPhoto="";save();toast2("Category add ho gayi ✓");admin()};
+window.addCat=function(){var n=$("nc").value.trim();if(!n)return toast2("Category ka naam likhiye");if(dupName(catsOf(selS),n))return toast2("Ye category pehle se hai — product add karte time wahi chunein");var _sim=window.nkCatSimilar?window.nkCatSimilar(n,catsOf(selS).map(function(c){return c.name})):"";if(_sim&&!confirm("Ye naam purani category \""+_sim+"\" se bahut milta hai. Alag category banane se item alag jagah chale jayenge.\n\nOK = phir bhi nayi banayein\nCancel = purani \""+_sim+"\" hi use karunga"))return toast2("Category nahi bani — \""+_sim+"\" category chunein");var c={name:n,desc:(($("ncd")||{}).value||""),img:newCatPhoto,items:[]};catsOf(selS).push(c);if(selS==="marbles")A.madd.cats.push(c);selC=catsOf(selS).length-1;newCatPhoto="";save();toast2("Category add ho gayi ✓");admin()};
 window.delCat=function(){toast2("Category delete Full Control se surakshit tombstone se hota hai")};
 window.addSec=function(){var n=$("sn").value.trim();if(!n)return toast2("Section ka naam likhiye");var id=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"sec"+Date.now();if(D.secs.some(function(s){return s[0]===id||String(s[1]).trim().toLowerCase()===n.toLowerCase()}))return toast2("Ye section pehle se hai");var s=[id,n,$("ss").value||"",$("si").value||"✦"];D.secs.push(s);A.newSecs.push(s);A.extra[id]=[];A.secOn=A.secOn||{};A.secOn[id]=false;selS=id;selC=0;save();toast2("Section add ho gaya ✓");admin()};
 window.readImg=function(file,cb){nkReadImage(file,420,700000,cb)};
@@ -3077,7 +3077,17 @@ async function rawReq(path,body){
   var h={"x-admin-token":tokH()};
   var opts={headers:h,cache:"no-store"};
   if(body!==undefined){opts.method="POST";h["Content-Type"]="application/json";opts.body=JSON.stringify(body)}
-  var r=await fetch(apiUrl(path),opts);
+  var _ctl=("AbortController" in window)?new AbortController():null;
+  var _ms=path.indexOf("video")>=0?180000:
+    (path.indexOf("media")>=0?90000:45000);
+  var _to=_ctl?setTimeout(function(){_ctl.abort()},_ms):null;
+  if(_ctl)opts.signal=_ctl.signal;
+  var r;
+  try{r=await fetch(apiUrl(path),opts)}
+  catch(_e){if(_to)clearTimeout(_to);
+    return {status:0,data:{ok:false,error:"Server se jawab nahi aaya — "+
+      "internet check karke dobara try karein."}}}
+  if(_to)clearTimeout(_to);
   var d=null;try{d=await r.json()}catch(_){}
   return {status:r.status,data:d};
 }
@@ -3376,9 +3386,16 @@ async function req(path,body){
     var r;
     if(body!==undefined&&window.nkHarden&&window.nkHarden.send)r=await window.nkHarden.send(path,body);
     else{
-      var x=await fetch(base()+path,{method:body!==undefined?"POST":"GET",cache:"no-store",
+      var _c2=("AbortController" in window)?new AbortController():null;
+      var _m2=path.indexOf("video")>=0?180000:
+        (path.indexOf("media")>=0?90000:45000);
+      var _t2=_c2?setTimeout(function(){_c2.abort()},_m2):null;
+      var x;
+      try{x=await fetch(base()+path,{method:body!==undefined?"POST":"GET",cache:"no-store",
         headers:Object.assign({"x-admin-token":tok()},body!==undefined?{"Content-Type":"application/json"}:{}),
-        body:body!==undefined?JSON.stringify(body):undefined});
+        signal:_c2?_c2.signal:undefined,
+        body:body!==undefined?JSON.stringify(body):undefined})}
+      finally{if(_t2)clearTimeout(_t2)}
       var d=null;try{d=await x.json()}catch(_){}
       r={status:x.status,data:d};
     }
@@ -3511,7 +3528,7 @@ var KNOWN=[["marbles","Marbles"],["footwear","Footwear"],["merchandise","Merchan
   ["chitra","Chitra"],["bandhu-ai","Bandhu-AI"]];
 var SERVICES=KNOWN.concat([["wholesale","Wholesale"],["nai-ai","Nai AI"],["gift","Gift"]]);
 function ensureA(){
-  ["prices","dp","stock","del","itemDesc","itemHidden","sectionState","secOn","extra","itemImg"].forEach(function(k){
+  ["prices","dp","stock","del","itemDesc","itemHidden","itemCat","sectionState","secOn","extra","itemImg"].forEach(function(k){
     if(!A[k]||typeof A[k]!=="object")A[k]={}});
   if(!A.madd)A.madd={cats:[],items:[]};if(!Array.isArray(A.newSecs))A.newSecs=[];
 }
@@ -3528,21 +3545,20 @@ function catsFor(sec){
   if(sec!=="marbles")return (Array.isArray(A.extra[sec])?A.extra[sec]:[]).map(function(c){
     return {name:c.name||"",desc:c.desc||"",img:c.img||"",ref:c,items:(c.items||[]).map(function(x){
       return {item:x,orig:false}})}});
-  if(ISWEB)return (D.cats||[]).map(function(c){return {name:c.name||"",desc:c.desc||"",img:c.img||"",ref:c,
-    items:(c.items||[]).map(function(x){return {item:x,orig:!!x.orig}})}});
+  /* web + app: ek hi merge */
   /* App D is the original catalogue; mirror the customer merge exactly:
      added items append to their category (same name skipped), then added
      categories append (same category name skipped). References are kept. */
   var cats=(D.cats||[]).map(function(c){return {name:c.name||"",desc:c.desc||"",img:c.img||"",ref:c,
-    items:(c.items||[]).map(function(x){return {item:x,orig:true}})}});
-  (A.madd.items||[]).forEach(function(m){
-    var c=cats[+m.ci];if(!c||!m.item)return;
-    if(c.items.some(function(x){return String(x.item.name)===String(m.item.name)}))return;
-    c.items.push({item:m.item,orig:false})});
+    items:(c.items||[]).map(function(x){return {item:x,orig:ISWEB?!!x.orig:true}})}});
   (A.madd.cats||[]).forEach(function(c){
     if(cats.some(function(x){return x.name===c.name}))return;
     cats.push({name:c.name||"",desc:c.desc||"",img:c.img||"",ref:c,
       items:(c.items||[]).map(function(x){return {item:x,orig:false}})})});
+  (A.madd.items||[]).forEach(function(m){
+    var c=cats[+m.ci];if(!c||!m.item)return;
+    if(c.items.some(function(x){return String(x.item.name)===String(m.item.name)}))return;
+    c.items.push({item:m.item,orig:false})});
   return cats;
 }
 function keyOf(sec,ci,j){return sec==="marbles"?ci+"-"+j:sec+"|"+ci+"-"+j}
@@ -3558,7 +3574,7 @@ function catalogue(){
           p=A.prices[key]!=null?+A.prices[key]:(+x.p||0);
           dp=A.dp[key]!=null?+A.dp[key]:(+x.dp||0);if(!(dp>0))dp=p;
         }else{p=+x.p||0;dp=+x.dp||0;if(!(dp>0))dp=p}
-        out.push({key:key,sec:sec.id,secName:sec.name,ci:ci,j:j,cat:c.name,catRef:c.ref,item:x,
+        out.push({key:key,sec:sec.id,secName:sec.name,ci:ci,j:j,cat:(A.itemCat&&A.itemCat[key])||c.name,catRef:c.ref,item:x,
           orig:!!w.orig,name:String(x.name||"Bina naam"),mrp:p,price:Math.min(dp||p,p||dp),
           desc:A.itemDesc[key]!=null?A.itemDesc[key]:(x.desc||""),
           stock:A.stock[key]==null?"":A.stock[key],hidden:A.itemHidden[key]===true,
@@ -3723,11 +3739,15 @@ async function viewDashboard(){
 
 /* ---------------- products ---------------- */
 function thumb(p){
+  var ms=(S.media||[]).filter(function(m){return m.kind==="photo"&&m.productKey===p.key&&m.visible!==false})
+    .sort(function(a,b){return (b.main?1:0)-(a.main?1:0)||(a.order-b.order)||(a.createdAt-b.createdAt)});
+  if(ms.length)return '<img class="thumb" alt="" data-nk-media="'+esc(ms[0].id)+'">';
   return p.img&&/^data:image\/(png|jpe?g|webp|gif);base64,/.test(p.img)?
     '<img class="thumb" alt="" src="'+esc(p.img)+'">':'<span class="thumb noimg" aria-hidden="true">✦</span>';
 }
 async function viewProducts(force){
   loading("Products");
+  await loadMedia(true);
   var r=await loadDeleted(true);if(S.view!=="products")return;
   if(!okData(r))return failView("Products",r,"products");
   renderProducts();
@@ -3737,6 +3757,7 @@ function renderProducts(){
   var qv=S.prodQ.toLowerCase().trim();
   var rows=all.filter(function(p){return (S.prodSec==="all"||p.sec===S.prodSec)&&
     (!qv||(p.name+" "+p.cat+" "+p.key).toLowerCase().indexOf(qv)>=0)});
+  setTimeout(function(){try{hydrateMedia()}catch(_){}},60);
   container().innerHTML=shell("Products",
     "Har original aur Admin-added product ka price, stock, photo, video aur delete yahan hai.",
     '<section class="card"><div class="row"><div class="grow"><label for="nkfcProdQ">Product dhundein</label>'+
@@ -3745,6 +3766,7 @@ function renderProducts(){
     '<select id="nkfcProdSec" onchange="nkFC.prodSection(this.value)"><option value="all">Saare sections</option>'+
     sectionList().map(function(s){return '<option value="'+esc(s.id)+'"'+(S.prodSec===s.id?" selected":"")+">"+
       esc(s.name)+"</option>"}).join("")+'</select></div></div><div class="row" style="margin-top:12px">'+
+    '<button class="btn ghost" id="nkShiftBar" onclick="nkShiftOpen()">⇄ Product shift karein</button>'+
     '<button class="btn ghost" onclick="nkFC.open(\'deleted\')">Deleted / Restore ('+(S.deleted||[]).length+")</button>"+
     '<button class="btn ghost" onclick="nkFC.classic('+(ISWEB?"'catalogue'":"'products'")+')">Naya item / category</button>'+
     '</div></section><div id="nkfcProdRows">'+productRows(rows)+"</div>");
@@ -3758,7 +3780,11 @@ function productRows(rows){
       '<div class="mut small">'+esc(p.secName)+" · "+esc(p.cat)+" · "+esc(p.key)+"</div>"+
       "<p><b>"+money(p.price)+"</b>"+(p.mrp>p.price?' <s class="mut">'+money(p.mrp)+"</s>":"")+
       ' <span class="mut small">'+(p.stock===""?"Stock: in stock":"Stock: "+esc(p.stock))+"</span></p>"+
+      '<div class="row"><label class="check" style="margin:0"><input type="checkbox" '+
+      ((window.__nkShiftSel&&window.__nkShiftSel[p.key])?"checked ":"")+
+      'onchange="nkShiftPick('+q(p.key)+',this.checked)"> Shift ke liye chunein</label></div>'+
       '<div class="row"><button class="btn sm" onclick="nkFC.editProduct('+q(p.key)+')">Edit & media</button>'+
+      '<button class="btn sm ghost" onclick="nkShiftOpen('+q(p.key)+')">⇄ Shift to this category…</button>'+
       '<button class="btn sm danger" onclick="nkFC.deleteProduct('+q(p.key)+')">Delete</button></div></div></section>';
   }).join("");
 }
@@ -3766,7 +3792,7 @@ function prodSearch(v){
   S.prodQ=v;var qv=String(v).toLowerCase().trim();
   var rows=catalogue().filter(function(p){return !p.deleted&&(S.prodSec==="all"||p.sec===S.prodSec)&&
     (!qv||(p.name+" "+p.cat+" "+p.key).toLowerCase().indexOf(qv)>=0)});
-  if($("nkfcProdRows"))$("nkfcProdRows").innerHTML=productRows(rows);
+  if($("nkfcProdRows")){$("nkfcProdRows").innerHTML=productRows(rows);hydrateMedia();}
 }
 async function editProduct(key){
   S.view="products";S.prodKey=key;S.err="";S.msg="";paintNav();loading("Product edit");
@@ -3787,6 +3813,7 @@ function renderProduct(){
   var lim=S.limits||{};
   container().innerHTML=shell(p.name,p.secName+" · "+p.cat+" · Product key "+p.key,
     '<div class="row" style="margin-bottom:14px"><button class="btn ghost" onclick="nkFC.open(\'products\')">← Products</button>'+
+    '<button class="btn ghost" onclick="nkShiftOpen('+q(p.key)+')">⇄ Category badlein / Shift karein</button>'+
     '<button class="btn danger" onclick="nkFC.deleteProduct('+q(p.key)+')">Product delete</button></div>'+
     '<section class="card"><h2>Price, stock aur description</h2><div class="grid">'+
     '<div><label for="nkfcMrp">MRP ₹</label><input id="nkfcMrp" type="number" min="1" step="1" value="'+esc(p.mrp)+
@@ -3795,7 +3822,7 @@ function renderProduct(){
     esc(p.price)+'" oninput="nkFC.productPreview()"></div>'+
     '<div><label for="nkfcStock">Stock (khali = in stock, 0 = out)</label><input id="nkfcStock" type="number" min="0" step="1" value="'+
     esc(p.stock)+'"></div></div>'+
-    '<label for="nkfcDesc">Description</label><textarea id="nkfcDesc" maxlength="1000">'+esc(p.desc)+"</textarea>"+
+    '<label for="nkfcDesc">Description (lamba likh sakte hain)</label><textarea id="nkfcDesc" rows="5" maxlength="1000" oninput="nkDescCount(\'nkfcDesc\')">'+esc(p.desc)+"</textarea><div class=\"mut small\" id=\"nkfcDescCount\"></div><button type=\"button\" class=\"btn ghost\" data-n=\""+esc(p.name)+"\" data-c=\""+esc(p.cat)+"\" onclick=\"nkDescFill('nkfcDesc',this.dataset.n,this.dataset.c)\">✨ AI se description banayein</button>"+
     '<p class="mut small">Description khali chhodne par original description wapas aayegi. Category photo, category discount aur nayi category purani Catalogue screen me hain.</p>'+
     '<label class="check"><input id="nkfcVisible" type="checkbox"'+(p.hidden?"":" checked")+'> Customer ko ye product dikhe</label>'+
     '<div id="nkfcProdPreview" class="card" style="box-shadow:none;margin-top:10px"></div>'+
@@ -3817,7 +3844,7 @@ function renderProduct(){
       'bheed-bhaad wali background par kinare kabhi galat kat sakte hain — preview zaroor dekhein.</p>'
 +
     '<label for="nkfcPhotos">Photos chuniye</label>'+
-    '<input id="nkfcPhotos" type="file" accept="image/png,image/jpeg,image/webp" multiple onchange="nkFC.uploadPhotos()">'+
+    '<input id="nkfcPhotos" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" multiple onchange="nkFC.uploadPhotos()">'+
     '<div id="nkfcMediaMsg" aria-live="polite"></div><div id="nkfcWbPreview"></div>'+
     '<div class="row" style="margin:12px 0">'+
     '<button class="btn" id="nkfcUploadBtn" onclick="nkFC.uploadPhotos()">Photos upload karein</button></div>'+
@@ -3836,8 +3863,8 @@ function renderProduct(){
     "</section>"+
 
     '<section class="card"><h2>Product video</h2><p class="mut">HTTPS video link ya MP4/WebM upload (15 MB tak). '+
-    (lim.videoUploadConfigured?"Video storage setup hai.":"Video upload storage abhi setup nahi hai; link abhi bhi kaam karega.")+"</p>"+
-    '<label for="nkfcVideoUrl">HTTPS video link</label><input id="nkfcVideoUrl" type="url" placeholder="https://...">'+
+    (lim.videoUploadConfigured?"Video storage setup hai — direct upload chalega.":"Direct video upload abhi band hai (Cloudinary setup baki hai); HTTPS link abhi bhi kaam karega.")+"</p>"+
+    '<label for="nkfcVideoUrl">HTTPS video link</label><input id="nkfcVideoUrl" type="url" placeholder="https://..." oninput="nkVideoPreview(this.value)"><div id="nkfcVideoPreview"></div>'+
     '<label for="nkfcVideoTitle">Video title (optional)</label><input id="nkfcVideoTitle" maxlength="160">'+
     '<label class="check"><input id="nkfcVideoVisible" type="checkbox" checked> Customer ko dikhe</label>'+
     '<button class="btn" onclick="nkFC.addVideoUrl()">Video link add karein</button>'+
@@ -3938,13 +3965,21 @@ async function permanentDelete(key){
 /* ---------------- media ---------------- */
 function dataBytes(s){var i=s.indexOf(",");return Math.floor((s.length-i-1)*3/4)}
 async function compressImage(file,maxSide){
+  if(window.nkFitPhoto)return window.nkFitPhoto(file,{maxSide:maxSide||1600,targetBytes:450*1024});
+  if(file&&(/hei[cf]/i.test(file.type||"")||/\.(heic|heif)$/i.test(file.name||"")))throw new Error("Ye HEIC photo hai — ye format yahan nahi khulta. Gallery me photo kholkar Screenshot le lein, ya camera format JPG karke dobara photo lein, phir wahi daalein.");
   if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type||""))throw new Error("Sirf PNG, JPG ya WebP photo chuniye.");
   if(file.size>30*1024*1024)throw new Error("Photo 30 MB se badi hai — phone ki aam photo chuniye.");
   var bmp=null,url="";
   try{
     if(window.createImageBitmap){
-      try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"})}
-      catch(_){bmp=await createImageBitmap(file)}
+      var _tries=[];
+      if(file.size>6*1024*1024)_tries.push({imageOrientation:"from-image",
+        resizeWidth:(maxSide||1600)*2,
+        resizeQuality:"high"});
+      _tries.push({imageOrientation:"from-image"});_tries.push(undefined);
+      for(var _ti=0;_ti<_tries.length&&!bmp;_ti++){
+        try{bmp=await createImageBitmap(file,_tries[_ti])}catch(_){}
+      }
     }
     if(!bmp){
       url=URL.createObjectURL(file);
@@ -3959,7 +3994,17 @@ async function compressImage(file,maxSide){
       var c=document.createElement("canvas");
       c.width=Math.max(1,Math.round(w0*k));c.height=Math.max(1,Math.round(h0*k));
       var x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);
-      x.drawImage(bmp,0,0,c.width,c.height); /* whole image, never cropped */
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+      var _src=bmp,_sw=w0,_sh=h0;
+      while(_sw>c.width*2||_sh>c.height*2){
+        var _nw=Math.max(c.width,Math.round(_sw/2)),
+            _nh=Math.max(c.height,Math.round(_sh/2));
+        var _tc=document.createElement("canvas");_tc.width=_nw;_tc.height=_nh;
+        var _tx=_tc.getContext("2d");
+        _tx.imageSmoothingEnabled=true;_tx.imageSmoothingQuality="high";
+        _tx.drawImage(_src,0,0,_nw,_nh);_src=_tc;_sw=_nw;_sh=_nh;
+      }
+      x.drawImage(_src,0,0,c.width,c.height); /* whole image, never cropped */
       var qualities=[.86,.78,.68,.58,.48];
       for(var i=0;i<qualities.length;i++){
         out=c.toDataURL("image/jpeg",qualities[i]);
@@ -3999,6 +4044,8 @@ function wbJpeg(c){
   }
   throw new Error("White photo 450 KB ke andar compress nahi hui.");
 }
+function wbTimeout(p,ms,msg){return Promise.race([p,new Promise(function(_,rej){
+  setTimeout(function(){rej(new Error(msg))},ms)})])}
 function wbLoadImage(src){
   return new Promise(function(res,rej){var i=new Image();
     i.onload=function(){res(i)};i.onerror=function(){rej(new Error("Photo padhi nahi gayi."))};
@@ -4015,7 +4062,7 @@ async function wbSession(progress){
         var s=document.createElement("script");
         s.src=WB_ORT+"ort.min.js";
         if(ISWEB){s.integrity="sha384-4uQjzVxVRlLf2zq2sqRNKh3IzetqQzu15fI6xgLQzhXYGJMtTZc/fvdszanED0Zp";s.crossOrigin="anonymous"}
-        s.onload=function(){res()};
+        s.onload=function(){res()};setTimeout(function(){if(!window.ort){s.remove();rej(new Error("AI runtime load hone me bahut samay lag raha hai — internet check karke dobara try karein."))}},45000);
         s.onerror=function(){s.remove();rej(new Error(ISWEB?"AI runtime download nahi hua — internet check karein.":"AI runtime app me nahi mila — app dobara install karein."))};
         document.head.appendChild(s);
       });
@@ -4025,7 +4072,7 @@ async function wbSession(progress){
     window.ort.env.wasm.numThreads=1; /* no worker/COEP requirement on phones */
     window.ort.env.wasm.proxy=false;
     var r;
-    try{r=await fetch(new URL("u2netp.onnx",location.href),{cache:"default"})}
+    try{r=await wbTimeout(fetch(new URL("u2netp.onnx",location.href),{cache:"default"}),60000,"AI model download hone me bahut samay lag raha hai — internet check karke dobara try karein.")}
     catch(_){throw new Error(ISWEB?"AI model download nahi hua — internet check karein.":"AI model app me nahi mila — app dobara install karein.")}
     if(!r.ok)throw new Error(ISWEB?"AI model server par nahi mila (u2netp.onnx admin.html ke saath upload hona chahiye).":"AI model app me nahi mila — app dobara install karein.");
     var buf=await r.arrayBuffer();
@@ -4035,7 +4082,8 @@ async function wbSession(progress){
         return (b<16?"0":"")+b.toString(16)}).join("");
       if(hex!==WB_MODEL_SHA256)throw new Error("AI model ki jaanch fail ho gayi — white photo band kar di gayi.");
     }
-    WB.session=await window.ort.InferenceSession.create(buf,{executionProviders:["wasm"]});
+    if(progress)progress("AI model khul raha hai… (pehli baar kuch seconds)");
+    WB.session=await wbTimeout(window.ort.InferenceSession.create(buf,{executionProviders:["wasm"]}),90000,"AI model phone par khul nahi paya — phone ki memory kam ho sakti hai. Baaki apps band karke dobara try karein, ya original photo hi save karein.");
     return WB.session;
   })();
   try{return await WB.loading}
@@ -4056,27 +4104,77 @@ function wbAlreadyWhite(img){
   }
   return total>0&&white/total>=0.92;
 }
-function wbCentred(source,sx,sy,sw,sh){
+
+/* Light, even studio background (cream/grey): cutting white marble from it
+   eats the product platform. Centre + gentle enhance instead, no cut. */
+function wbLightUniform(img){
+  var W=img.width,H=img.height,b=Math.max(4,Math.round(Math.min(W,H)/50));
+  var c=wbCanvas(W,H),x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(img,0,0);
+  var d=x.getImageData(0,0,W,H).data,n=0,sum=0,sum2=0;
+  for(var yy=0;yy<H;yy++)for(var xx=0;xx<W;xx++){
+    if(xx>=b&&xx<W-b&&yy>=b&&yy<H-b)continue;
+    var i=(yy*W+xx)*4,l=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    n++;sum+=l;sum2+=l*l;
+  }
+  if(!n)return false;
+  var mean=sum/n,std=Math.sqrt(Math.max(0,sum2/n-mean*mean));
+  return mean>=190&&std<=25;
+}
+function wbCompose(source,sx,sy,sw,sh,mode,enh){
   var side=Math.min(1600,Math.max(1,Math.round(Math.max(sw,sh)/0.86)));
   var k=Math.min(1,(side*0.86)/Math.max(sw,sh));
   var dw=Math.max(1,Math.round(sw*k)),dh=Math.max(1,Math.round(sh*k));
+  var dx=Math.round((side-dw)/2),dy=Math.round((side-dh)/2);
   var c=wbCanvas(side,side),x=c.getContext("2d");
-  x.fillStyle="#ffffff";x.fillRect(0,0,side,side);
+  if(mode==="studio"){
+    var g=x.createLinearGradient(0,0,0,side);
+    g.addColorStop(0,"#fffdf7");g.addColorStop(0.62,"#f6ecda");g.addColorStop(1,"#e9dcc2");
+    x.fillStyle=g;x.fillRect(0,0,side,side);
+    /* soft contact shadow from the product silhouette itself */
+    try{
+      var shc=wbCanvas(side,side),shx=shc.getContext("2d");
+      shx.filter="blur("+Math.max(6,Math.round(side*0.012))+"px) brightness(0)";
+      shx.globalAlpha=0.20;
+      shx.drawImage(source,sx,sy,sw,sh,dx,dy+Math.round(side*0.018),dw,dh);
+      x.drawImage(shc,0,0);
+    }catch(_){}
+  }else{x.fillStyle="#ffffff";x.fillRect(0,0,side,side)}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
-  x.drawImage(source,sx,sy,sw,sh,Math.round((side-dw)/2),Math.round((side-dh)/2),dw,dh);
-  return wbJpeg(c); /* no added shadow: a fake shadow can mislead */
+  if(enh){try{x.filter="brightness("+enh.b+") contrast("+enh.c+") saturate(1.05)"}catch(_){}}
+  x.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
+  try{x.filter="none"}catch(_){}
+  return wbJpeg(c);
+}
+function wbCentred(source,sx,sy,sw,sh){return wbCompose(source,sx,sy,sw,sh,"white",null)}
+/* Mild auto-levels from product pixels only; clamped so the product's own
+   colour/brightness never changes beyond a gentle lift. */
+function wbEnhance(data,alpha,W,H){
+  var hist=new Array(256).fill(0),n=0;
+  for(var i=0;i<W*H;i++){if(alpha[i*4+3]>200){
+    var l=Math.round(0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2]);
+    hist[l]++;n++}}
+  if(n<500)return null;
+  function pct(p){var t=n*p,acc=0;for(var v=0;v<256;v++){acc+=hist[v];if(acc>=t)return v}return 255}
+  var lo=pct(0.01),hi=pct(0.99);
+  if(hi-lo<40)return null;
+  var contrast=Math.max(1,Math.min(1.14,215/(hi-lo)));
+  var bright=Math.max(0.98,Math.min(1.08,1+(118-(lo+hi)/2)/900));
+  return {b:bright.toFixed(3),c:contrast.toFixed(3)};
 }
 async function wbMakeWhite(dataUrl,progress){
   var img=await wbLoadImage(dataUrl);
   var W=img.width,H=img.height;
   if(!W||!H)throw new Error("Photo padhi nahi gayi.");
-  if(wbAlreadyWhite(img))
-    return {dataUrl:wbCentred(img,0,0,W,H),already:true,
-      note:"Ye photo pehle se white background par hai, isliye AI se kata nahi gaya — safed marble kat sakta tha. Doosri copy chahiye to tick karein."};
+  if(wbAlreadyWhite(img)||wbLightUniform(img))
+    return {dataUrl:wbCentred(img,0,0,W,H),studio:wbCompose(img,0,0,W,H,"studio",null),
+      already:true,
+      note:"Ye photo pehle se halke saaf background par hai, isliye AI se kata nahi gaya — safed marble kat sakta tha. Copy centre karke halki saaf kar di hai; chahiye to tick karein."};
+  if(progress)progress("AI model taiyaar ho raha hai…");
   var session=await wbSession(progress);
+  if(progress)progress("Product pehchana ja raha hai… (kuch seconds)");
   var oc=wbCanvas(W,H),ox=oc.getContext("2d",{willReadFrequently:true});
   ox.fillStyle="#ffffff";ox.fillRect(0,0,W,H);ox.drawImage(img,0,0,W,H);
-  /* U-2-Net / rembg preprocessing: 320x320, divide by max, ImageNet mean/std */
   var ic=wbCanvas(320,320),ix=ic.getContext("2d",{willReadFrequently:true});
   ix.drawImage(oc,0,0,320,320);
   var d=ix.getImageData(0,0,320,320).data,mx=0,i,p;
@@ -4088,7 +4186,8 @@ async function wbMakeWhite(dataUrl,progress){
     arr[ch*320*320+p]=((d[p*4+ch]/mx)-mean[ch])/std[ch];
   var feeds={};
   feeds[session.inputNames[0]]=new window.ort.Tensor("float32",arr,[1,3,320,320]);
-  var out=await session.run(feeds);
+  var out=await wbTimeout(session.run(feeds),90000,
+    "AI photo banne me bahut samay lag raha hai — phone slow ho sakta hai. Dobara try karein, ya original photo hi save karein.");
   var pred=out[session.outputNames[0]].data;
   var mn=Infinity,mxx=-Infinity;
   for(i=0;i<320*320;i++){if(pred[i]<mn)mn=pred[i];if(pred[i]>mxx)mxx=pred[i]}
@@ -4104,27 +4203,117 @@ async function wbMakeWhite(dataUrl,progress){
   ax.drawImage(mc,0,0,W,H);
   var alpha=ax.getImageData(0,0,W,H).data;
   var image=ox.getImageData(0,0,W,H);
+  /* background colour estimate from the border (for fringe cleanup) */
+  var bg=[0,0,0],bn=0,bd=Math.max(3,Math.round(Math.min(W,H)/60));
+  for(var by=0;by<H;by++)for(var bx=0;bx<W;bx++){
+    if(bx>=bd&&bx<W-bd&&by>=bd&&by<H-bd)continue;
+    i=(by*W+bx)*4;bg[0]+=image.data[i];bg[1]+=image.data[i+1];bg[2]+=image.data[i+2];bn++;
+  }
+  if(bn){bg=[bg[0]/bn,bg[1]/bn,bg[2]/bn]}
+  if(progress)progress("Kinare saaf ho rahe hain…");
   var x0=W,y0=H,x1=-1,y1=-1,cover=0;
   for(var y=0;y<H;y++)for(var x=0;x<W;x++){
     i=(y*W+x)*4;
-    /* tuned on real marble photos: below .10 is halo/floor, feather to .92 */
-    var a=Math.max(0,Math.min(1,((alpha[i+3]/255)-0.10)/0.82));
+    var a=Math.max(0,Math.min(1,((alpha[i+3]/255)-0.08)/0.84));
+    /* guided edge: in the uncertain band, pixels close to the border
+       background colour are pushed out, unlike-coloured pixels kept —
+       this is what stops the halo on red carpet / dark floors and keeps
+       white marble edges that the 320px mask alone would eat. */
+    if(a>0.02&&a<0.98){
+      var dr=image.data[i]-bg[0],dg=image.data[i+1]-bg[1],db=image.data[i+2]-bg[2];
+      var dist=Math.sqrt(dr*dr+dg*dg+db*db);
+      var g=Math.max(0,Math.min(1,(dist-18)/70));
+      a=a*(0.25+0.75*g);
+    }
     a=a*a*(3-2*a);
     if(a>0.02){cover++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    /* decontaminate semi-transparent fringe: un-mix background colour */
+    if(a>0.03&&a<0.97){
+      for(var c2=0;c2<3;c2++){
+        var v=(image.data[i+c2]-bg[c2]*(1-a))/a;
+        image.data[i+c2]=Math.max(0,Math.min(255,Math.round(v)));
+      }
+    }
     image.data[i+3]=Math.round(a*255);
   }
+  /* hole fill: low-alpha areas enclosed by product (white marble platform
+     the mask eats) are product, not background. Flood-fill background from
+     the border on a coarse grid; anything unreachable gets restored. */
+  (function(){
+    var gw=Math.min(360,W),gh=Math.max(1,Math.round(H*gw/W));
+    var grid=new Uint8Array(gw*gh);
+    for(var gy=0;gy<gh;gy++)for(var gx=0;gx<gw;gx++){
+      var px=Math.min(W-1,Math.floor((gx+0.5)*W/gw));
+      var py=Math.min(H-1,Math.floor((gy+0.5)*H/gh));
+      grid[gy*gw+gx]=image.data[(py*W+px)*4+3]>70?1:0;
+    }
+    var seen=new Uint8Array(gw*gh),stack=[];
+    for(var bx2=0;bx2<gw;bx2++){stack.push(bx2);stack.push((gh-1)*gw+bx2)}
+    for(var by2=0;by2<gh;by2++){stack.push(by2*gw);stack.push(by2*gw+gw-1)}
+    while(stack.length){
+      var cur=stack.pop();
+      if(cur<0||cur>=gw*gh||seen[cur]||grid[cur])continue;
+      seen[cur]=1;
+      var cx=cur%gw;
+      if(cx>0)stack.push(cur-1);
+      if(cx<gw-1)stack.push(cur+1);
+      stack.push(cur-gw);stack.push(cur+gw);
+    }
+    for(var y2=0;y2<H;y2++)for(var x2=0;x2<W;x2++){
+      var g2=Math.min(gh-1,Math.floor(y2*gh/H))*gw+Math.min(gw-1,Math.floor(x2*gw/W));
+      if(!seen[g2]&&!grid[g2]){
+        var i2=(y2*W+x2)*4;
+        if(image.data[i2+3]<235)image.data[i2+3]=235;
+      }
+    }
+  })();
   var frac=cover/(W*H);
   if(x1<0||frac<0.005||frac>0.92)
-    throw new Error("Is photo me product saaf nahi pehchana gaya — sirf original jayegi.");
+    throw new Error("Is photo me product saaf nahi pehchana gaya — sirf original jayegi. Product ko saade background par rakhkar photo lein to AI behtar kaam karega.");
+  var pad=Math.round(Math.max(x1-x0,y1-y0)*0.02);
+  x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);
+  x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
   var fc=wbCanvas(W,H);fc.getContext("2d").putImageData(image,0,0);
-  return {dataUrl:wbCentred(fc,x0,y0,x1-x0+1,y1-y0+1),already:false,note:""};
+  var enh=wbEnhance(image.data,image.data,W,H);
+  return {dataUrl:wbCompose(fc,x0,y0,x1-x0+1,y1-y0+1,"white",enh),
+    studio:wbCompose(fc,x0,y0,x1-x0+1,y1-y0+1,"studio",enh),
+    already:false,note:""};
 }
 async function wbUploadList(list,existing,box){
+  var uploadedIds=[];
   for(var i=0;i<list.length;i++){
-    if(box)box.innerHTML='<p class="mut">Photo '+(i+1)+" / "+list.length+" upload ho rahi hai…</p>";
-    var r=await req("/api/admin/media/photo",{productKey:S.prodKey,dataUrl:list[i].dataUrl,
-      visible:true,order:existing+i,main:existing===0&&i===0,title:list[i].title||""});
-    if(!okData(r))throw new Error(errText(r,"Photo upload nahi hui."));
+    var r=null;
+    for(var attempt=1;attempt<=3;attempt++){
+      if(box)box.innerHTML='<p class="mut">Photo '+(i+1)+" / "+list.length+
+        " upload ho rahi hai…"+(attempt>1?" (dobara try "+attempt+"/3)":"")+"</p>";
+      r=await req("/api/admin/media/photo",{productKey:S.prodKey,dataUrl:list[i].dataUrl,
+        visible:true,order:existing+i,main:existing===0&&i===0,title:list[i].title||""});
+      if(okData(r))break;
+      if(r&&r.status>=400&&r.status<500&&r.status!==429)break;
+      /* jawab kho gaya ho par photo server par pahunch gayi ho to
+         dobara bhejkar duplicate mat banao — pehle check karo */
+      var chk=await loadMedia(true);
+      if(okData(chk)&&mediaFor(S.prodKey,["photo"]).length>=existing+i+1){
+        r={status:200,data:{ok:true}};break;
+      }
+      if(attempt<3)await new Promise(function(res){setTimeout(res,1500*attempt)});
+    }
+    if(!okData(r))throw new Error(errText(r,"Photo upload nahi hui — internet check karke dobara try karein."));
+    var mid=r.data&&(r.data.id||(r.data.media&&r.data.media.id));
+    if(mid)uploadedIds.push(mid);
+  }
+  /* verify: server par record hai, visible hai, main photo set hai —
+     tabhi "ho gaya" bolenge, warna saaf error (chup-chaap fail nahi) */
+  var lr=await loadMedia(true);
+  if(!okData(lr))throw new Error("Photo upload hui, par server se confirm nahi ho paya — page dobara kholkar dekhein, photo wahi milegi.");
+  var mine=mediaFor(S.prodKey,["photo"]);
+  var visibleMine=mine.filter(function(m){return m.visible!==false});
+  if(!visibleMine.length)
+    throw new Error("Photo server par dikh nahi rahi — dobara upload karein, ya internet check karein.");
+  if(!visibleMine.some(function(m){return m.main})){
+    var target=visibleMine.filter(function(m){return uploadedIds.indexOf(m.id)>=0})[0]||visibleMine[0];
+    var mr=await req("/api/admin/media/update",{id:target.id,main:true,visible:true});
+    if(okData(mr))await loadMedia(true);
   }
 }
 function wbRenderPreview(){
@@ -4134,12 +4323,13 @@ function wbRenderPreview(){
     it.keep=!!(it.white&&!it.already&&used<slots);
     if(it.keep)used++;
     it.noSlot=!!(it.white&&!it.already&&!it.keep);
+    if(!it.choice)it.choice=it.keep?"white":"none";
   });
   box.innerHTML='<section class="card" style="box-shadow:none;margin-top:12px">'+
     '<h3>Upload se pehle preview</h3><p class="mut small">Abhi is product ki '+p.existing+
-    " photos hain, seema "+p.cap+" hai. Har original jayegi; white wali sirf tick wali jayegi, "+
-    "aur dono seema me ginti hain. Kinare dhyaan se dekhein — jo white photo product ko kaat de "+
-    "ya background chhod de, uska tick hata dein.</p>"+
+    " photos hain, seema "+p.cap+" hai. Har original jayegi; AI wali copy sirf chuni hui jayegi, "+
+    "aur dono seema me ginti hain. Kinare dhyaan se dekhein — jo copy product ko kaat de "+
+    "ya background chhod de, uske liye “Sirf original” chunein.</p>"+
     p.items.map(function(it,i){
       return '<div style="border-top:1px solid #e5d9c3;padding:12px 0">'+
       '<p class="small" style="overflow-wrap:anywhere"><b>Photo '+(i+1)+"</b> · "+esc(it.name)+"</p>"+
@@ -4147,16 +4337,23 @@ function wbRenderPreview(){
       '<figure style="margin:0"><img src="'+it.orig+'" alt="Original photo '+(i+1)+
       '" style="width:100%;height:auto;display:block;border:1px solid #e5d9c3;border-radius:10px;background:#fff">'+
       '<figcaption class="small mut">Original (hamesha jayegi)</figcaption></figure>'+
-      (it.white?'<figure style="margin:0"><img src="'+it.white+'" alt="White background photo '+(i+1)+
+      (it.white?'<figure style="margin:0"><img id="nkfcWbImg'+i+'" src="'+
+        (it.choice==="studio"&&it.studio?it.studio:it.white)+'" alt="AI background photo '+(i+1)+
         '" style="width:100%;height:auto;display:block;border:1px solid #e5d9c3;border-radius:10px;background:#fff">'+
-        '<figcaption class="small mut">White background</figcaption></figure>'
-        :'<div class="empty"><b>White photo nahi bani</b></div>')+
+        '<figcaption class="small mut">AI background copy</figcaption></figure>'
+        :'<div class="empty"><b>AI photo nahi bani</b></div>')+
       "</div>"+
       (it.note?'<p class="mut small">'+esc(it.note)+"</p>":"")+
       (it.error?'<div class="err" role="alert">'+esc(it.error)+" Original phir bhi upload ho sakti hai.</div>":"")+
-      (it.noSlot?'<p class="mut small">Seema me jagah kam hai, isliye ye white photo apne aap tick nahi hui. Chahiye to kisi doosri ka tick hatakar ise tick karein.</p>':"")+
-      (it.white?'<label class="check"><input id="nkfcWbKeep'+i+'" type="checkbox"'+(it.keep?" checked":"")+
-        '> White background wali photo bhi rakhein</label>':"")+
+      (it.noSlot?'<p class="mut small">Seema me jagah kam hai, isliye AI copy apne aap nahi chuni gayi. Chahiye to kisi doosri ke liye “Sirf original” karke ise chunein.</p>':"")+
+      (it.white?'<label>Kaunsi copy rakhein?<select id="nkfcWbChoice'+i+'" '+
+        'onchange="nkWbChoice('+i+',this.value)">'+
+        '<option value="white"'+(it.choice==="white"?" selected":"")+'>White background</option>'+
+        (it.studio?'<option value="studio"'+(it.choice==="studio"?" selected":"")+'>Soft studio background</option>':"")+
+        '<option value="none"'+(it.choice==="none"?" selected":"")+'>Sirf original (AI copy nahi)</option>'+
+        "</select></label>":"")+
+      '<div class="row" style="margin-top:8px"><button class="btn sm ghost" '+
+      'onclick="nkWbRetry('+i+')">↻ AI photo dobara banayein</button></div>'+
       "</div>";
     }).join("")+
     '<div id="nkfcWbMsg" aria-live="polite"></div><div class="row" style="margin-top:12px">'+
@@ -4164,14 +4361,35 @@ function wbRenderPreview(){
     '<button class="btn ghost" onclick="nkFC.cancelPhotos()">Cancel</button></div></section>';
   try{box.scrollIntoView({behavior:"smooth",block:"start"})}catch(_){}
 }
+window.nkWbChoice=function(i,v){
+  var p=WB.pending;if(!p||!p.items[i])return;
+  p.items[i].choice=v;
+  var img=$("nkfcWbImg"+i);
+  if(img)img.src=(v==="studio"&&p.items[i].studio)?p.items[i].studio:p.items[i].white;
+};
+window.nkWbRetry=async function(i){
+  var p=WB.pending;if(!p||!p.items[i]||WB.busy)return;
+  var it=p.items[i],msg=$("nkfcWbMsg");
+  WB.busy=true;
+  try{
+    if(msg)msg.innerHTML='<p class="mut">AI photo dobara ban rahi hai…</p>';
+    var w=await (window.__nkWbMakeWhiteV2||wbMakeWhite)(it.orig,function(t){
+      if(msg)msg.innerHTML='<p class="mut">'+esc(t)+"</p>"});
+    it.white=w.dataUrl;it.studio=w.studio||"";it.note=w.note||"";
+    it.already=!!w.already;it.error="";it.choice=it.already?"none":"white";
+  }catch(e){it.error=String(e&&e.message||e)}
+  WB.busy=false;wbRenderPreview();
+};
 async function confirmPhotos(){
   var p=WB.pending;if(!p||WB.busy)return;
   if(p.prodKey!==S.prodKey){WB.pending=null;return}
   var msg=$("nkfcWbMsg"),list=[],whites=0;
   p.items.forEach(function(it,i){
     list.push({dataUrl:it.orig,title:""});
-    var keep=$("nkfcWbKeep"+i);
-    if(it.white&&keep&&keep.checked){whites++;list.push({dataUrl:it.white,title:"White background"})}
+    var sel=$("nkfcWbChoice"+i),choice=sel?sel.value:(it.choice||"none");
+    if(it.white&&choice!=="none"){whites++;
+      list.push({dataUrl:(choice==="studio"&&it.studio)?it.studio:it.white,
+        title:choice==="studio"?"Studio background":"White background"})}
   });
   var existing=mediaFor(S.prodKey,["photo"]).length;
   if(existing+list.length>p.cap){
@@ -4189,8 +4407,12 @@ async function confirmPhotos(){
     S.msg=list.length+" photo upload ho gayi"+(whites?" ("+whites+" white background wali)":"")+".";
     renderProduct();
   }catch(e){
+    var keepPending=WB.pending;
     await loadMedia(true);renderProduct();
-    $("nkfcMediaMsg").innerHTML='<div class="err">'+esc(e.message||e)+"</div>";
+    WB.pending=keepPending;
+    if(keepPending)wbRenderPreview();
+    $("nkfcMediaMsg").innerHTML='<div class="err" role="alert">'+esc(e.message||e)+
+      ' <button class="btn sm" onclick="nkFC.confirmPhotos()">↻ Dobara upload karein</button></div>';
   }finally{WB.busy=false}
 }
 function cancelPhotos(){
@@ -4233,9 +4455,9 @@ async function uploadPhotos(){
       var orig=await compressImage(files[n],1600);
       var it={name:files[n].name||("Photo "+(n+1)),orig:orig,white:"",note:"",error:"",already:false};
       try{
-        var w=await wbMakeWhite(orig,function(t){
+        var w=await (window.__nkWbMakeWhiteV2||wbMakeWhite)(orig,function(t){
           box.innerHTML='<p class="mut">'+esc(t)+"</p>"});
-        it.white=w.dataUrl;it.note=w.note;it.already=!!w.already;
+        it.white=w.dataUrl;it.studio=w.studio||"";it.note=w.note;it.already=!!w.already;
       }catch(e){it.error=String(e&&e.message||e)}
       items.push(it);
     }
@@ -4273,8 +4495,19 @@ async function mediaDelete(id){
   await loadMedia(true);
   if(S.view==="posters")renderPosters();else renderProduct();
 }
+window.nkVideoPreview=function(v){
+  var box=$("nkfcVideoPreview");if(!box)return;
+  v=String(v||"").trim();
+  box.innerHTML=/^https:\/\/[^\s]+\.(mp4|webm)(\?[^\s]*)?$/i.test(v)?
+    '<video src="'+esc(v)+'" controls preload="metadata" style="width:100%;max-height:220px;border-radius:10px;margin:8px 0;background:#000"></video>':
+    (v?'<p class="mut small">Preview sirf seedhe .mp4/.webm link par dikhega.</p>':"");
+};
 async function addVideoUrl(){
-  var r=await req("/api/admin/media/video-url",{productKey:S.prodKey,url:$("nkfcVideoUrl").value.trim(),
+  var vurl=$("nkfcVideoUrl").value.trim(),vbox=$("nkfcVideoMsg");
+  if(!/^https:\/\/[^\s]+\.[^\s]+/.test(vurl)){
+    vbox.innerHTML='<div class="err">Sahi HTTPS video link daalein — link https:// se shuru hona chahiye (YouTube/Drive ka share link nahi, seedha video file ka link).</div>';return;}
+  vbox.innerHTML='<p class="mut">Video link add ho raha hai…</p>';
+  var r=await req("/api/admin/media/video-url",{productKey:S.prodKey,url:vurl,
     title:$("nkfcVideoTitle").value.trim(),visible:$("nkfcVideoVisible").checked,
     order:mediaFor(S.prodKey,["video","video-url"]).length});
   if(!okData(r)){$("nkfcVideoMsg").innerHTML='<div class="err">'+esc(errText(r,"Video link add nahi hua."))+"</div>";return}
@@ -4282,6 +4515,8 @@ async function addVideoUrl(){
 }
 async function uploadVideo(){
   var f=($("nkfcVideoFile").files||[])[0],box=$("nkfcVideoMsg");
+  if((S.limits||{}).videoUploadConfigured===false){
+    box.innerHTML='<div class="err">Direct video upload abhi band hai — video storage (Cloudinary) setup Render me baki hai, isliye file upload nahi hogi. Upar HTTPS video link daal dein, wo abhi kaam karega. Setup ke liye Muse se poochhein, 5 minute ka kaam hai.</div>';return;}
   if(!f){box.innerHTML='<div class="err">Pehle MP4 ya WebM file chuniye.</div>';return}
   if(f.size>15*1024*1024){box.innerHTML='<div class="err">Video 15 MB ke andar hona chahiye.</div>';return}
   if(!/^video\/(mp4|webm)$/.test(f.type||"")){box.innerHTML='<div class="err">Sirf MP4 ya WebM video chalega.</div>';return}
@@ -4309,7 +4544,7 @@ function renderPosters(){
   var rows=(S.media||[]).filter(function(m){return m.kind==="poster"})
     .sort(function(a,b){return (a.order-b.order)||(a.createdAt-b.createdAt)});
   container().innerHTML=shell("Sale posters","Poster crop nahi hoga; auto compress hokar 450 KB ke andar jayega.",
-    '<section class="card"><h2>Naya poster</h2><label>Poster photo<input id="nkfcPosterFile" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
+    '<section class="card"><h2>Naya poster</h2><label>Poster photo<input id="nkfcPosterFile" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif"></label>'+
     '<label>Title<input id="nkfcPosterTitle" maxlength="160"></label>'+
     '<label>Link (optional, https ya #/ route)<input id="nkfcPosterLink" maxlength="500"></label>'+
     '<div class="grid"><div><label>Shuru (IST, optional)<input id="nkfcPosterStart" type="datetime-local"></label></div>'+
@@ -4346,7 +4581,8 @@ async function uploadPoster(){
       order:(S.media||[]).filter(function(m){return m.kind==="poster"}).length});
     if(!okData(r))throw new Error(errText(r,"Poster upload nahi hua."));
     await loadMedia(true);S.msg="Poster upload ho gaya.";renderPosters();
-  }catch(e){box.innerHTML='<div class="err">'+esc(e.message||e)+"</div>"}
+  }catch(e){box.innerHTML='<div class="err" role="alert">'+esc(e.message||e)+
+    ' <button class="btn sm" onclick="nkFC.uploadPoster()">↻ Dobara upload karein</button></div>'}
 }
 async function savePoster(id){
   await mediaUpdate(id,{title:$("nkfcPT-"+id).value.trim(),link:$("nkfcPL-"+id).value.trim(),
@@ -4561,7 +4797,7 @@ function renderSaleForm(){
     '<label>Poster<select id="nkfcSalePoster"><option value="">Koi poster nahi</option>'+
     posters.map(function(m){return '<option value="'+esc(m.id)+'"'+(d.posterMediaId===m.id?" selected":"")+">"+
       esc(m.title||"Poster")+(m.visible?"":" (off)")+"</option>"}).join("")+"</select></label>"+
-    '<label>Naya poster upload karein<input id="nkfcSalePosterFile" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
+    '<label>Naya poster upload karein<input id="nkfcSalePosterFile" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif"></label>'+
     '<div id="nkfcSalePosterMsg"></div><button class="btn ghost" onclick="nkFC.uploadSalePoster()">Poster upload karke chunein</button></section>'+
 
     '<section class="card"><h2>Discount</h2><div class="grid">'+
@@ -4952,7 +5188,7 @@ window.nkFC={
   customerAction:customerAction,exportExcel:exportExcel,
   reportPeriod:function(v){S.reportDays=Number(v)||14;viewReports()},
   _test:{catalogue:catalogue,compressImage:compressImage,excelBlob:excelBlob,reportData:reportData,
-    sectionStateMap:sectionStateMap,saleUnit:saleUnit,state:S,renderProduct:renderProduct,whiteBg:wbMakeWhite,whiteState:WB}
+    sectionStateMap:sectionStateMap,saleUnit:saleUnit,state:S,renderProduct:renderProduct,whiteBg:wbMakeWhite,whiteState:WB,wb:{canvas:wbCanvas,loadImage:wbLoadImage,compose:wbCompose,enhance:wbEnhance,session:wbSession,timeout:wbTimeout,jpeg:wbJpeg,centred:wbCentred}}
 };
 
 /* Existing classic delete buttons now use the same tombstone route. Category
@@ -5035,7 +5271,7 @@ function awReadClassic(file){
 }
 /* Pick -> processing modal -> before/after preview. Resolves null on Cancel
    (nothing changed), else {classic,orig,white,keep,already,error}. */
-async function awProcess(file,confirmLabel,stageNote){
+async function awProcess(file,confirmLabel,stageNote,pre){
   if(!file||AW.busy)return null;
   AW.busy=true;
   try{
@@ -5045,12 +5281,12 @@ async function awProcess(file,confirmLabel,stageNote){
       ' par banti hai — kisi bahari AI service ko nahi jati.</p>');
     var classic=await awReadClassic(file);
     if(!classic){awClose();notify("Photo padhi nahi gayi — doosri photo try karein.");return null}
-    var orig="",white="",note="",error="",already=false;
+    var orig="",white="",studio="",note="",error="",already=false;
     try{
       orig=await compressImage(file,1600);
-      awProgress("White background wali copy ban rahi hai…");
-      var w=await wbMakeWhite(orig,function(t){awProgress(t)});
-      white=w.dataUrl;note=w.note||"";already=!!w.already;
+      awProgress("AI background wali copy ban rahi hai…");
+      var w=pre||await (window.__nkWbMakeWhiteV2||wbMakeWhite)(orig,function(t){awProgress(t)});
+      white=w.dataUrl;studio=w.studio||"";note=w.note||"";already=!!w.already;
     }catch(e){error=String(e&&e.message||e)}
     return await new Promise(function(resolve){
       awModal('<h3 style="margin:0 0 6px;font-size:18px">Photo preview</h3>'+
@@ -5061,36 +5297,60 @@ async function awProcess(file,confirmLabel,stageNote){
         '<figure style="margin:0"><img src="'+(orig||classic)+'" alt="Original photo" '+
         'style="width:100%;height:auto;display:block;border:1px solid #e5d9c3;border-radius:10px;background:#fff">'+
         '<figcaption style="font-size:12px;color:#6f6259;margin-top:4px">Original (hamesha rahegi)</figcaption></figure>'+
-        (white?'<figure style="margin:0"><img src="'+white+'" alt="White background photo" '+
+        (white?'<figure style="margin:0"><img id="nkAwImg" src="'+white+'" alt="AI background photo" '+
           'style="width:100%;height:auto;display:block;border:1px solid #e5d9c3;border-radius:10px;background:#fff">'+
-          '<figcaption style="font-size:12px;color:#6f6259;margin-top:4px">White background</figcaption></figure>'
+          '<figcaption style="font-size:12px;color:#6f6259;margin-top:4px">AI background copy</figcaption></figure>'
           :'<div style="border:1px dashed #cbbfa5;border-radius:10px;display:flex;align-items:center;'+
            'justify-content:center;padding:12px;text-align:center;font-size:13px;color:#6f6259">White photo nahi bani</div>')+
         "</div>"+
         (note?'<p style="color:#6f6259;font-size:13px">'+esc(note)+"</p>":"")+
         (error?'<p role="alert" style="background:#fdecec;border:1px solid #e2a3a3;border-radius:10px;'+
           'padding:10px;font-size:13px">'+esc(error)+" Original photo phir bhi save ho sakti hai.</p>":"")+
-        (white?'<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:14px">'+
-          '<input id="nkAwKeep" type="checkbox"'+(already?"":" checked")+' style="margin-top:3px;width:18px;height:18px">'+
-          "<span>White background wali photo bhi rakhein</span></label>":"")+
+        (white?'<div style="margin:12px 0;font-size:14px"><b>Kaunsi copy rakhein?</b>'+
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:8px">'+
+        '<input type="radio" name="nkAwChoice" value="white"'+(already?"":" checked")+
+        ' style="width:18px;height:18px" onchange="var i=document.getElementById(\'nkAwImg\');if(i)i.src=this.dataset.src" data-src="'+white+'">'+
+        "<span>White background</span></label>"+
+        (studio?'<label style="display:flex;gap:8px;align-items:center;margin-top:8px">'+
+        '<input type="radio" name="nkAwChoice" value="studio" style="width:18px;height:18px" '+
+        'onchange="var i=document.getElementById(\'nkAwImg\');if(i)i.src=this.dataset.src" data-src="'+studio+'">'+
+        "<span>Soft studio background</span></label>":"")+
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:8px">'+
+        '<input type="radio" name="nkAwChoice" value="none"'+(already?" checked":"")+
+        ' style="width:18px;height:18px"><span>Sirf original (AI copy nahi)</span></label></div>':"")+
         (stageNote?'<p style="color:#6f6259;font-size:13px">'+esc(stageNote)+"</p>":"")+
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
         '<button id="nkAwOk" type="button" style="background:#5c1016;color:#f7e8c8;border:0;'+
         'border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer">'+esc(confirmLabel)+"</button>"+
+        '<button id="nkAwRetry" type="button" style="background:transparent;color:#5c1016;'+
+        'border:1px solid #b58b3c;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer">↻ AI dobara</button>'+
         '<button id="nkAwCancel" type="button" style="background:transparent;color:#5c1016;'+
         'border:1px solid #b58b3c;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer">Cancel</button></div>');
       $("nkAwCancel").onclick=function(){awClose();resolve(null)};
+      $("nkAwRetry").onclick=async function(){
+        awModal('<h3 style="margin:0 0 8px;font-size:18px">AI photo dobara ban rahi hai</h3>'+
+          '<p id="nkAwProg" aria-live="polite" style="margin:0;color:#6f6259">Shuru ho raha hai…</p>');
+        try{var w2=await (window.__nkWbMakeWhiteV2||wbMakeWhite)(orig||classic,function(t){awProgress(t)});
+          white=w2.dataUrl;studio=w2.studio||"";note=w2.note||"";already=!!w2.already;error="";
+        }catch(e2){error=String(e2&&e2.message||e2)}
+        awClose();resolve(await awProcess(file,confirmLabel,stageNote,error?null:{dataUrl:white,studio:studio,note:note,already:already}));
+      };
       $("nkAwOk").onclick=function(){
-        var k=$("nkAwKeep"),keep=!!(white&&k&&k.checked);
+        var sel=document.querySelector('input[name="nkAwChoice"]:checked');
+        var choice=sel?sel.value:"none";
+        var keep=!!(white&&choice!=="none");
         awClose();
-        resolve({classic:classic,orig:orig,white:white,keep:keep,already:already,error:error});
+        resolve({classic:classic,orig:orig,white:keep?(choice==="studio"&&studio?studio:white):white,
+          studio:studio,choice:choice,
+          title:choice==="studio"?"Studio background":"White background",
+          keep:keep,already:already,error:error});
       };
     });
   }finally{AW.busy=false}
 }
 /* Upload the ticked white copy to the media gallery, 10-cap respected.
    The original is already saved by the classic handler either way. */
-async function awUploadWhite(key,white){
+async function awUploadWhite(key,white,title){
   if(!key||!white)return "";
   try{
     var r=await loadMedia(true);
@@ -5102,7 +5362,7 @@ async function awUploadWhite(key,white){
       notify(AW.lastMsg);return AW.lastMsg;
     }
     var up=await req("/api/admin/media/photo",{productKey:key,dataUrl:white,visible:true,
-      order:existing,main:false,title:"White background"});
+      order:existing,main:false,title:title||"White background"});
     if(!okData(up)){
       AW.lastMsg="Original photo save ho gayi, par white copy upload nahi hui: "+errText(up,"server error");
       notify(AW.lastMsg);return AW.lastMsg;
@@ -5138,7 +5398,7 @@ if(ISWEB){
         if(now&&now!==before)break;
         await new Promise(function(x){setTimeout(x,150)});
       }
-      await awUploadWhite(awKeyChecked(sec,ci,j,"")||keyOf(sec,ci,j),r.white);
+      await awUploadWhite(awKeyChecked(sec,ci,j,"")||keyOf(sec,ci,j),r.white,r.title);
     }
   };
   window.nkAwNewPhoto=async function(input){
@@ -5147,7 +5407,7 @@ if(ISWEB){
       "White copy abhi upload nahi hogi — item Save karne ke baad usi naye item ki photos me jayegi.");
     if(!r)return;
     newPhoto=r.classic;
-    AW.webNew=(r.keep&&r.white)?{classic:r.classic,white:r.white}:null;
+    AW.webNew=(r.keep&&r.white)?{classic:r.classic,white:r.white,title:r.title}:null;
     var pv=$("npv");if(pv){pv.src=r.classic;pv.style.display="block"}
   };
   window.saveNewItem=async function(){
@@ -5160,7 +5420,7 @@ if(ISWEB){
     AW.webNew=null;
     if(pending){
       var key=awKeyChecked(sec,ci,before,name);
-      if(key)await awUploadWhite(key,pending.white);
+      if(key)await awUploadWhite(key,pending.white,pending.title);
       else{AW.lastMsg="Item add ho gaya, par white copy ki product key pakki nahi hui — Full Control se daal dein.";notify(AW.lastMsg)}
     }
   };
@@ -5176,7 +5436,7 @@ if(ISWEB){
       "White copy abhi upload nahi hogi — Save karein dabane ke baad jayegi.");
     if(!r)return;
     window._editPhoto=r.classic;
-    AW.edit=(r.keep&&r.white)?{classic:r.classic,white:r.white,key:window._editKey}:null;
+    AW.edit=(r.keep&&r.white)?{classic:r.classic,white:r.white,title:r.title,key:window._editKey}:null;
     var t=$("editThumb");
     if(t)t.innerHTML='<img src="'+r.classic+'" style="width:100%;height:100%;object-fit:cover">';
   };
@@ -5186,7 +5446,7 @@ if(ISWEB){
       "White copy abhi upload nahi hogi — product Add karne ke baad usi ki photos me jayegi.");
     if(!r)return;
     window._addPhoto=r.classic;
-    AW.add=(r.keep&&r.white)?{classic:r.classic,white:r.white}:null;
+    AW.add=(r.keep&&r.white)?{classic:r.classic,white:r.white,title:r.title}:null;
     var t=$("apThumb");
     if(t)t.innerHTML='<img src="'+r.classic+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px">';
   };
@@ -5200,7 +5460,7 @@ if(ISWEB){
     AW.edit=null;
     if(pending){
       var key=p.stockKey||"";
-      if(key&&product(key))await awUploadWhite(key,pending.white);
+      if(key&&product(key))await awUploadWhite(key,pending.white,pending.title);
       else{AW.lastMsg="Photo save ho gayi, par white copy ki product key pakki nahi hui — Full Control se daal dein.";notify(AW.lastMsg)}
     }
   };
@@ -5217,7 +5477,7 @@ if(ISWEB){
       try{found=(window.allProducts()||[]).find(function(x){return x.maddIdx===before})}catch(_){}
       var key=found&&found.stockKey?found.stockKey:"";
       var p=key?product(key):null;
-      if(p&&p.ci===ci&&String(p.name)===String(name))await awUploadWhite(key,pending.white);
+      if(p&&p.ci===ci&&String(p.name)===String(name))await awUploadWhite(key,pending.white,pending.title);
       else{AW.lastMsg="Item add ho gaya, par white copy ki product key pakki nahi hui — Full Control se daal dein.";notify(AW.lastMsg)}
     }
   };
@@ -6160,6 +6420,31 @@ function refreshScreen(){
 function refreshTotals(){var t=$("nkbTotals");if(t)t.innerHTML=totalsHTML()}
 function refreshItems(){var t=$("nkbItems");if(t)t.innerHTML=itemsHTML();refreshTotals()}
 
+
+  /* Similar-category guard: "Pen stand" vs "Pen stand all type" type ki
+     galti se alag category ban jaati thi. Naam bahut milta-julta ho to
+     pehle purani category dikha kar poochho. */
+  window.nkCatSimilar=function(name,existingNames){
+    function norm(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+    function toks(x){return norm(x).split(" ").filter(function(t){
+      return t&&["all","type","types","item","items","the","and","for"].indexOf(t)<0})}
+    function lev(a,b){var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+      var prev=[],cur=[],i,j;for(j=0;j<=n;j++)prev[j]=j;
+      for(i=1;i<=m;i++){cur[0]=i;for(j=1;j<=n;j++)
+        cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+        var t=prev;prev=cur;cur=t}return prev[n]}
+    var nn=norm(name),nt=toks(name);
+    for(var i=0;i<existingNames.length;i++){
+      var en=norm(existingNames[i]),et=toks(existingNames[i]);
+      if(!en||en===nn)continue;
+      var shared=nt.filter(function(t){return et.some(function(u){
+        return u===t||lev(t,u)<=1||u.indexOf(t)===0||t.indexOf(u)===0})}).length;
+      var ratio=shared/Math.max(1,Math.min(nt.length,et.length));
+      if(ratio>=0.5||lev(nn,en)<=2||en.indexOf(nn)>=0||nn.indexOf(en)>=0)
+        return existingNames[i];
+    }
+    return "";
+  };
 var api={
   defaults:clone(DEFAULTS),
   get:getBundles,isDefaultState:isDefaultState,catalogue:catalogue,
@@ -6292,7 +6577,12 @@ var api={
     if(!name)return err("Category ka naam likhiye");
     var existing=catsOfSec(sec).map(function(c){return String(c.name).trim().toLowerCase()});
     if(existing.indexOf(name.toLowerCase())>=0)
-      return err("Is section me ye category pehle se hai — doosra naam likhiye");
+      return err("Is section me ye category pehle se hai — product add karte time wahi category chunein");
+    var similar=window.nkCatSimilar(name,catsOfSec(sec).map(function(c){return c.name}));
+    if(similar&&!confirm("Ye naam purani category \""+similar+"\" se bahut milta hai.\n\n"+
+      "Alag category banane se item alag jagah chale jayenge.\n\n"+
+      "OK = phir bhi nayi category banayein\nCancel = nahi, purani \""+similar+"\" hi use karunga"))
+      return err("Category nahi bani — product add karte time \""+similar+"\" category chunein");
     var cat={name:name,desc:desc,img:api.catPhotoData||"",items:[]};
     if(sec==="marbles"){
       A.madd=A.madd||{cats:[],items:[]};A.madd.cats=A.madd.cats||[];
@@ -7057,6 +7347,1092 @@ if(!IS_WEB&&typeof window.doLogout==="function"){
 showGate();
 })();
 
+</script>
+
+<script>
+/* ===== Description AI (offline, rule-based) + long-text helpers =====
+   No API, no key, nothing leaves the phone. Uses only the product name,
+   category and any size written in the name — invents no material,
+   weight, origin or claim the owner did not give. Fully editable. */
+(function(){
+"use strict";
+function titleCase(s){return String(s||"").trim().replace(/\s+/g," ")
+  .replace(/\b\w/g,function(c){return c.toUpperCase()})}
+window.nkDescAI=function(name,cat){
+  name=String(name||"").trim(); cat=String(cat||"").trim();
+  if(!name)return "";
+  var low=(name+" "+cat).toLowerCase();
+  var size=(name.match(/(\d+(?:\.\d+)?)\s*(inch|inches|cm|mm|feet|ft)\b/i)||[])[0]||"";
+  var use="";
+  if(/diya|deep|tealight|tea light|candle/.test(low))
+    use="Ideal for daily pooja, festive decoration and gifting.";
+  else if(/murti|ganesh|krishna|shiv|hanuman|lakshmi|saraswati|parvati|radha|idol|god/.test(low))
+    use="A graceful addition to your home temple, pooja room or gifting.";
+  else if(/taj|mandir|kedarnath|monument|chowki/.test(low))
+    use="A beautiful centrepiece for your home, office or gifting.";
+  else if(/watch|clock/.test(low))
+    use="A decorative timepiece that adds a classic touch to any room.";
+  else if(/jewellery|jewelry|box/.test(low))
+    use="Keeps jewellery and small valuables organised in style.";
+  else if(/pen stand|penstand/.test(low))
+    use="Keeps pens and desk essentials organised on your study or office table.";
+  else if(/coaster|plate|tray/.test(low))
+    use="Protects your table in style while serving guests.";
+  else if(/lamp|light/.test(low))
+    use="Adds a warm, elegant glow to your living space.";
+  else if(/elephant|horse|animal|duck|lion|peacock/.test(low))
+    use="A charming decorative piece for shelves, tables and gifting.";
+  else if(/gift/.test(low))
+    use="A thoughtful gift for family, friends and festive occasions.";
+  else use="A handcrafted decorative piece for your home and for gifting.";
+  var marble=/marble|makrana/.test(low)?"white marble ":"";
+  var first=titleCase(name)+(size?" ("+size+")":"")+
+    " — handcrafted "+marble+"decor by Nai Kala.";
+  var care="Each piece is finished by hand, so slight natural variation in "+
+    "stone pattern makes every piece unique. Wipe gently with a soft dry cloth.";
+  return (first+" "+use+" "+care).slice(0,1000);
+};
+window.nkDescCount=function(id){
+  var t=document.getElementById(id);if(!t)return;
+  t.style.height="auto";t.style.height=Math.min(260,Math.max(64,t.scrollHeight))+"px";
+  var c=document.getElementById(id+"Count");
+  if(c)c.textContent=t.value.length+" / 1000 akshar";
+};
+window.nkDescFill=function(id,name,cat){
+  var t=document.getElementById(id);if(!t)return;
+  if(!name){var n=document.getElementById("apName")||document.getElementById("ni");
+    name=n?n.value:"";}
+  if(!cat){var s=document.getElementById("apCi");
+    if(s&&s.options[s.selectedIndex])cat=s.options[s.selectedIndex].text;}
+  var gen=window.nkDescAI(name,cat);
+  if(!gen){if(window.toast)toast("Pehle product ka naam likhiye, phir AI description banega");
+    else if(window.toast2)toast2("Pehle product ka naam likhiye");return;}
+  if(t.value.trim()&&!confirm("Description pehle se likha hai.\n\nOK = AI wala naya description lagayein\nCancel = purana hi rakhein"))return;
+  t.value=gen;window.nkDescCount(id);t.focus();
+  if(window.toast)toast("✓ AI description ban gaya — chaaho to badal sakte ho");
+};
+document.addEventListener("input",function(e){
+  if(e.target&&e.target.tagName==="TEXTAREA"&&e.target.id)window.nkDescCount(e.target.id);
+});
+document.addEventListener("focusin",function(e){
+  var t=e.target;
+  if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||""))
+    setTimeout(function(){try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},350);
+});
+var css=document.createElement("style");
+css.textContent=
+"#sheetWrap .sheet{max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:28px}"+
+"textarea{line-height:1.5;resize:vertical;min-height:64px}"+
+".nkDescBtn{margin-top:8px}";
+document.head.appendChild(css);
+})();
+</script>
+<script>
+/* ===== Nai Kala Admin V2 (2026-12-19): AI photo auto-decide + category shift =====
+   On-device only. No paid API, no key, photo never leaves the phone.
+   Original photo is always preserved by the existing flows. */
+(function(){
+"use strict";
+var __wb=(window.nkFC&&nkFC._test&&nkFC._test.wb)||{};
+function wbCanvas(w,h){return __wb.canvas(w,h)}
+function wbLoadImage(u){return __wb.loadImage(u)}
+function wbCompose(source,sx,sy,sw,sh,mode,enh){
+  /* Product frame bhar bada: lambi/chhoti side frame ka 95% bharegi,
+     kinare par sirf halki si jagah. Chhoti photo bhi badi hokar aayegi. */
+  var fill=0.95;
+  var side=Math.min(1400,Math.max(900,Math.round(Math.max(sw,sh)/fill)));
+  var k=(side*fill)/Math.max(sw,sh);
+  var dw=Math.max(1,Math.round(sw*k)),dh=Math.max(1,Math.round(sh*k));
+  var dx=Math.round((side-dw)/2),dy=Math.round((side-dh)/2);
+  var c=wbCanvas(side,side),x=c.getContext("2d");
+  if(mode==="studio"){
+    var g=x.createLinearGradient(0,0,0,side);
+    g.addColorStop(0,"#fffdf7");g.addColorStop(0.62,"#f6ecda");g.addColorStop(1,"#e9dcc2");
+    x.fillStyle=g;x.fillRect(0,0,side,side);
+    try{
+      var shc=wbCanvas(side,side),shx=shc.getContext("2d");
+      shx.filter="blur("+Math.max(6,Math.round(side*0.012))+"px) brightness(0)";
+      shx.globalAlpha=0.20;
+      shx.drawImage(source,sx,sy,sw,sh,dx,dy+Math.round(side*0.018),dw,dh);
+      x.drawImage(shc,0,0);
+    }catch(_){}
+  }else{x.fillStyle="#ffffff";x.fillRect(0,0,side,side);
+    /* Safed product safed background par ghul jata hai (Taj ke khambhe) —
+       halki parchaai kinare dikha deti hai. */
+    try{
+      var shc2=wbCanvas(side,side),shx2=shc2.getContext("2d");
+      shx2.filter="blur("+Math.max(5,Math.round(side*0.008))+"px) brightness(0)";
+      shx2.globalAlpha=0.16;
+      shx2.drawImage(source,sx,sy,sw,sh,dx,dy+Math.round(side*0.012),dw,dh);
+      x.drawImage(shc2,0,0);
+    }catch(_){}
+  }
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  if(enh){try{x.filter="brightness("+enh.b+") contrast("+enh.c+") saturate(1.05)"}catch(_){}}
+  x.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh);
+  try{x.filter="none"}catch(_){}
+  if(__wb.jpeg)return __wb.jpeg(c);
+  return c.toDataURL("image/jpeg",0.9);
+}
+function wbEnhance(a,b,c,d2){return __wb.enhance(a,b,c,d2)}
+function wbSession(p){return __wb.session(p)}
+function wbTimeout(p,ms,msg){return __wb.timeout(p,ms,msg)}
+
+function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function say(t){try{if(typeof toast==="function")toast(t);
+  else if(typeof toast2==="function")toast2(t);
+  else if(typeof notify==="function")notify(t)}catch(_){}}
+
+/* ---------- photo analysis: AI khud soche, photo ke hisaab se ---------- */
+function nkAnalyse(img){
+  var W=img.width,H=img.height;
+  var sw=Math.min(240,W),sh=Math.max(1,Math.round(H*sw/W));
+  var c=wbCanvas(sw,sh),x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(img,0,0,sw,sh);
+  var d=x.getImageData(0,0,sw,sh).data;
+  var b=Math.max(2,Math.round(Math.min(sw,sh)/18));
+  var n=0,sum=0,sum2=0,sat=0,white=0,bg=[0,0,0],edge=0,edgeN=0;
+  var cN=0,cSum=0;
+  for(var yy=0;yy<sh;yy++)for(var xx=0;xx<sw;xx++){
+    var i=(yy*sw+xx)*4,r=d[i],g=d[i+1],bl=d[i+2];
+    var l=0.299*r+0.587*g+0.114*bl;
+    var mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);
+    if(xx>=b&&xx<sw-b&&yy>=b&&yy<sh-b){
+      if(xx>sw*0.3&&xx<sw*0.7&&yy>sh*0.3&&yy<sh*0.7){cN++;cSum+=l}
+      continue;
+    }
+    n++;sum+=l;sum2+=l*l;sat+=(mx-mn);bg[0]+=r;bg[1]+=g;bg[2]+=bl;
+    if(r>=242&&g>=242&&bl>=242)white++;
+    if(xx+1<sw){var j=i+4;edge+=Math.abs(l-(0.299*d[j]+0.587*d[j+1]+0.114*d[j+2]));edgeN++}
+  }
+  var mean=n?sum/n:255,std=n?Math.sqrt(Math.max(0,sum2/n-mean*mean)):0;
+  var centre=cN?cSum/cN:mean;
+  return {mean:mean,std:std,sat:n?sat/n:0,whiteFrac:n?white/n:0,
+    bg:n?[bg[0]/n,bg[1]/n,bg[2]/n]:[255,255,255],
+    clutter:edgeN?edge/edgeN:0,centre:centre,
+    contrast:Math.abs(centre-mean)};
+}
+window.nkAnalysePhoto=nkAnalyse;
+function nkDecide(a){
+  if(a.whiteFrac>=0.92)
+    return {mode:"nocut",why:"Background pehle se safed hai — AI ne kata nahi, photo centre karke halki saaf kar di."};
+  if(a.mean>=192&&a.std<=26&&a.sat<=42)
+    return {mode:"nocut",why:"Background halka aur saaf hai, product bhi safed marble hai — katne se marble kat sakta tha, isliye AI ne kata nahi, centre + halki safai ki."};
+  if(a.mean>=185&&a.contrast<28)
+    return {mode:"gentle",why:"Background halka hai aur product se zyada alag nahi — AI ne naram kinare se kata taaki safed marble bache."};
+  if(a.clutter>26||a.std>62)
+    return {mode:"cut",why:"Background me bheed-bhaad zyada thi — AI ne product ko alag karke safed background banaya. Kinare preview me zaroor dekhein."};
+  if(a.mean<110)
+    return {mode:"cut",why:"Background gehra tha — AI ne product alag karke safed background banaya."};
+  return {mode:"cut",why:"AI ne background dekh kar product alag kiya aur safed background banaya."};
+}
+
+/* ---------- mask candidate scoring ---------- */
+function nkScoreMask(alpha,W,H,imgData,bg){
+  /* alpha: Uint8ClampedArray RGBA at W,H (downscaled copy is fine) */
+  var total=W*H,cover=0,semi=0,fringe=0,borderTouch=0,borderN=0;
+  var x0=W,y0=H,x1=-1,y1=-1;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    var i=(y*W+x)*4,a=alpha[i+3];
+    if(a>26){cover++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(a>26&&a<229){semi++;
+      var dr=imgData[i]-bg[0],dg=imgData[i+1]-bg[1],db=imgData[i+2]-bg[2];
+      if(Math.sqrt(dr*dr+dg*dg+db*db)<34)fringe++;}
+    if(x===0||y===0||x===W-1||y===H-1){borderN++;if(a>128)borderTouch++}
+  }
+  if(x1<0)return {score:0,cover:0};
+  var frac=cover/total;
+  var areaScore=frac<0.02?frac/0.02*40:frac>0.9?Math.max(0,40-(frac-0.9)*300):40;
+  var semiFrac=cover?semi/cover:1;
+  var edgeScore=Math.max(0,25-Math.max(0,semiFrac-0.06)*160);
+  var fringeScore=cover?Math.max(0,20-(fringe/cover)*260):0;
+  var borderScore=borderN?Math.max(0,15-(borderTouch/borderN)*60):15;
+  /* hole ratio: enclosed low-alpha inside bbox */
+  var gw=Math.min(180,W),gh=Math.max(1,Math.round(H*gw/W));
+  var grid=new Uint8Array(gw*gh);
+  for(var gy=0;gy<gh;gy++)for(var gx=0;gx<gw;gx++){
+    var px=Math.min(W-1,Math.floor((gx+0.5)*W/gw));
+    var py=Math.min(H-1,Math.floor((gy+0.5)*H/gh));
+    grid[gy*gw+gx]=alpha[(py*W+px)*4+3]>70?1:0;
+  }
+  var seen=new Uint8Array(gw*gh),stack=[];
+  for(var bx=0;bx<gw;bx++){stack.push(bx);stack.push((gh-1)*gw+bx)}
+  for(var by=0;by<gh;by++){stack.push(by*gw);stack.push(by*gw+gw-1)}
+  while(stack.length){var cur=stack.pop();
+    if(cur<0||cur>=gw*gh||seen[cur]||grid[cur])continue;
+    seen[cur]=1;var cx=cur%gw;
+    if(cx>0)stack.push(cur-1);if(cx<gw-1)stack.push(cur+1);
+    stack.push(cur-gw);stack.push(cur+gw);}
+  var holes=0,inside=0;
+  for(var k=0;k<gw*gh;k++){if(grid[k]||!seen[k])inside++;if(!grid[k]&&!seen[k])holes++}
+  var holeFrac=inside?holes/inside:0;
+  var holeScore=Math.max(0,15-Math.max(0,holeFrac-0.12)*90);
+  var score=Math.round(Math.max(0,Math.min(100,
+    areaScore+edgeScore+fringeScore+borderScore+holeScore-15)));
+  return {score:score,cover:frac,holeFrac:holeFrac,fringe:cover?fringe/cover:0,
+    bbox:[x0,y0,x1,y1]};
+}
+window.nkScoreMask=nkScoreMask;
+
+function nkBuildAlpha(pred,W,H,img,bg,opt){
+  var mc=wbCanvas(320,320),mctx=mc.getContext("2d");
+  var mi=mctx.createImageData(320,320);
+  var mn=Infinity,mxx=-Infinity,i;
+  for(i=0;i<320*320;i++){if(pred[i]<mn)mn=pred[i];if(pred[i]>mxx)mxx=pred[i]}
+  for(i=0;i<320*320;i++){
+    var a0=(pred[i]-mn)/((mxx-mn)||1);
+    mi.data[i*4+3]=Math.round(Math.max(0,Math.min(1,a0))*255);
+  }
+  mctx.putImageData(mi,0,0);
+  var ac=wbCanvas(W,H),ax=ac.getContext("2d",{willReadFrequently:true});
+  ax.imageSmoothingEnabled=true;ax.imageSmoothingQuality="high";
+  if(opt.letterbox){
+    var s=Math.min(320/W,320/H),dw=W*s,dh=H*s;
+    /* pred was made from letterboxed input: map back */
+    ax.drawImage(mc,(320-dw)/2,(320-dh)/2,dw,dh,0,0,W,H);
+  }else ax.drawImage(mc,0,0,W,H);
+  var alpha=ax.getImageData(0,0,W,H).data;
+  /* Patle hisse (Taj ke khambhe/minaret, watch ka stand) mask me ghul
+     jate the — alpha ko halka phulao (dilation) taaki wo bachein. */
+  (function(){
+    var r=Math.max(1,Math.round(Math.min(W,H)/300));
+    var src=new Uint8ClampedArray(W*H),dst=new Uint8ClampedArray(W*H);
+    for(var i3=0;i3<W*H;i3++)src[i3]=alpha[i3*4+3];
+    for(var y3=0;y3<H;y3++)for(var x3=0;x3<W;x3++){
+      var m=0;
+      for(var dy3=-r;dy3<=r;dy3++){
+        var yy3=y3+dy3;if(yy3<0||yy3>=H)continue;
+        for(var dx3=-r;dx3<=r;dx3++){
+          var xx3=x3+dx3;if(xx3<0||xx3>=W)continue;
+          var v3=src[yy3*W+xx3];if(v3>m)m=v3;
+        }
+      }
+      dst[y3*W+x3]=m;
+    }
+    for(var i4=0;i4<W*H;i4++)alpha[i4*4+3]=dst[i4];
+  })();
+  var oc=wbCanvas(W,H),ox=oc.getContext("2d",{willReadFrequently:true});
+  ox.fillStyle="#ffffff";ox.fillRect(0,0,W,H);ox.drawImage(img,0,0,W,H);
+  var image=ox.getImageData(0,0,W,H);
+  var lo=opt.lo,span=opt.span,guided=opt.guided;
+  var x0=W,y0=H,x1=-1,y1=-1,cover=0;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    i=(y*W+x)*4;
+    var a=Math.max(0,Math.min(1,((alpha[i+3]/255)-lo)/span));
+    if(a>0.02&&a<0.98&&guided>0){
+      var dr=image.data[i]-bg[0],dg=image.data[i+1]-bg[1],db=image.data[i+2]-bg[2];
+      var dist=Math.sqrt(dr*dr+dg*dg+db*db);
+      var g=Math.max(0,Math.min(1,(dist-16)/66));
+      a=a*(1-guided+guided*(0.45+0.55*g));
+    }
+    a=a*a*(3-2*a);
+    if(a>0.04)a=Math.pow(a,0.55); /* patle khambhe/stand solid dikhein */
+    if(a>0.02){cover++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(a>0.03&&a<0.4){
+      for(var c2=0;c2<3;c2++){
+        var v=(image.data[i+c2]-bg[c2]*(1-a))/a;
+        image.data[i+c2]=Math.max(0,Math.min(255,Math.round(v)));
+      }
+    }
+    image.data[i+3]=Math.round(a*255);
+  }
+  /* hole fill: enclosed low-alpha = product (white marble platform) */
+  (function(){
+    var gw=Math.min(360,W),gh=Math.max(1,Math.round(H*gw/W));
+    var grid=new Uint8Array(gw*gh);
+    for(var gy=0;gy<gh;gy++)for(var gx=0;gx<gw;gx++){
+      var px=Math.min(W-1,Math.floor((gx+0.5)*W/gw));
+      var py=Math.min(H-1,Math.floor((gy+0.5)*H/gh));
+      grid[gy*gw+gx]=image.data[(py*W+px)*4+3]>70?1:0;
+    }
+    var seen=new Uint8Array(gw*gh),stack=[];
+    for(var bx2=0;bx2<gw;bx2++){stack.push(bx2);stack.push((gh-1)*gw+bx2)}
+    for(var by2=0;by2<gh;by2++){stack.push(by2*gw);stack.push(by2*gw+gw-1)}
+    while(stack.length){
+      var cur=stack.pop();
+      if(cur<0||cur>=gw*gh||seen[cur]||grid[cur])continue;
+      seen[cur]=1;var cx=cur%gw;
+      if(cx>0)stack.push(cur-1);if(cx<gw-1)stack.push(cur+1);
+      stack.push(cur-gw);stack.push(cur+gw);
+    }
+    for(var y2=0;y2<H;y2++)for(var x2=0;x2<W;x2++){
+      var g2=Math.min(gh-1,Math.floor(y2*gh/H))*gw+Math.min(gw-1,Math.floor(x2*gw/W));
+      if(!seen[g2]&&!grid[g2]){
+        var i2=(y2*W+x2)*4;
+        if(image.data[i2+3]<235)image.data[i2+3]=235;
+      }
+    }
+  })();
+  return {image:image,bbox:[x0,y0,x1,y1],cover:cover/(W*H)};
+}
+
+async function nkRunModel(session,img,letterbox){
+  var W=img.width,H=img.height;
+  var ic=wbCanvas(320,320),ix=ic.getContext("2d",{willReadFrequently:true});
+  ix.fillStyle="#ffffff";ix.fillRect(0,0,320,320);
+  if(letterbox){
+    var s=Math.min(320/W,320/H);
+    ix.drawImage(img,(320-W*s)/2,(320-H*s)/2,W*s,H*s);
+  }else ix.drawImage(img,0,0,320,320);
+  var d=ix.getImageData(0,0,320,320).data,mx=0,i,p;
+  for(i=0;i<d.length;i+=4)mx=Math.max(mx,d[i],d[i+1],d[i+2]);
+  if(!mx)mx=255;
+  var mean=[0.485,0.456,0.406],std=[0.229,0.224,0.225];
+  var arr=new Float32Array(3*320*320);
+  for(p=0;p<320*320;p++)for(var ch=0;ch<3;ch++)
+    arr[ch*320*320+p]=((d[p*4+ch]/mx)-mean[ch])/std[ch];
+  var feeds={};
+  feeds[session.inputNames[0]]=new window.ort.Tensor("float32",arr,[1,3,320,320]);
+  var out=await wbTimeout(session.run(feeds),90000,
+    "AI photo banne me bahut samay lag raha hai — phone slow ho sakta hai. Dobara try karein, ya original photo hi save karein.");
+  return out[session.outputNames[0]].data;
+}
+
+/* Background se alag dikhne wale hisse ka bbox — khaali kinare kat jayenge,
+   product bada dikhega. Kuch pakka na mile to poori photo. */
+function nkProductBBox(img,bg){
+  var W=img.width,H=img.height;
+  var sw=Math.min(360,W),sh=Math.max(1,Math.round(H*sw/W));
+  var c=wbCanvas(sw,sh),x=c.getContext("2d",{willReadFrequently:true});
+  x.fillStyle="#ffffff";x.fillRect(0,0,sw,sh);x.drawImage(img,0,0,sw,sh);
+  var d=x.getImageData(0,0,sw,sh).data;
+  /* Kinare se background flood: gradient background bhi pakda jayega,
+     product ke andar flood ghuse to neeche wala guard poori photo dega. */
+  var seen=new Uint8Array(sw*sh),stack=[];
+  for(var bx=0;bx<sw;bx++){stack.push(bx);stack.push((sh-1)*sw+bx)}
+  for(var by=0;by<sh;by++){stack.push(by*sw);stack.push(by*sw+sw-1)}
+  function distBg(i){var dr=d[i]-bg[0],dg=d[i+1]-bg[1],db=d[i+2]-bg[2];
+    return Math.sqrt(dr*dr+dg*dg+db*db)}
+  while(stack.length){
+    var cur=stack.pop();
+    if(cur<0||cur>=sw*sh||seen[cur])continue;
+    var ci=cur*4;
+    if(distBg(ci)>64)continue;
+    seen[cur]=1;var cx=cur%sw,cy=(cur/sw)|0;
+    var nb=[[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]];
+    for(var n2=0;n2<4;n2++){
+      var nx=nb[n2][0],ny=nb[n2][1];
+      if(nx<0||ny<0||nx>=sw||ny>=sh)continue;
+      var ni=(ny*sw+nx)*4;
+      var dr=d[ni]-d[ci],dg=d[ni+1]-d[ci+1],db=d[ni+2]-d[ci+2];
+      if(Math.sqrt(dr*dr+dg*dg+db*db)<22)stack.push(ny*sw+nx);
+    }
+  }
+  var rows=new Int32Array(sh),cols=new Int32Array(sw);
+  for(var yy=0;yy<sh;yy++)for(var xx=0;xx<sw;xx++){
+    if(!seen[yy*sw+xx]){rows[yy]++;cols[xx]++}
+  }
+  function span(arr,total){
+    var need=Math.max(2,Math.round(total*0.004)),a=-1,b=-1;
+    for(var i2=0;i2<arr.length;i2++)if(arr[i2]>=need){if(a<0)a=i2;b=i2}
+    return [a,b];
+  }
+  var ys=span(rows,sw),xs=span(cols,sh);
+  if(xs[0]<0||ys[0]<0)return [0,0,W,H];
+  var padX=Math.round((xs[1]-xs[0]+1)*0.03),padY=Math.round((ys[1]-ys[0]+1)*0.03);
+  var x0=Math.max(0,Math.floor((xs[0]-padX)*W/sw));
+  var y0=Math.max(0,Math.floor((ys[0]-padY)*H/sh));
+  var x1=Math.min(W-1,Math.ceil((xs[1]+padX)*W/sw));
+  var y1=Math.min(H-1,Math.ceil((ys[1]+padY)*H/sh));
+  if(x1-x0+1<W*0.4||y1-y0+1<H*0.4)return [0,0,W,H];
+  return [x0,y0,x1-x0+1,y1-y0+1];
+}
+window.nkProductBBox=nkProductBBox;
+
+async function wbMakeWhiteV2(dataUrl,progress){
+  var img=await wbLoadImage(dataUrl);
+  var W=img.width,H=img.height;
+  if(!W||!H)throw new Error("Photo padhi nahi gayi.");
+  if(progress)progress("AI photo dekh raha hai — background samajh raha hai…");
+  var an=nkAnalyse(img),dec=nkDecide(an);
+  if(dec.mode==="nocut"){
+    var bb0=nkProductBBox(img,an.bg);
+    return {dataUrl:wbCompose(img,bb0[0],bb0[1],bb0[2],bb0[3],"white",null),
+      studio:wbCompose(img,bb0[0],bb0[1],bb0[2],bb0[3],"studio",null),
+      already:true,score:100,strategy:"nocut",
+      note:dec.why+" Product ko bada karke frame me fit kiya hai."};
+  }
+  if(progress)progress("AI model taiyaar ho raha hai…");
+  var session=await wbSession(progress);
+  if(progress)progress("Product pehchana ja raha hai… (kuch seconds)");
+  var bg=an.bg;
+  var gentle=dec.mode==="gentle";
+  var candOpts=gentle?[
+    {lo:0.16,span:0.72,guided:0.55},
+    {lo:0.10,span:0.80,guided:0.75},
+    {lo:0.24,span:0.62,guided:0.4}
+  ]:[
+    {lo:0.02,span:0.94,guided:0.35},
+    {lo:0.08,span:0.84,guided:0.75},
+    {lo:0.04,span:0.90,guided:0.9},
+    {lo:0.16,span:0.72,guided:0.55},
+    {lo:0.24,span:0.62,guided:0.4}
+  ];
+  /* score on a downscaled copy for speed; build winner at full size */
+  var sw=Math.min(420,W),sh=Math.max(1,Math.round(H*sw/W));
+  var simg=wbCanvas(sw,sh);simg.getContext("2d").drawImage(img,0,0,sw,sh);
+  var simgEl=await wbLoadImage(simg.toDataURL("image/jpeg",0.9));
+  function tryCandidates(pred,letterbox){
+    var best=null;
+    candOpts.forEach(function(o){
+      var oo={lo:o.lo,span:o.span,guided:o.guided,letterbox:letterbox};
+      var built=nkBuildAlpha(pred,sw,sh,simgEl,bg,oo);
+      var oc=wbCanvas(sw,sh),ox=oc.getContext("2d",{willReadFrequently:true});
+      ox.drawImage(simgEl,0,0,sw,sh);
+      var sc=nkScoreMask(built.image.data,sw,sh,ox.getImageData(0,0,sw,sh).data,bg);
+      var rank=sc.score+(sc.cover||0)*10;
+      if(!best||rank>best.rank)best={score:sc.score,rank:rank,opt:oo,cover:sc.cover};
+    });
+    return best;
+  }
+  var pred=await nkRunModel(session,img,false);
+  if(progress)progress("Kinare jaanch raha hai — sabse saaf wala chun raha hai…");
+  var best=tryCandidates(pred,false);
+  var usedLetterbox=false;
+  if(!best||best.score<58){
+    /* auto-retry: letterboxed input keeps tall/small product shape true */
+    try{
+      if(progress)progress("Pehla result kamzor tha — AI doosre tareeke se dobara try kar raha hai…");
+      var pred2=await nkRunModel(session,img,true);
+      var best2=tryCandidates(pred2,true);
+      if(best2&&(!best||best2.score>best.score)){best=best2;pred=pred2;usedLetterbox=true}
+    }catch(_){/* pehla result hi rakhenge */}
+  }
+  if(!best||best.cover<0.005||best.cover>0.94)
+    throw new Error("Is photo me product saaf nahi pehchana gaya — sirf original jayegi. Product ko saade background par rakhkar photo lein to AI behtar kaam karega.");
+  var full=nkBuildAlpha(pred,W,H,img,bg,best.opt);
+  var bb=full.bbox;
+  if(bb[2]<0)throw new Error("Is photo me product saaf nahi pehchana gaya — sirf original jayegi.");
+  var pad=Math.round(Math.max(bb[2]-bb[0],bb[3]-bb[1])*0.04);
+  var x0=Math.max(0,bb[0]-pad),y0=Math.max(0,bb[1]-pad);
+  var x1=Math.min(W-1,bb[2]+pad),y1=Math.min(H-1,bb[3]+pad);
+  var fc=wbCanvas(W,H);fc.getContext("2d").putImageData(full.image,0,0);
+  var enh=null;
+  try{enh=wbEnhance(full.image.data,full.image.data,W,H)}catch(_){}
+  var note=dec.why+" (AI quality jaanch: "+best.score+"/100"+
+    (usedLetterbox?", doosre tareeke se behtar mila":"")+")";
+  if(best.score<58)note+=" ⚠ Kinare kamzor lag rahe hain — preview dhyaan se dekhein, chahein to brush se theek karein ya sirf original rakhein.";
+  var cutout="";
+  try{cutout=fc.toDataURL("image/png")}catch(_){}
+  var result={dataUrl:wbCompose(fc,x0,y0,x1-x0+1,y1-y0+1,"white",enh),
+    studio:wbCompose(fc,x0,y0,x1-x0+1,y1-y0+1,"studio",enh),
+    already:false,score:best.score,strategy:dec.mode,note:note,
+    cutout:cutout,bbox:[x0,y0,x1-x0+1,y1-y0+1],origDataUrl:dataUrl};
+  window.__nkLastCut=result;
+  return result;
+}
+window.wbMakeWhiteV2=wbMakeWhiteV2;
+window.wbMakeWhite=wbMakeWhiteV2;
+window.__nkWbMakeWhiteV2=wbMakeWhiteV2;
+
+/* ---------- brush touch-up: erase / restore, undo, reset ---------- */
+window.nkBrushOpen=function(cut,origDataUrl,onDone){
+  if(!cut||!cut.cutout){say("Brush ke liye AI photo pehle banayein");return}
+  var old=document.getElementById("nkBrushModal");if(old)old.remove();
+  var d=document.createElement("div");d.id="nkBrushModal";
+  d.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(20,6,8,.8);overflow-y:auto;padding:12px;box-sizing:border-box";
+  d.innerHTML='<div style="background:#fffaf0;border:1px solid #b58b3c;border-radius:16px;max-width:540px;margin:0 auto;padding:14px;font-family:system-ui,sans-serif;color:#211715">'
+    +'<h3 style="margin:0 0 6px">✎ Kinare theek karein</h3>'
+    +'<p style="font-size:13px;color:#6f6259;margin:0 0 10px">Ungli se ghaseetein. <b>Mitayein</b> = bacha hua background hatayein. <b>Wapas layein</b> = kata hua product hissa wapas layein.</p>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+    +'<button type="button" id="nkBrErase" style="padding:10px 14px;border-radius:10px;border:1px solid #b58b3c;background:#5c1016;color:#f7e8c8;font-weight:600">🧽 Mitayein</button>'
+    +'<button type="button" id="nkBrRestore" style="padding:10px 14px;border-radius:10px;border:1px solid #b58b3c;background:transparent;color:#5c1016;font-weight:600">↩ Wapas layein</button>'
+    +'<button type="button" id="nkBrUndo" style="padding:10px 14px;border-radius:10px;border:1px solid #b58b3c;background:transparent;color:#5c1016">Undo</button>'
+    +'<button type="button" id="nkBrReset" style="padding:10px 14px;border-radius:10px;border:1px solid #b58b3c;background:transparent;color:#5c1016">Reset</button></div>'
+    +'<label style="font-size:13px">Brush size <input type="range" id="nkBrSize" min="8" max="90" value="34" style="width:55%;vertical-align:middle"></label>'
+    +'<canvas id="nkBrCanvas" style="width:100%;height:auto;display:block;background:#fff;border:1px solid #e5d9c3;border-radius:10px;touch-action:none;margin-top:10px"></canvas>'
+    +'<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">'
+    +'<button type="button" id="nkBrDone" style="background:#5c1016;color:#f7e8c8;border:0;border-radius:12px;padding:12px 18px;font-weight:600">✓ Ho gaya, ye photo rakhein</button>'
+    +'<button type="button" id="nkBrCancel" style="background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px">Cancel</button></div></div>';
+  document.body.appendChild(d);
+  var canvas=d.querySelector("#nkBrCanvas"),ctx=canvas.getContext("2d");
+  var mode="erase",undoStack=[],origImg=null,cutImg=null,drawing=false;
+  function snapshot(){try{undoStack.push(canvas.toDataURL("image/png"));
+    if(undoStack.length>12)undoStack.shift()}catch(_){}}
+  function paintBase(){
+    ctx.globalCompositeOperation="source-over";
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    if(cutImg)ctx.drawImage(cutImg,0,0,canvas.width,canvas.height);
+  }
+  Promise.all([wbLoadImage(cut.cutout),wbLoadImage(origDataUrl||cut.origDataUrl||cut.cutout)])
+  .then(function(imgs){
+    cutImg=imgs[0];origImg=imgs[1];
+    canvas.width=cutImg.width;canvas.height=cutImg.height;
+    paintBase();snapshot();
+  }).catch(function(){say("Photo khuli nahi — dobara try karein");d.remove()});
+  function setMode(m){mode=m;
+    d.querySelector("#nkBrErase").style.background=m==="erase"?"#5c1016":"transparent";
+    d.querySelector("#nkBrErase").style.color=m==="erase"?"#f7e8c8":"#5c1016";
+    d.querySelector("#nkBrRestore").style.background=m==="restore"?"#5c1016":"transparent";
+    d.querySelector("#nkBrRestore").style.color=m==="restore"?"#f7e8c8":"#5c1016";}
+  d.querySelector("#nkBrErase").onclick=function(){setMode("erase")};
+  d.querySelector("#nkBrRestore").onclick=function(){setMode("restore")};
+  d.querySelector("#nkBrUndo").onclick=function(){
+    if(undoStack.length<2)return;undoStack.pop();
+    var last=undoStack[undoStack.length-1];
+    wbLoadImage(last).then(function(im){
+      ctx.globalCompositeOperation="source-over";
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(im,0,0,canvas.width,canvas.height);});};
+  d.querySelector("#nkBrReset").onclick=function(){paintBase();snapshot()};
+  function pos(e){var r=canvas.getBoundingClientRect();
+    var t=e.touches?e.touches[0]:e;
+    return {x:(t.clientX-r.left)*canvas.width/r.width,
+            y:(t.clientY-r.top)*canvas.height/r.height};}
+  function dab(p){
+    var size=+d.querySelector("#nkBrSize").value||34;
+    var rad=size/2*(canvas.width/Math.max(1,canvas.getBoundingClientRect().width));
+    ctx.save();
+    ctx.beginPath();ctx.arc(p.x,p.y,rad,0,Math.PI*2);ctx.clip();
+    if(mode==="erase"){ctx.globalCompositeOperation="source-over";
+      ctx.fillStyle="#ffffff";ctx.fillRect(p.x-rad,p.y-rad,rad*2,rad*2);}
+    else if(origImg){ctx.globalCompositeOperation="source-over";
+      ctx.drawImage(origImg,0,0,canvas.width,canvas.height);}
+    ctx.restore();
+  }
+  canvas.addEventListener("pointerdown",function(e){drawing=true;snapshot();dab(pos(e));e.preventDefault()});
+  canvas.addEventListener("pointermove",function(e){if(drawing){dab(pos(e));e.preventDefault()}});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    canvas.addEventListener(ev,function(){drawing=false})});
+  d.querySelector("#nkBrCancel").onclick=function(){d.remove()};
+  d.querySelector("#nkBrDone").onclick=function(){
+    var bb=cut.bbox||[0,0,canvas.width,canvas.height];
+    var white=wbCompose(canvas,bb[0],bb[1],bb[2],bb[3],"white",null);
+    var studio=wbCompose(canvas,bb[0],bb[1],bb[2],bb[3],"studio",null);
+    d.remove();
+    if(onDone)onDone(white,studio);
+  };
+};
+
+/* brush button auto-add in both previews */
+function nkAddBrushButtons(){
+  var img=document.getElementById("nkAwImg");
+  if(img&&window.__nkLastCut&&!document.getElementById("nkAwBrush")){
+    var b=document.createElement("button");b.id="nkAwBrush";b.type="button";
+    b.textContent="✎ Kinare theek karein (brush)";
+    b.style.cssText="background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer";
+    b.onclick=function(){
+      nkBrushOpen(window.__nkLastCut,window.__nkLastCut.origDataUrl,function(white,studio){
+        var im=document.getElementById("nkAwImg");if(im)im.src=white;
+        document.querySelectorAll('input[name="nkAwChoice"]').forEach(function(r){
+          if(r.value==="white")r.dataset.src=white;
+          if(r.value==="studio")r.dataset.src=studio;});
+        say("Brush wali photo taiyaar hai ✓");
+      });};
+    var retry=document.getElementById("nkAwRetry");
+    if(retry&&retry.parentNode)retry.parentNode.insertBefore(b,retry.nextSibling);
+  }
+}
+try{new MutationObserver(function(){nkAddBrushButtons()})
+  .observe(document.body,{childList:true,subtree:true})}catch(_){}
+
+/* ---------- category shift ---------- */
+function nkAllCatNames(){
+  var names=[],seen={};
+  ((typeof D!=="undefined"&&D.cats)||[]).forEach(function(c){
+    if(c&&c.name&&!seen[c.name]){seen[c.name]=1;names.push(c.name)}});
+  (((typeof A!=="undefined"&&A.madd&&A.madd.cats)||[])).forEach(function(c){
+    if(c&&c.name&&!seen[c.name]){seen[c.name]=1;names.push(c.name)}});
+  return names;
+}
+function nkCatCi(name){
+  /* ci semantics website jaisi: pehli 9 original categories, uske baad
+     madd categories (9+index). D me merged category aa jaye tab bhi
+     index nahi bigadta. */
+  var dc=(typeof D!=="undefined"&&D.cats)||[];
+  var base=Math.min(9,dc.length);
+  for(var i=0;i<base;i++)if(dc[i].name===name)return i;
+  var mc=(A.madd&&A.madd.cats)||[];
+  for(var j=0;j<mc.length;j++)if(mc[j].name===name)return base+j;
+  for(var k=base;k<dc.length;k++)if(dc[k].name===name)return k;
+  return -1;
+}
+function nkSimilarCat(name){
+  try{if(typeof window.nkCatSimilar==="function"){
+    var r=window.nkCatSimilar(name,nkAllCatNames());
+    if(r)return r;}}catch(_){}
+  var low=String(name).trim().toLowerCase();
+  var hit=nkAllCatNames().filter(function(n){
+    var l=n.toLowerCase();
+    return l!==low&&(l.indexOf(low)>=0||low.indexOf(l)>=0)});
+  return hit[0]||"";
+}
+function nkSaveAll(){
+  try{if(typeof saveSettings==="function"&&saveSettings.length===0){saveSettings();return}
+  }catch(_){}
+  try{if(typeof save==="function"){save();return}}catch(_){}
+  try{window._nkPushSettings&&window._nkPushSettings()}catch(_){}
+  try{if(typeof saveSettings==="function")saveSettings()}catch(_){}
+}
+/* keys: FC catalogue keys "ci-j" (marbles). madd item pehchan naam se hoti hai
+   kyunki catalogue position badal sakti hai; original item itemCat override. */
+function nkShiftApply(keys,targetName){
+  A.itemCat=A.itemCat||{};A.madd=A.madd||{cats:[],items:[]};
+  A.madd.cats=A.madd.cats||[];A.madd.items=A.madd.items||[];
+  var ci=nkCatCi(targetName);
+  if(ci<0){A.madd.cats.push({name:targetName,desc:"",img:"",items:[]});
+    ci=nkCatCi(targetName);}
+  var cat=(window.nkFC&&nkFC._test&&nkFC._test.catalogue)?nkFC._test.catalogue():[];
+  var moved=0,skipped=[];
+  keys.forEach(function(key){
+    var p=cat.filter(function(x){return x.key===key})[0];
+    if(!p){skipped.push(key);return}
+    if(p.cat===targetName){skipped.push(p.name+" (pehle se wahi hai)");return}
+    var maddIdx=-1;
+    A.madd.items.forEach(function(m,mi){
+      if(m.item&&String(m.item.name)===String(p.name))maddIdx=mi});
+    if(maddIdx>=0&&!p.orig){
+      A.madd.items[maddIdx].ci=ci;
+      delete A.itemCat[key];
+    }else{
+      A.itemCat[key]=targetName;
+    }
+    moved++;
+  });
+  if(moved)nkSaveAll();
+  return {moved:moved,skipped:skipped,ci:ci};
+}
+window.nkShiftApply=nkShiftApply;
+window.__nkShiftSel=window.__nkShiftSel||{};
+window.nkShiftPick=function(key,on){
+  if(on)window.__nkShiftSel[key]=1;else delete window.__nkShiftSel[key];
+  var n=Object.keys(window.__nkShiftSel).length;
+  var bar=document.getElementById("nkShiftBar");
+  if(bar)bar.textContent=n?("⇄ Chune hue "+n+" product shift karein"):"⇄ Product shift karein";
+};
+window.nkShiftOpen=function(keys){
+  if(typeof keys==="string")keys=[keys];
+  if(!keys||!keys.length)keys=Object.keys(window.__nkShiftSel||{});
+  if(!keys.length){say("Pehle product ke saamne tick karein, phir shift karein");return}
+  var cat=(window.nkFC&&nkFC._test&&nkFC._test.catalogue)?nkFC._test.catalogue():[];
+  var prods=keys.map(function(k){
+    return cat.filter(function(x){return x.key===k})[0]}).filter(Boolean);
+  if(!prods.length){say("Product nahi mila — list dobara kholein");return}
+  var old=document.getElementById("nkShiftModal");if(old)old.remove();
+  var d=document.createElement("div");d.id="nkShiftModal";
+  d.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(20,6,8,.72);overflow-y:auto;padding:14px 10px;box-sizing:border-box";
+  var fromList=prods.map(function(p){
+    return "<li><b>"+esc2(p.name)+"</b> — abhi: "+esc2(p.cat)+"</li>"}).join("");
+  d.innerHTML='<div style="background:#fffaf0;border:1px solid #b58b3c;border-radius:16px;max-width:520px;margin:0 auto;padding:16px;font-family:system-ui,sans-serif;color:#211715">'
+    +'<h3 style="margin:0 0 6px">⇄ Category badlein (Shift karein)</h3>'
+    +'<p style="font-size:13px;color:#6f6259;margin:0 0 8px">Delete karne ki zaroorat nahi. Price, photo, description sab waisa hi rahega — sirf category badlegi. Purana product link bhi khulta rahega.</p>'
+    +'<ul style="font-size:14px;margin:0 0 12px;padding-left:18px">'+fromList+'</ul>'
+    +'<label style="font-size:14px;font-weight:600">Kis category me bhejein?</label>'
+    +'<input id="nkShiftSearch" type="search" placeholder="Category dhundein…" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbbfa5;border-radius:10px;margin:6px 0 8px;font-size:15px">'
+    +'<div id="nkShiftCats" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto"></div>'
+    +'<div style="border-top:1px solid #e5d9c3;margin-top:14px;padding-top:12px">'
+    +'<label style="font-size:14px;font-weight:600">Ya nayi category banakar bhejein</label>'
+    +'<input id="nkShiftNew" type="text" placeholder="Nayi category ka naam" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbbfa5;border-radius:10px;margin:6px 0 8px;font-size:15px">'
+    +'<button type="button" id="nkShiftNewBtn" style="background:#5c1016;color:#f7e8c8;border:0;border-radius:12px;padding:12px 18px;font-weight:600">Nayi category me shift karein</button></div>'
+    +'<div id="nkShiftMsg" style="font-size:13px;margin-top:10px"></div>'
+    +'<button type="button" id="nkShiftCancel" style="margin-top:12px;background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px">Cancel</button></div>';
+  document.body.appendChild(d);
+  function doShift(target){
+    var from=prods.map(function(p){return p.cat}).filter(function(v,i,a){return a.indexOf(v)===i}).join(", ");
+    if(!confirm(prods.length+" product shift karein?\n\n"+from+"  →  "+target+
+      "\n\nPrice/photo/description nahi badlega."))return;
+    var r=nkShiftApply(keys,target);
+    d.remove();
+    window.__nkShiftSel={};
+    say(r.moved?("✓ "+r.moved+" product “"+target+"” me shift ho gaya — save ho raha hai, website par dikhega")
+      :"Kuch shift nahi hua — product pehle se usi category me hai");
+    try{if(window.nkFC&&nkFC.open)nkFC.open("products")}catch(_){}
+    try{if(typeof render==="function")render(true)}catch(_){}
+    try{if(typeof admin==="function")admin()}catch(_){}
+  }
+  function paintCats(q){
+    var box=d.querySelector("#nkShiftCats");
+    var names=nkAllCatNames().filter(function(n){
+      return !q||n.toLowerCase().indexOf(q.toLowerCase())>=0});
+    box.innerHTML=names.length?names.map(function(n){
+      return '<button type="button" data-cat="'+esc2(n)+'" style="text-align:left;padding:12px;border:1px solid #cbbfa5;border-radius:10px;background:#fff;font-size:15px;cursor:pointer">⇄ Shift to this category: <b>'+esc2(n)+'</b></button>';
+    }).join(""):'<p style="font-size:13px;color:#6f6259">Koi category nahi mili — neeche nayi bana lein.</p>';
+    box.querySelectorAll("button[data-cat]").forEach(function(b){
+      b.onclick=function(){doShift(b.getAttribute("data-cat"))};});
+  }
+  paintCats("");
+  d.querySelector("#nkShiftSearch").addEventListener("input",function(){
+    paintCats(this.value.trim())});
+  d.querySelector("#nkShiftNewBtn").onclick=function(){
+    var name=d.querySelector("#nkShiftNew").value.trim();
+    var msg=d.querySelector("#nkShiftMsg");
+    if(!name){msg.textContent="Pehle nayi category ka naam likhiye.";return}
+    if(nkCatCi(name)>=0){doShift(name);return}
+    var sim=nkSimilarCat(name);
+    if(sim&&!confirm("“"+name+"” se milti-julti category “"+sim+"” pehle se hai.\n\n"+
+      "Galti se alag category ban sakti hai. Kya product “"+sim+"” me bhejein?\n\n"+
+      "OK = "+sim+" me bhejein · Cancel = nayi “"+name+"” banayein")){
+      doShift(name);return;
+    }
+    doShift(sim||name);
+  };
+  d.querySelector("#nkShiftCancel").onclick=function(){d.remove()};
+};
+/* app classic edit sheet se shift */
+window.nkShiftClassic=function(){
+  try{
+    var key=window._editKey;
+    var p=(typeof findProd==="function")?findProd(key):null;
+    if(!p){say("Product nahi mila");return}
+    var fcKey=p.stockKey||key;
+    nkShiftOpen([fcKey]);
+  }catch(e){say("Shift khula nahi — Products list se try karein")}
+};
+
+/* ---------- description AI V2: info do, AI achha description banaye ---------- */
+function nkTitleCase(x){return String(x||"").trim().replace(/\s+/g," ")
+  .replace(/\b\w/g,function(c){return c.toUpperCase()})}
+window.nkDescGen=function(name,cat,info,len,lang,variant){
+  name=String(name||"").trim();cat=String(cat||"").trim();
+  info=String(info||"").trim();
+  len=len||"medium";lang=lang||"en";variant=variant||0;
+  if(!name)return "";
+  var low=(name+" "+cat+" "+info).toLowerCase();
+  var size=(info.match(/(\d+(?:\.\d+)?)\s*(inch|inches|cm|mm|feet|ft)\b/i)||
+            name.match(/(\d+(?:\.\d+)?)\s*(inch|inches|cm|mm|feet|ft)\b/i)||[])[0]||"";
+  var material="";
+  if(/makrana/.test(low))material="Makrana marble";
+  else if(/italian marble/.test(low))material="Italian marble";
+  else if(/marble/.test(low))material="marble";
+  else if(/onyx/.test(low))material="onyx stone";
+  else if(/stone|patthar/.test(low))material="stone";
+  /* user ki di hui baatein: sentences, saaf karke */
+  var facts=info.split(/[\n.;]+/).map(function(x){return x.trim()})
+    .filter(function(x){return x.length>2});
+  var useMap=[
+    [/diya|deep|tealight|tea light|candle/,"daily pooja, festive decoration and gifting","roz ki pooja, tyohar ki sajawat aur gift ke liye"],
+    [/murti|ganesh|krishna|shiv|hanuman|lakshmi|saraswati|parvati|radha|idol/,"your home temple, pooja room or gifting","ghar ke mandir, pooja room ya gift ke liye"],
+    [/taj|mandir|kedarnath|chowki/,"a centrepiece for your home, office or gifting","ghar, office ya gift ke liye ek sundar centrepiece"],
+    [/watch|clock/,"a decorative timepiece for any room","kisi bhi kamre ke liye sajawati ghadi"],
+    [/jewellery|jewelry|box/,"keeping jewellery and small valuables organised","jewellery aur chhoti keemti cheezein sambhal kar rakhne ke liye"],
+    [/pen stand|penstand/,"keeping pens and desk essentials organised","pen aur desk ki cheezein vyavasthit rakhne ke liye"],
+    [/coaster|plate|tray/,"protecting your table while serving guests","mehmanon ko serve karte samay table ki suraksha ke liye"],
+    [/lamp|light/,"a warm, elegant glow in your living space","ghar me halki, sundar roshni ke liye"],
+    [/elephant|horse|duck|lion|peacock/,"shelves, tables and gifting","shelf, table aur gift ke liye"]
+  ];
+  var useEn="your home décor and gifting",useHi="ghar ki sajawat aur gift ke liye";
+  for(var i=0;i<useMap.length;i++)if(useMap[i][0].test(low)){
+    useEn=useMap[i][1];useHi=useMap[i][2];break;}
+  var nm=nkTitleCase(name);
+  var factText=facts.map(function(f){
+    f=f.charAt(0).toUpperCase()+f.slice(1);
+    return /[.!?]$/.test(f)?f:f+".";}).join(" ");
+  var out;
+  if(lang==="hi"){
+    var openHi=[nm+" — Nai Kala ki haath se bani sundar kriti.",
+      "Nai Kala prastut karta hai "+nm+".",
+      nm+", aapke ghar ke liye Nai Kala ki khaas peshkash."][variant%3];
+    var midHi=(material?("Ye "+material+" se bana hai. "):"")+
+      (size?("Size: "+size+". "):"")+(factText?factText+" ":"");
+    var useHiLine="Ye "+useHi+" upyukt hai.";
+    var careHi=material?("Naram sookhe kapde se halke haath se saaf karein."):"";
+    if(len==="short")out=openHi+" "+useHiLine;
+    else if(len==="long")out=openHi+" "+midHi+useHiLine+
+      " Har piece dhyaan se taiyaar kiya jata hai taaki aapke ghar me shanti aur sundarta bane rahe. "+careHi;
+    else out=openHi+" "+midHi+useHiLine;
+  }else{
+    var openEn=[nm+" — a handcrafted piece by Nai Kala.",
+      "Presenting the "+nm+" by Nai Kala.",
+      nm+", a graceful handcrafted creation from Nai Kala."][variant%3];
+    var midEn=(material?("Crafted in "+material+". "):"")+
+      (size?("Size: "+size+". "):"")+(factText?factText+" ":"");
+    var useEnLine="Ideal for "+useEn+".";
+    var careEn=material?("Wipe gently with a soft dry cloth to keep its natural shine."):"";
+    if(len==="short")out=openEn+" "+useEnLine;
+    else if(len==="long")out=openEn+" "+midEn+useEnLine+
+      " Each piece is finished with care, bringing a calm, premium touch to your space. "+careEn;
+    else out=openEn+" "+midEn+useEnLine;
+  }
+  return out.replace(/\s+/g," ").trim().slice(0,1000);
+};
+window.nkDescFill=function(id,name,cat){
+  var t=document.getElementById(id);if(!t)return;
+  if(!name){var n=document.getElementById("apName")||document.getElementById("ni")||
+    document.getElementById("nkfcName");name=n?n.value:"";}
+  if(!cat){var s=document.getElementById("apCi");
+    if(s&&s.options[s.selectedIndex])cat=s.options[s.selectedIndex].text;}
+  if(!String(name||"").trim()){say("Pehle product ka naam likhiye, phir AI description banega");return}
+  var old=document.getElementById("nkDescModal");if(old)old.remove();
+  var d=document.createElement("div");d.id="nkDescModal";
+  d.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(20,6,8,.72);overflow-y:auto;padding:14px 10px;box-sizing:border-box";
+  d.innerHTML='<div style="background:#fffaf0;border:1px solid #b58b3c;border-radius:16px;max-width:540px;margin:0 auto;padding:16px;font-family:system-ui,sans-serif;color:#211715">'
+    +'<h3 style="margin:0 0 6px">✨ AI Description</h3>'
+    +'<p style="font-size:13px;color:#6f6259;margin:0 0 10px"><b>'+esc2(name)+'</b>'+(cat?' · '+esc2(cat):'')+'<br>Product ki jaankari apne shabdon me likh dein — material, size, kis kaam aayega, koi khaas baat. AI sirf wahi baat use karega, kuch apne se nahi jodega.</p>'
+    +'<textarea id="nkDescInfo" rows="3" placeholder="e.g. Makrana marble, 6 inch, LED light base me hai, gift ke liye best" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbbfa5;border-radius:10px;font-size:15px"></textarea>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+    +'<select id="nkDescLen" style="padding:10px;border-radius:10px;border:1px solid #cbbfa5"><option value="short">Chhota</option><option value="medium" selected>Medium</option><option value="long">Lamba</option></select>'
+    +'<select id="nkDescLang" style="padding:10px;border-radius:10px;border:1px solid #cbbfa5"><option value="en" selected>English</option><option value="hi">Hindi</option></select>'
+    +'<button type="button" id="nkDescMake" style="background:#5c1016;color:#f7e8c8;border:0;border-radius:12px;padding:11px 16px;font-weight:600">✨ Description banayein</button>'
+    +'<button type="button" id="nkDescAgain" style="background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:11px 16px">↻ Doosra style</button></div>'
+    +'<textarea id="nkDescOut" rows="6" maxlength="1000" placeholder="AI description yahan aayega — badal bhi sakte hain" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbbfa5;border-radius:10px;font-size:15px;line-height:1.5"></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'
+    +'<button type="button" id="nkDescApply" style="background:#5c1016;color:#f7e8c8;border:0;border-radius:12px;padding:12px 18px;font-weight:600">✓ Ye description lagayein</button>'
+    +'<button type="button" id="nkDescApplySave" style="background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px;font-weight:600">✓ Lagakar Save bhi karein</button>'
+    +'<button type="button" id="nkDescCancel" style="background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px">Cancel</button></div></div>';
+  document.body.appendChild(d);
+  var variant=0;
+  function make(){
+    var out=window.nkDescGen(name,cat,
+      d.querySelector("#nkDescInfo").value,
+      d.querySelector("#nkDescLen").value,
+      d.querySelector("#nkDescLang").value,variant);
+    d.querySelector("#nkDescOut").value=out;
+  }
+  make();
+  d.querySelector("#nkDescMake").onclick=make;
+  d.querySelector("#nkDescAgain").onclick=function(){variant++;make()};
+  d.querySelector("#nkDescLen").onchange=make;
+  d.querySelector("#nkDescLang").onchange=make;
+  function apply(saveToo){
+    var val=d.querySelector("#nkDescOut").value.trim();
+    if(!val){say("Pehle description banayein");return}
+    if(t.value.trim()&&t.value.trim()!==val&&
+       !confirm("Purana description badal jayega.\n\nOK = AI wala lagayein\nCancel = purana rakhein"))return;
+    t.value=val.slice(0,1000);
+    if(window.nkDescCount)nkDescCount(id);
+    d.remove();
+    say("✓ AI description lag gaya");
+    if(saveToo){
+      if(id==="epDesc"&&typeof saveEditProduct==="function")saveEditProduct();
+      else if(id==="nkfcDesc"&&window.nkFC&&nkFC.saveProduct)nkFC.saveProduct();
+      else say("Ab Save/Add dabate hi website par chala jayega");
+    }
+  }
+  d.querySelector("#nkDescApply").onclick=function(){apply(false)};
+  d.querySelector("#nkDescApplySave").onclick=function(){apply(true)};
+  d.querySelector("#nkDescCancel").onclick=function(){d.remove()};
+};
+
+})();
+</script>
+<script>
+/* ===== Photo auto resize/fit (2026-12-19) =====
+   Har photo path (classic add/edit, category, bundle, block, section,
+   front photo, QR) isi ek fit se guzregi: poori photo, kabhi crop nahi,
+   EXIF orientation theek, badi phone photo stepwise chhoti, transparent
+   PNG safed par, size target ke andar compress, chhoti photo zabardasti
+   badi (blur) nahi. Fail ho to saaf Hinglish message — chup-chaap nahi,
+   aur purani photo kabhi khaali se overwrite nahi hoti. */
+(function(){
+"use strict";
+function say(m){try{
+  if(typeof toast2==="function")toast2(m);
+  else if(typeof toast==="function")toast(m);
+}catch(_){}}
+function isHeic(f){return /hei[cf]/i.test((f&&f.type)||"")||
+  /\.(heic|heif)$/i.test((f&&f.name)||"")}
+function dataBytes(s){var i=s.indexOf(",");return Math.floor((s.length-i-1)*3/4)}
+async function headerDims(file){
+  /* Photo khole bina header se asli size (+EXIF orientation) padho, taaki
+     badi photo decode ke samay hi sahi aspect me chhoti ho — resizeWidth
+     aur resizeHeight dono andaze se dene par browser photo ko kheench
+     (distort) deta hai, isliye exact hisaab zaroori hai. */
+  try{
+    var buf=new Uint8Array(await file.slice(0,262144).arrayBuffer());
+    function u16(o,le){return le?buf[o]|(buf[o+1]<<8):(buf[o]<<8)|buf[o+1]}
+    function u32(o,le){return le?(buf[o]|(buf[o+1]<<8)|(buf[o+2]<<16)|(buf[o+3]<<24))>>>0:
+      ((buf[o]<<24)|(buf[o+1]<<16)|(buf[o+2]<<8)|buf[o+3])>>>0}
+    function tag(o){return String.fromCharCode(buf[o],buf[o+1],buf[o+2],buf[o+3])}
+    if(buf[0]===0x89&&tag(1)==="PNG")
+      return {w:u32(16),h:u32(20),orient:1};
+    if(tag(0)==="GIF8")return {w:u16(6,1),h:u16(8,1),orient:1};
+    if(tag(0)==="RIFF"&&tag(8)==="WEBP"){
+      if(tag(12)==="VP8X")return {w:1+(buf[24]|(buf[25]<<8)|(buf[26]<<16)),
+        h:1+(buf[27]|(buf[28]<<8)|(buf[29]<<16)),orient:1};
+      if(tag(12)==="VP8L"){var b=buf[21]|(buf[22]<<8)|(buf[23]<<16)|(buf[24]<<24);
+        return {w:1+(b&0x3fff),h:1+((b>>14)&0x3fff),orient:1}}
+      if(tag(12)==="VP8 ")return {w:u16(26,1)&0x3fff,h:u16(28,1)&0x3fff,orient:1};
+      return null;
+    }
+    if(buf[0]===0xff&&buf[1]===0xd8){ /* JPEG */
+      var o=2,orient=1;
+      while(o+4<buf.length){
+        if(buf[o]!==0xff){o++;continue}
+        var marker=buf[o+1];
+        if(marker===0xd8||marker===0x01||(marker>=0xd0&&marker<=0xd7)){o+=2;continue}
+        var len=u16(o+2);
+        if(len<2)break;
+        if(marker===0xe1&&tag(o+4)==="Exif"){
+          var t=o+10,le=buf[t]===0x49;
+          var ifd=t+u32(t+4,le),n=u16(ifd,le);
+          for(var i=0;i<n;i++){var e=ifd+2+i*12;
+            if(u16(e,le)===0x0112)orient=u16(e+8,le)}
+        }
+        if((marker>=0xc0&&marker<=0xc3)||(marker>=0xc5&&marker<=0xc7)||
+           (marker>=0xc9&&marker<=0xcb)||(marker>=0xcd&&marker<=0xcf))
+          return {w:u16(o+7),h:u16(o+5),orient:orient};
+        o+=2+len;
+      }
+    }
+  }catch(_){}
+  return null;
+}
+async function decode(file,maxSide){
+  if(window.createImageBitmap){
+    var tries=[];
+    /* Bahut badi photo: decode ke samay hi chhota karwao taaki phone ki
+       memory par poori 8000px photo na khule. */
+    var dims=await headerDims(file);
+    if(dims&&Math.max(dims.w,dims.h)>maxSide*2){
+      var dw=dims.orient>=5?dims.h:dims.w,dh=dims.orient>=5?dims.w:dims.h;
+      var k=(maxSide*2)/Math.max(dw,dh);
+      tries.push({imageOrientation:"from-image",
+        resizeWidth:Math.max(1,Math.round(dw*k)),
+        resizeHeight:Math.max(1,Math.round(dh*k)),resizeQuality:"high"});
+    }else if(file.size>6*1024*1024){
+      tries.push({imageOrientation:"from-image",
+        resizeWidth:maxSide*2,resizeQuality:"high"});
+    }
+    tries.push({imageOrientation:"from-image"});
+    tries.push(undefined);
+    for(var i=0;i<tries.length;i++){
+      try{return await createImageBitmap(file,tries[i])}catch(_){}
+    }
+  }
+  var url=URL.createObjectURL(file);
+  try{
+    return await new Promise(function(res,rej){
+      var im=new Image(),done=false;
+      var t=setTimeout(function(){if(!done){done=true;
+        rej(new Error("Photo khulne me bahut samay lag raha hai — doosri photo try karein."))}},30000);
+      im.onload=function(){if(!done){done=true;clearTimeout(t);res(im)}};
+      im.onerror=function(){if(!done){done=true;clearTimeout(t);
+        rej(new Error("Photo padhi nahi gayi — doosri photo (JPG/PNG) try karein."))}};
+      im.src=url;
+    });
+  }finally{setTimeout(function(){URL.revokeObjectURL(url)},4000)}
+}
+function drawFit(src,w0,h0,tw,th){
+  /* Stepwise aadha-aadha chhota karo: ek hi baar me bahut chhota karne se
+     kinare kharab hote hain, stepwise se photo saaf rehti hai. */
+  var cur=src,cw=w0,ch=h0;
+  while(cw>tw*2||ch>th*2){
+    var nw=Math.max(tw,Math.round(cw/2)),nh=Math.max(th,Math.round(ch/2));
+    var c=document.createElement("canvas");c.width=nw;c.height=nh;
+    var x=c.getContext("2d");
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+    x.drawImage(cur,0,0,nw,nh);
+    cur=c;cw=nw;ch=nh;
+  }
+  return cur;
+}
+function trimBBox(ctx,w,h){
+  /* Kinare se background flood karke product bbox (3% pad). Pakka na
+     mile to poori photo — galti se product kabhi na kate. */
+  try{
+    var d=ctx.getImageData(0,0,w,h).data;
+    function px(x,y){var i=(y*w+x)*4;return [d[i],d[i+1],d[i+2]]}
+    var cs=[px(2,2),px(w-3,2),px(2,h-3),px(w-3,h-3)];
+    var bg=[0,1,2].map(function(k){
+      var v=cs.map(function(p){return p[k]}).sort(function(a,b){return a-b});
+      return (v[1]+v[2])/2});
+    var seen=new Uint8Array(w*h),stack=[];
+    for(var bx=0;bx<w;bx++){stack.push(bx);stack.push((h-1)*w+bx)}
+    for(var by=0;by<h;by++){stack.push(by*w);stack.push(by*w+w-1)}
+    while(stack.length){
+      var cur=stack.pop();
+      if(cur<0||cur>=w*h||seen[cur])continue;
+      var ci=cur*4;
+      var dr0=d[ci]-bg[0],dg0=d[ci+1]-bg[1],db0=d[ci+2]-bg[2];
+      if(Math.sqrt(dr0*dr0+dg0*dg0+db0*db0)>64)continue;
+      seen[cur]=1;var cx=cur%w,cy=(cur/w)|0;
+      var nb=[[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]];
+      for(var n2=0;n2<4;n2++){
+        var nx=nb[n2][0],ny=nb[n2][1];
+        if(nx<0||ny<0||nx>=w||ny>=h)continue;
+        var ni=(ny*w+nx)*4;
+        var dr=d[ni]-d[ci],dg=d[ni+1]-d[ci+1],db=d[ni+2]-d[ci+2];
+        if(Math.sqrt(dr*dr+dg*dg+db*db)<22)stack.push(ny*w+nx);
+      }
+    }
+    var rows=new Int32Array(h),cols=new Int32Array(w);
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++)
+      if(!seen[y*w+x]){rows[y]++;cols[x]++}
+    function span(arr,total){
+      var need=Math.max(2,Math.round(total*0.004)),a=-1,b=-1;
+      for(var i2=0;i2<arr.length;i2++)if(arr[i2]>=need){if(a<0)a=i2;b=i2}
+      return [a,b];
+    }
+    var ys=span(rows,w),xs=span(cols,h);
+    if(xs[0]<0||ys[0]<0)return [0,0,w,h];
+    var padX=Math.round((xs[1]-xs[0]+1)*0.03);
+    var padY=Math.round((ys[1]-ys[0]+1)*0.03);
+    var x0=Math.max(0,xs[0]-padX),y0=Math.max(0,ys[0]-padY);
+    var x1=Math.min(w-1,xs[1]+padX),y1=Math.min(h-1,ys[1]+padY);
+    if(x1-x0+1<w*0.4||y1-y0+1<h*0.4)return [0,0,w,h];
+    return [x0,y0,x1-x0+1,y1-y0+1];
+  }catch(_){return [0,0,w,h]}
+}
+async function fitPhoto(file,opts){
+  opts=opts||{};
+  var maxSide=opts.maxSide||1000,target=opts.targetBytes||350*1024;
+  if(!file)throw new Error("Pehle photo chuniye.");
+  if(isHeic(file))throw new Error(
+    "Ye HEIC photo hai — ye format yahan nahi khulta. Phone ki gallery me " +
+    "photo kholkar Screenshot le lein, ya camera setting me format JPG " +
+    "karke dobara photo lein, phir wahi daalein.");
+  if(!/^image\/(png|jpeg|webp|gif|bmp)$/.test(file.type||"")&&
+     !/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name||""))
+    throw new Error("Sirf photo wali file chuniye (JPG, PNG ya WebP).");
+  if(file.size>40*1024*1024)
+    throw new Error("Photo 40 MB se badi hai — phone ki aam photo chuniye.");
+  var bmp=await decode(file,maxSide);
+  try{
+    var w0=bmp.width||bmp.naturalWidth,h0=bmp.height||bmp.naturalHeight;
+    if(!w0||!h0)throw new Error("Photo padhi nahi gayi — doosri photo try karein.");
+    var side=maxSide,out="";
+    for(var attempt=0;attempt<7;attempt++){
+      var k=Math.min(1,side/Math.max(w0,h0)); /* chhoti photo badi nahi hogi */
+      var tw=Math.max(1,Math.round(w0*k)),th=Math.max(1,Math.round(h0*k));
+      var src=drawFit(bmp,w0,h0,tw,th);
+      var cw=opts.square?Math.max(tw,th):tw,ch=opts.square?Math.max(tw,th):th;
+      var c=document.createElement("canvas");c.width=cw;c.height=ch;
+      var x=c.getContext("2d");
+      x.fillStyle="#ffffff";x.fillRect(0,0,cw,ch); /* transparent = safed */
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+      if(opts.square){
+        /* Khaali kinare trim karke product frame bhar bada (96%):
+           chhoti/tall photo bhi chhoti nahi aayegi, kategi bhi nahi. */
+        var tc=document.createElement("canvas");tc.width=tw;tc.height=th;
+        var tx=tc.getContext("2d",{willReadFrequently:true});
+        tx.fillStyle="#ffffff";tx.fillRect(0,0,tw,th);
+        tx.drawImage(src,0,0,tw,th);
+        var bb=trimBBox(tx,tw,th);
+        var bw=bb[2],bh=bb[3];
+        var k2=(cw*0.96)/Math.max(bw,bh);
+        var dw2=Math.max(1,Math.round(bw*k2)),dh2=Math.max(1,Math.round(bh*k2));
+        x.drawImage(tc,bb[0],bb[1],bw,bh,
+          Math.round((cw-dw2)/2),Math.round((ch-dh2)/2),dw2,dh2);
+      }else x.drawImage(src,Math.round((cw-tw)/2),Math.round((ch-th)/2),tw,th);
+      var qs=opts.quality?[opts.quality,.9,.84,.76,.68,.58,.48]
+                         :[.88,.82,.76,.68,.58,.48];
+      for(var i=0;i<qs.length;i++){
+        out=c.toDataURL("image/jpeg",qs[i]);
+        if(dataBytes(out)<=target)break;
+      }
+      if(dataBytes(out)<=target)break;
+      side=Math.round(side*.8);
+      if(side<240)break;
+    }
+    if(!out)throw new Error("Photo taiyaar nahi hui — doosri photo try karein.");
+    return out;
+  }finally{if(bmp&&bmp.close)try{bmp.close()}catch(_){}}
+}
+function wrap(opts){
+  return function(file,cb){
+    if(!file)return;
+    if(file.size>2*1024*1024)say("Photo auto resize/fit ho rahi hai…");
+    fitPhoto(file,opts).then(function(d){if(cb)cb(d)})
+      .catch(function(e){say(String((e&&e.message)||e))});
+  };
+}
+/* Product/category/bundle/block/QR(app): square safed frame me poori photo,
+   card me hamesha poori dikhegi. Section/front/QR(web): asli shape, bada size. */
+window.nkFitPhoto=fitPhoto;
+window.readImg=wrap({maxSide:1000,targetBytes:350*1024,square:true});
+window.readSecImg=wrap({maxSide:1600,targetBytes:650*1024,quality:.9});
+})();
 </script>
 </body>
 </html>
