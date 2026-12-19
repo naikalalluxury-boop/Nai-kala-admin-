@@ -1047,7 +1047,7 @@ window.nkAmountWarn=function(o){try{if(!o||!Array.isArray(o.items)||o.tier==="wh
    concurrent entry keeps its server place and a new local entry appends. */
 window.nkSettingsMerge=(function(){
   var MAPS={prices:1,dp:1,stock:1,itemImg:1,catImg:1,secImg:1,itemDesc:1,
-    itemHidden:1,itemCat:1,itemCatByName:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
+    itemHidden:1,itemCat:1,itemCatByName:1,catDeleted:1,del:1,disc:1,rvd:1,sectionState:1,secOn:1,acct:1,bank:1,
     ship:1,share:1,sale:1,wh:1,soc:1,gift:1,featureStudio:1};
   function cl(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function plain(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
@@ -2047,7 +2047,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(location
 
 /* ===== Live Admin Settings Sync: server snapshot required, dirty keys only ===== */
 (function(){
-  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden","itemCat","itemCatByName","bundles","bundlesDeleted","featureStudio","wholesaleOn"];
+  var KEYS=["secImg","prices","dp","extra","madd","newSecs","pay","secOn","acct","bank","coupons","qr","soc","itemImg","disc","gift","rv","rvd","wh","catImg","del","sale","ship","share","stock","sectionState","itemDesc","itemHidden","itemCat","itemCatByName","catDeleted","bundles","bundlesDeleted","featureStudio","wholesaleOn"];
   var snap=null,loaded=false,fetching=false,pushTimer=null,lastError="";
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
   function tok(){try{return window.nkAdminToken?window.nkAdminToken():""}catch(_){return ""}}
@@ -3528,7 +3528,7 @@ var KNOWN=[["marbles","Marbles"],["footwear","Footwear"],["merchandise","Merchan
   ["chitra","Chitra"],["bandhu-ai","Bandhu-AI"]];
 var SERVICES=KNOWN.concat([["wholesale","Wholesale"],["nai-ai","Nai AI"],["gift","Gift"]]);
 function ensureA(){
-  ["prices","dp","stock","del","itemDesc","itemHidden","itemCat","itemCatByName","sectionState","secOn","extra","itemImg"].forEach(function(k){
+  ["prices","dp","stock","del","itemDesc","itemHidden","itemCat","itemCatByName","catDeleted","sectionState","secOn","extra","itemImg"].forEach(function(k){
     if(!A[k]||typeof A[k]!=="object")A[k]={}});
   if(!A.madd)A.madd={cats:[],items:[]};if(!Array.isArray(A.newSecs))A.newSecs=[];
 }
@@ -7259,6 +7259,7 @@ if(IS_WEB){
       var h=origViewProducts.apply(this,arguments);
       var btns='<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">'+
         '<button class="btn" onclick="nkBundles.openCategory()">＋ Nayi Category</button>'+
+        '<button class="btn outline" onclick="nkCatDeleteOpen()">🗑 Category delete</button>'+
         '<button class="btn outline" onclick="nkBundles.open()">🎁 Bundles / सेट</button>'+
         '<button class="btn outline" onclick="nkStudio.open()">🎨 Feature Studio</button></div>';
       return String(h).replace('<div class="wrap">','<div class="wrap">'+btns);
@@ -7279,6 +7280,7 @@ function injectTopButtons(){
           var d=document.createElement("div");d.id="nkbCatTopBtns";
           d.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0";
           d.innerHTML='<button class="abtn" onclick="nkBundles.gotoWebCategory()">＋ Nayi Category</button>'+
+            '<button class="abtn" onclick="nkCatDeleteOpen()">🗑 Category delete</button>'+
             '<button class="abtn" onclick="nkBundles.open()">🎁 Bundles / सेट</button>';
           tabs.parentNode.insertBefore(d,tabs.nextSibling);
         }
@@ -7291,6 +7293,7 @@ function injectTopButtons(){
         var d2=document.createElement("div");d2.id="nkbFcTopBtns";
         d2.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px";
         d2.innerHTML='<button class="btn" onclick="nkBundles.openCategory()">＋ Nayi Category</button>'+
+          '<button class="btn ghost" onclick="nkCatDeleteOpen()">🗑 Category delete</button>'+
           '<button class="btn ghost" onclick="nkBundles.open()">🎁 Bundles / सेट</button>';
         h1.parentNode.insertBefore(d2,h1.nextSibling);
       }
@@ -7928,7 +7931,7 @@ try{new MutationObserver(function(){nkAddBrushButtons()})
   .observe(document.body,{childList:true,subtree:true})}catch(_){}
 
 /* ---------- category shift ---------- */
-function nkAllCatNames(){
+function nkAllCatNames(includeDeleted){
   var names=[],seen={};
   ((typeof D!=="undefined"&&D.cats)||[]).forEach(function(c){
     if(c&&c.name&&!seen[c.name]){seen[c.name]=1;names.push(c.name)}});
@@ -7937,6 +7940,13 @@ function nkAllCatNames(){
   [A.itemCat,A.itemCatByName].forEach(function(m){
     Object.keys(m||{}).forEach(function(k){
       if(m[k]&&!seen[m[k]]){seen[m[k]]=1;names.push(m[k])}});});
+  if(!includeDeleted&&A.catDeleted&&typeof window.nkCatCounts==="function"){
+    var _counts=nkCatCounts();
+    names=names.filter(function(n){
+      if(!A.catDeleted[n])return true;
+      var c=_counts[n]||{live:0,deleted:0};
+      return c.live+c.deleted>0;});
+  }
   return names;
 }
 function nkCatCi(name){
@@ -7972,6 +7982,7 @@ function nkSaveAll(){
    kyunki catalogue position badal sakti hai; original item itemCat override. */
 function nkShiftApply(keys,targetName){
   A.itemCat=A.itemCat||{};A.itemCatByName=A.itemCatByName||{};
+  if(A.catDeleted&&A.catDeleted[targetName])delete A.catDeleted[targetName];
   A.madd=A.madd||{cats:[],items:[]};
   A.madd.cats=A.madd.cats||[];A.madd.items=A.madd.items||[];
   var ci=nkCatCi(targetName);
@@ -8003,6 +8014,158 @@ function nkShiftApply(keys,targetName){
   return {moved:moved,skipped:skipped,ci:ci,checks:checks};
 }
 window.nkShiftApply=nkShiftApply;
+/* ===== Category delete: sirf khali category =====
+   catDeleted = { "Category naam": {deletedAt: ts} } chhota tombstone.
+   Madd/embedded category data nahi chhoota, isliye save chhota rehta hai
+   aur Restore se category wapas aa sakti hai. Product wala category
+   kabhi delete nahi hota — pehle Shift karna padega. */
+function nkCatDeletedMap(){
+  if(!A.catDeleted||typeof A.catDeleted!=="object"||Array.isArray(A.catDeleted))A.catDeleted={};
+  return A.catDeleted;
+}
+window.nkAllCatNames=nkAllCatNames;
+window.nkCatCounts=function(){
+  var counts={};
+  try{
+    var rows=(window.nkFC&&nkFC._test&&nkFC._test.catalogue)?nkFC._test.catalogue():[];
+    rows.forEach(function(p){
+      if(p.sec&&p.sec!=="marbles")return;
+      var c=counts[p.cat]=counts[p.cat]||{live:0,deleted:0};
+      if(p.deleted)c.deleted++;else c.live++;
+    });
+  }catch(_){}
+  return counts;
+};
+window.nkCatDeleteList=function(){
+  var counts=nkCatCounts(),del=nkCatDeletedMap();
+  return nkAllCatNames(true).map(function(name){
+    var c=counts[name]||{live:0,deleted:0};
+    var total=c.live+c.deleted;
+    return {name:name,live:c.live,deleted:c.deleted,total:total,
+      isDeleted:!!del[name]&&total===0};
+  });
+};
+window.nkCatDeleteApply=function(name){
+  var info=nkCatDeleteList().filter(function(x){return x.name===name})[0];
+  if(!info)return {ok:false,error:"Category nahi mili — list dobara kholein"};
+  if(info.isDeleted)return {ok:false,error:"Ye category pehle se delete hai"};
+  if(info.total>0)return {ok:false,blocked:true,live:info.live,deleted:info.deleted,
+    error:"Is category me abhi "+info.total+" product hain"+
+      (info.deleted?" ("+info.deleted+" deleted/restore wale)":"")+
+      " — pehle unhe Shift karke doosri category me bhejein, phir khali category delete hogi. Koi product delete nahi hua."};
+  nkCatDeletedMap()[name]={deletedAt:Date.now()};
+  return {ok:true};
+};
+window.nkCatRestoreApply=function(name){
+  if(!nkCatDeletedMap()[name])return {ok:false,error:"Ye category delete list me nahi hai"};
+  delete A.catDeleted[name];
+  return {ok:true};
+};
+window.nkCatVerify=function(name,shouldExist,attempt,doneCb){
+  attempt=attempt||0;
+  var base=(window.NK_API_BASE||"https://nai-kala-v-10-ap23.onrender.com");
+  fetch(base+"/api/settings",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+    var s=(j&&j.settings)||{};
+    var has=!!(s.catDeleted&&s.catDeleted[name]);
+    if(has===shouldExist)return doneCb(true);
+    if(attempt<7)return setTimeout(function(){window.nkCatVerify(name,shouldExist,attempt+1,doneCb)},2500);
+    doneCb(false);
+  }).catch(function(){
+    if(attempt<7)return setTimeout(function(){window.nkCatVerify(name,shouldExist,attempt+1,doneCb)},2500);
+    doneCb(false);
+  });
+};
+function nkCatFailModal(name,shouldExist,actionWord){
+  var old=document.getElementById("nkCatFail");if(old)old.remove();
+  var d=document.createElement("div");d.id="nkCatFail";
+  d.style.cssText="position:fixed;inset:0;z-index:100003;background:rgba(20,6,8,.72);padding:14px 10px;box-sizing:border-box";
+  d.innerHTML='<div style="background:#fffaf0;border:1px solid #b58b3c;border-radius:16px;max-width:520px;margin:40px auto;padding:16px;font-family:system-ui,sans-serif;color:#211715">'
+    +'<h3 style="margin:0 0 6px">⚠ Category '+actionWord+' server par save nahi hua</h3>'
+    +'<p style="font-size:14px;margin:0 0 12px">“'+esc2(name)+'” ka badlav server tak nahi gaya, isliye website par purani haalat hi dikhegi. Internet check karke dobara try karein.</p>'
+    +'<button type="button" id="nkCatRetry" style="background:#5c1016;color:#f7e8c8;border:0;border-radius:12px;padding:12px 18px;font-weight:600;margin-right:8px">Dobara save karein</button>'
+    +'<button type="button" id="nkCatFailClose" style="background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px">Band karein</button></div>';
+  document.body.appendChild(d);
+  d.querySelector("#nkCatRetry").onclick=function(){
+    d.remove();nkSaveAll();
+    window.nkCatVerify(name,shouldExist,0,function(ok){
+      if(ok){say("✓ “"+name+"” category "+actionWord+" — server par save confirm");nkCatDeleteOpen();}
+      else nkCatFailModal(name,shouldExist,actionWord);});
+  };
+  d.querySelector("#nkCatFailClose").onclick=function(){d.remove()};
+}
+window.nkCatDeleteOpen=function(focusName){
+  var old=document.getElementById("nkCatDelModal");if(old)old.remove();
+  var list=nkCatDeleteList();
+  var live=list.filter(function(x){return !x.isDeleted});
+  var gone=list.filter(function(x){return x.isDeleted});
+  if(focusName)live.sort(function(a,b){
+    return (b.name===focusName?1:0)-(a.name===focusName?1:0)});
+  var rows=live.map(function(x){
+    var can=x.total===0;
+    var note=can?"Khali hai — delete ho sakti hai"
+      :x.total+" product hain"+(x.deleted?" ("+x.deleted+" deleted/restore wale)":"")+" — pehle Shift karein";
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e5d9c3">'
+      +'<div style="flex:1;min-width:0"><b style="font-size:15px">'+esc2(x.name)+'</b>'
+      +'<div style="font-size:13px;color:#6f6259">'+note+'</div></div>'
+      +(can?'<button type="button" data-nkcatdel="'+esc2(x.name)+'" style="background:#8b2b2b;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600;flex:none">🗑 Delete</button>'
+           :'<span style="font-size:12px;color:#8b2b2b;flex:none;text-align:right">Delete<br>nahi hogi</span>')
+      +'</div>';
+  }).join("");
+  var goneRows=gone.length?('<h4 style="margin:16px 0 4px">Delete ki hui categories</h4>'
+    +gone.map(function(x){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e5d9c3">'
+        +'<div style="flex:1;min-width:0"><b style="font-size:15px">'+esc2(x.name)+'</b>'
+        +'<div style="font-size:13px;color:#6f6259">Website par nahi dikh rahi</div></div>'
+        +'<button type="button" data-nkcatrestore="'+esc2(x.name)+'" style="background:#5c1016;color:#f7e8c8;border:0;border-radius:10px;padding:10px 14px;font-weight:600;flex:none">Restore</button></div>';
+    }).join("")):"";
+  var d=document.createElement("div");d.id="nkCatDelModal";
+  d.style.cssText="position:fixed;inset:0;z-index:100001;background:rgba(20,6,8,.72);overflow-y:auto;padding:14px 10px;box-sizing:border-box";
+  d.innerHTML='<div style="background:#fffaf0;border:1px solid #b58b3c;border-radius:16px;max-width:520px;margin:0 auto;padding:16px;font-family:system-ui,sans-serif;color:#211715">'
+    +'<h3 style="margin:0 0 6px">🗑 Category delete</h3>'
+    +'<p style="font-size:13px;color:#6f6259;margin:0 0 8px">Sirf <b>khali</b> category delete hogi. Jisme product hain, use pehle Shift karke khali karein — isse koi product, price ya photo delete nahi hota. Delete ki hui category Restore se wapas aa sakti hai.</p>'
+    +rows+goneRows
+    +'<button type="button" id="nkCatDelClose" style="margin-top:14px;background:transparent;color:#5c1016;border:1px solid #b58b3c;border-radius:12px;padding:12px 18px">Band karein</button></div>';
+  document.body.appendChild(d);
+  d.querySelector("#nkCatDelClose").onclick=function(){d.remove()};
+  d.addEventListener("click",function(e){
+    if(e.target===d)d.remove();
+    var delBtn=e.target.closest?e.target.closest("[data-nkcatdel]"):null;
+    var resBtn=e.target.closest?e.target.closest("[data-nkcatrestore]"):null;
+    if(delBtn){
+      var name=delBtn.getAttribute("data-nkcatdel");
+      if(!confirm("“"+name+"” category delete karein?\n\nYe khali category hai — koi product delete nahi hoga. Website par ye category nahi dikhegi. Baad me Restore se wapas la sakte hain."))return;
+      var r=nkCatDeleteApply(name);
+      if(!r.ok){say("⚠ "+r.error);nkCatDeleteOpen(name);return}
+      d.remove();nkSaveAll();
+      say("🗑 “"+name+"” category delete — server par save ho raha hai…");
+      setTimeout(function(){window.nkCatVerify(name,true,0,function(ok){
+        if(ok){say("✓ “"+name+"” category delete ho gayi — server par save confirm, website par nahi dikhegi");nkCatDeleteOpen();}
+        else nkCatFailModal(name,true,"delete");});},1200);
+    }
+    if(resBtn){
+      var rname=resBtn.getAttribute("data-nkcatrestore");
+      if(!confirm("“"+rname+"” category wapas laayein (Restore)? Website par phir dikhne lagegi."))return;
+      var rr=nkCatRestoreApply(rname);
+      if(!rr.ok){say("⚠ "+rr.error);return}
+      d.remove();nkSaveAll();
+      say("↩ “"+rname+"” category restore — server par save ho raha hai…");
+      setTimeout(function(){window.nkCatVerify(rname,false,0,function(ok){
+        if(ok){say("✓ “"+rname+"” category wapas aa gayi — server par save confirm");nkCatDeleteOpen();}
+        else nkCatFailModal(rname,false,"restore");});},1200);
+    }
+  });
+};
+/* purane delCat (web: saare items delete / app: sirf toast) ki jagah
+   ab hamesha ye surakshit khali-category wala flow khulega */
+window.delCat=function(name){
+  var focus=(typeof name==="string"&&name)?name:"";
+  if(!focus){try{
+    var cs=(typeof catsOf==="function")?catsOf(window.selS||"marbles"):[];
+    var c=cs[window.selC||0];if(c&&c.name)focus=c.name;
+  }catch(_){}}
+  nkCatDeleteOpen(focus);
+};
+
 /* Shift save verify: server par sach me gaya ya nahi, check karke hi
    success bolo. Fail ho to honest error + dobara try button. */
 window.nkShiftVerify=function(checks,target,attempt){
