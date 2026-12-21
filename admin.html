@@ -3784,7 +3784,7 @@ function paintNav(){
     else{var sc=$("screen");if(!sc||!sc.parentNode)return;sc.parentNode.insertBefore(nav,sc)}
   }
   nav.innerHTML='<div class="nkfc-brand"><span class="nkfc-mark">✦</span><span><b>NAI KALA</b>'+
-    '<small>Admin · Full control · v1.9.7</small></span></div><div class="nkfc-links" role="navigation" aria-label="Admin">'+
+    '<small>Admin · Full control · v1.9.9</small></span></div><div class="nkfc-links" role="navigation" aria-label="Admin">'+
     NAV.map(function(n){return '<button type="button" class="'+(S.view===n[0]?"on":"")+
       '" onclick="nkFC.open('+q(n[0])+')">'+esc(n[1])+"</button>"}).join("")+"</div>";
 }
@@ -3933,6 +3933,7 @@ async function viewDashboard(){
       '<button class="btn ghost" onclick="nkFC.classic(\'catalogue\')">Catalogue & naya item</button>'+
       '<button class="btn ghost" onclick="nkFC.classic(\'payments\')">Payments</button>'+
       '<button class="btn ghost" onclick="nkFC.classic(\'credits\')">Credits</button>'+
+      '<button class="btn ghost" onclick="nkFC.classic(\'gifting\')">Gifting (velvet box)</button>'+
       '<button class="btn ghost" onclick="nkFC.classic(\'account\')">Contact & social</button>':
       '<button class="btn ghost" onclick="nkFC.classic(\'products\')">Naya item</button>'+
       '<button class="btn ghost" onclick="nkFC.classic(\'accounts\')">Payment accounts</button>'+
@@ -5271,12 +5272,40 @@ async function freshOrders(){
   }catch(_){}
   return false;
 }
+
+/* ---- asli visitor count card (2026-12-21): server ginti, sample nahi ---- */
+function countsCardHTML(d){
+  if(!d)return '<section class="card"><h3>📊 Visitors (asli count)</h3><p class="mut">Count server se nahi aaya — server update upload hua hai ya nahi check karein, phir Reports dobara kholein.</p></section>';
+  var t=d.today||{},src=t.sources||{};
+  var srcNames={facebook:"Facebook ad",google:"Google",whatsapp:"WhatsApp",instagram:"Instagram",direct:"Direct",other:"Other"};
+  var srcRows=Object.keys(srcNames).map(function(k){
+    return '<div class="row" style="justify-content:space-between"><span>'+srcNames[k]+'</span><b>'+(Number(src[k])||0)+'</b></div>';
+  }).join("");
+  var funnel=[["Product dekha",t.product],["Cart me dala",t.cart],["Checkout khola",t.checkout],["Order kiya",t.order]].map(function(r){
+    return '<div class="row" style="justify-content:space-between"><span>'+r[0]+'</span><b>'+(Number(r[1])||0)+'</b></div>';
+  }).join("");
+  var days=(d.days||[]).map(function(x){
+    var lbl=x.date?new Date(x.date+"T00:00:00+05:30").toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short"}):"";
+    return '<div class="row" style="justify-content:space-between"><span>'+esc(lbl)+'</span><b>'+(Number(x.visits)||0)+' visitors</b></div>';
+  }).join("");
+  return '<section class="card"><h3>📊 Visitors — aaj website par aaye</h3>'+
+    '<p style="font-size:34px;margin:4px 0"><b>'+(Number(t.visits)||0)+'</b> <span class="mut" style="font-size:14px">log</span></p>'+
+    '<p class="mut small">Accept kare ya na kare, sab gine jate hain. Sirf ginti hai — naam/number nahi. Ginti count lagne wale din se shuru hui hai.</p>'+
+    '<h4>Kitne log kahan tak pahunche (aaj)</h4>'+funnel+
+    '<h4>Kahan se aaye (aaj)</h4>'+srcRows+
+    '<h4>Pichhle 7 din</h4>'+days+'</section>';
+}
+async function fetchCounts(){
+  try{var r=await req("/api/admin/counts");return okData(r);}catch(_){return null;}
+}
 async function viewReports(){
   S.view="reports";paintNav();
   var _fresh=await freshOrders();
   if(S.view!=="reports")return;
   if(!_fresh)S.err="⚠ Orders server se taaza nahi aaye — neeche purana data ho sakta hai. Internet check karke dobara kholein.";
   else if(S.err&&S.err.indexOf("taaza nahi aaye")>=0)S.err="";
+  var _counts=await fetchCounts();
+  if(S.view!=="reports")return;
   var rows=reportData(S.reportDays);
   var comparisons=[7,30].map(function(n){
     var a=period(n,0),b=period(n,n);
@@ -5287,6 +5316,7 @@ async function viewReports(){
   }).join("");
   container().innerHTML=shell("Reports",
     "Sirf real server orders. Cancelled orders graph me nahi hain; sales revenue sirf confirmed, dispatched aur delivered orders ki hai.",
+    countsCardHTML(_counts)+
     '<section class="card"><div class="row"><button class="btn" onclick="nkFC.exportExcel()">Excel (.xlsx) download</button>'+
     '<span class="mut small">Orders, Customers aur Products — teen sheets. Screenshot, password ya hash nahi.</span></div>'+
     '<label>Graph period<select onchange="nkFC.reportPeriod(this.value)">'+
@@ -7639,7 +7669,7 @@ function gateForm(msg,keepCode){
    'box-shadow:0 24px 60px rgba(30,5,8,.45);color:#2b1a12;box-sizing:border-box">'+
    '<div style="font-size:34px;color:#b58b3c">✦</div>'+
    '<div style="font-family:Georgia,serif;font-size:26px;letter-spacing:.14em;color:#5c1016">NAI KALA</div>'+
-   '<div style="font-size:11px;letter-spacing:.3em;color:#8a6a3b;margin:2px 0 18px">ADMIN PORTAL · v1.9.7</div>'+
+   '<div style="font-size:11px;letter-spacing:.3em;color:#8a6a3b;margin:2px 0 18px">ADMIN PORTAL · v1.9.9</div>'+
    '<div style="font-weight:800;font-size:17px">Secret code likhiye</div>'+
    '<div style="font-size:13px;color:#7a5a44;margin:6px 0 14px">Admin khulne se pehle '+
    '4-digit ka secret code lagega.</div>'+
